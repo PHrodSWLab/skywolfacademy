@@ -46,6 +46,9 @@ jobs:
           test -f dist/manifest.webmanifest
           test -f dist/sw.js
           test -f dist/og-cover.jpg
+          test -f dist/img/hall-encyclopedia.jpg
+          test -f dist/img/hall-repertoire.jpg
+          test -f dist/img/hall-intonation.jpg
           test "$(ls dist/audio/vsco/*.ogg | wc -l)" -eq 56
           test "$(ls dist/audio/vsco/*.m4a | wc -l)" -eq 56
 

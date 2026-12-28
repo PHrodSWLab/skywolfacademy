@@ -1,4 +1,4 @@
-const CACHE_NAME = 'skywolf-static-v1';
+const CACHE_NAME = 'skywolf-static-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,9 @@ const CORE_ASSETS = [
   './manifest.webmanifest',
   './llms.txt',
   './og-cover.jpg',
+  './img/hall-encyclopedia.jpg',
+  './img/hall-repertoire.jpg',
+  './img/hall-intonation.jpg',
 ];
 
 self.addEventListener('install', (event) => {

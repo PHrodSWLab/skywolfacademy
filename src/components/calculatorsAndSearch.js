@@ -1,6 +1,6 @@
 /**
  * Grade 1-8 MYR/TWD Tuition Calculator, Commission Estimator,
- * Copy-to-Clipboard Inquiry Drafts, and Global Ctrl+K / Search Dialog.
+ * Clean Clipboard Copy (no accidental text-selection leak!), and Global Ctrl+K Search Dialog.
  */
 
 import { SITE_CONFIG } from '../config/siteConfig.js';
@@ -22,30 +22,34 @@ export function showToast(message) {
 }
 
 async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
+  if (navigator.clipboard?.writeText) {
     try {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.append(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
+      await navigator.clipboard.writeText(text);
       return true;
-    } catch {
-      return false;
-    }
+    } catch {}
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    window.getSelection?.()?.removeAllRanges();
+    return ok;
+  } catch {
+    return false;
   }
 }
 
 export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
   const $ = (s) => document.querySelector(s);
 
-  // --- Tuition Table Population ---
   const tbody = $('#tuition-tbody');
   function buildTuitionTable() {
     if (!tbody) return;
@@ -76,9 +80,7 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
     const d = getDict();
     const label = `Grade ${row.grade} · ${is60 ? d.opt60 : d.opt30} · ${amt}`;
     priceOut.textContent = label;
-    if (tbody) {
-      [...tbody.rows].forEach((tr, i) => tr.classList.toggle('is-picked', i === idx));
-    }
+    if (tbody) [...tbody.rows].forEach((tr, i) => tr.classList.toggle('is-picked', i === idx));
     if (msgPreview) msgPreview.hidden = true;
     return label;
   }
@@ -92,10 +94,10 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
       msgPreview.hidden = false;
     }
     const ok = await copyText(draft);
-    if (ok) showToast(getDict().copiedToast);
+    showToast(ok ? getDict().copiedToast : draft.slice(0, 48) + '…');
   });
 
-  // --- Commission Estimator ---
+  // Commission Estimator
   const kindSel = $('#comm-kind');
   const secsInput = $('#comm-secs');
   const estOut = $('#comm-estimate');
@@ -129,7 +131,7 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
     if (ok) showToast(getDict().copiedToast);
   });
 
-  // --- Contact Placeholder Channels ---
+  // Contact Placeholder Channels
   const channelsWrap = $('#placeholder-channels');
   if (channelsWrap) {
     channelsWrap.replaceChildren();
@@ -145,7 +147,7 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
     });
   }
 
-  // --- Global Ctrl+K / Search Dialog ---
+  // Global Ctrl+K / Search Dialog
   const dlg = $('#sa-find');
   const qInput = $('#sa-q');
   const hitsWrap = $('#sa-hits');
@@ -155,16 +157,16 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
     const d = getDict();
     const lang = getLang();
     const base = [
-      { label: `⚗ ${d.landmarks.lab[0]}`, keys: 'lab beat 440 拍頻 声学 akustik', run: () => $('#lab')?.scrollIntoView({ behavior: 'smooth' }) },
-      { label: `🎹 ${d.tabs[0]}`, keys: 'piano chord 鋼琴 和弦 kord', run: () => { onSelectTab(0); $('#studio')?.scrollIntoView({ behavior: 'smooth' }); } },
-      { label: `⏱ ${d.tabs[1]}`, keys: 'metronome bpm 節拍器 节拍器', run: () => { onSelectTab(1); $('#studio')?.scrollIntoView({ behavior: 'smooth' }); } },
-      { label: `👂 ${d.tabs[2]}`, keys: 'ear quiz 聽力 听力 telinga', run: () => { onSelectTab(2); $('#studio')?.scrollIntoView({ behavior: 'smooth' }); } },
-      { label: `◎ ${d.tabs[3]}`, keys: 'circle fifths 五度圈 kwint kelima', run: () => { onSelectTab(3); $('#studio')?.scrollIntoView({ behavior: 'smooth' }); } },
-      { label: `🎓 ${d.courseTitle}`, keys: 'grade tuition myr twd 學費 简谱 jianpu', run: () => $('#course')?.scrollIntoView({ behavior: 'smooth' }) },
+      { label: `⚗ ${d.workshopTabs[0]}`, keys: 'lab beat 440 拍頻 声学 akustik', run: () => { onSelectTab(0); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { label: `🎹 ${d.workshopTabs[1]}`, keys: 'piano chord 鋼琴 和弦 kord', run: () => { onSelectTab(1); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { label: `⏱ ${d.workshopTabs[2]}`, keys: 'metronome bpm 節拍器 节拍器', run: () => { onSelectTab(2); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { label: `◎ ${d.workshopTabs[3]}`, keys: 'circle fifths 五度圈 kwint kelima', run: () => { onSelectTab(3); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { label: `👂 ${d.workshopTabs[4]}`, keys: 'ear quiz 聽力 听力 telinga', run: () => { onSelectTab(4); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { label: `🎓 ${d.courseTitle}`, keys: 'grade tuition myr twd 學費 简谱 jianpu', run: () => $('#act-course')?.scrollIntoView({ behavior: 'smooth' }) },
       { label: `✦ ${d.landmarks.repertoire[0]}`, keys: 'repertoire imslp 曲目星圖 靜影書殿', run: () => { location.href = './repertoire.html'; } },
       { label: `❄ ${d.landmarks.intonation[0]}`, keys: 'intonation drone 442 音準冰鏡 北音雪原', run: () => { location.href = './intonation.html'; } },
       { label: `📖 ${d.landmarks.dict[0]}`, keys: 'encyclopedia 百科 ensiklopedia', run: () => { location.href = './encyclopedia.html'; } },
-      { label: `♫ ${d.ensembleTitle}`, keys: 'misol 迷獸 furry orchestra 70', run: () => $('#ensemble')?.scrollIntoView({ behavior: 'smooth' }) },
+      { label: `♫ ${d.ensembleTitle}`, keys: 'misol 迷獸 furry orchestra 70', run: () => $('#act-legacy')?.scrollIntoView({ behavior: 'smooth' }) },
     ];
     const terms = ENCYCLOPEDIA_TERMS.map((t) => ({
       label: `♪ ${t.n[lang] || t.n['zh-Hant']} (${t.n.en})`,
@@ -210,11 +212,7 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
   });
   dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   dlg?.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      dlg.close();
-      return;
-    }
+    if (e.key === 'Escape') { e.preventDefault(); dlg.close(); return; }
     const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
     if (!step) return;
     e.preventDefault();
@@ -231,17 +229,9 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
 
   function updateLabels() {
     const d = getDict();
-    if (minsSel) {
-      minsSel.options[0].text = d.opt30;
-      minsSel.options[1].text = d.opt60;
-    }
-    if (regionSel) {
-      regionSel.options[0].text = d.optMY;
-      regionSel.options[1].text = d.optTW;
-    }
-    if (kindSel) {
-      [...kindSel.options].forEach((o, i) => { o.text = d.commKinds[i] || o.text; });
-    }
+    if (minsSel) { minsSel.options[0].text = d.opt30; minsSel.options[1].text = d.opt60; }
+    if (regionSel) { regionSel.options[0].text = d.optMY; regionSel.options[1].text = d.optTW; }
+    if (kindSel) [...kindSel.options].forEach((o, i) => { o.text = d.commKinds[i] || o.text; });
     if (qInput) qInput.placeholder = d.searchPlaceholder;
     calcTuition();
     calcCommission();

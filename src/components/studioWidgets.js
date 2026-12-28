@@ -1,6 +1,7 @@
 /**
- * Acoustics Lab 01 + 4-Tab Music Practice Studio + Mini-Lessons + Harmony Demos.
- * Powered by shared Glass Harmonics Web Audio engine (skywolfAudio.js).
+ * Unified 5-Mode Interactive Workshop Console (Act III) + In-Place Jianpu Bridge (Act V).
+ * Modes: 0 Beat Lab | 1 Piano & Chords | 2 Metronome | 3 Circle of Fifths | 4 Ear Quiz
+ * Zero scroll hijacking: mini-lesson pills switch tabs in place; Jianpu 1=C / 1=F plays right in Act V.
  */
 
 import {
@@ -51,7 +52,7 @@ export function initStudioWidgets({ getDict }) {
   const $ = (s) => document.querySelector(s);
   const all = (s) => [...document.querySelectorAll(s)];
 
-  // --- Acoustics Lab 01 ---
+  // --- Mode 0: Acoustics Beat Lab ---
   const hzInput = $('#hz');
   const envelopePath = $('#envelope');
   const freqEl = $('#freq');
@@ -96,7 +97,7 @@ export function initStudioWidgets({ getDict }) {
     if (labStateEl) labStateEl.textContent = getDict().labStateStopped;
   });
 
-  // --- Piano & Chords ---
+  // --- Mode 1: Piano & Chords ---
   const rootSel = $('#root');
   const qualSel = $('#quality');
   const keysWrap = $('#keys');
@@ -104,9 +105,7 @@ export function initStudioWidgets({ getDict }) {
   const heardEl = $('#heard');
   const keyButtons = [];
 
-  if (rootSel) {
-    NOTE_NAMES.forEach((n) => rootSel.add(new Option(n, n)));
-  }
+  if (rootSel) NOTE_NAMES.forEach((n) => rootSel.add(new Option(n, n)));
 
   let whiteCount = 0;
   if (keysWrap) {
@@ -178,7 +177,11 @@ export function initStudioWidgets({ getDict }) {
   $('#arp')?.addEventListener('click', () => auditionPiano(0.32));
   $('#block')?.addEventListener('click', () => auditionPiano(0));
 
-  // --- Metronome ---
+  // In-place Harmony compare inside Piano tab
+  $('#demoC')?.addEventListener('click', () => { rootSel.selectedIndex = 0; qualSel.selectedIndex = 0; renderPiano(); auditionPiano(0); });
+  $('#demoCm')?.addEventListener('click', () => { rootSel.selectedIndex = 0; qualSel.selectedIndex = 1; renderPiano(); auditionPiano(0); });
+
+  // --- Mode 2: Metronome ---
   const bpmRange = $('#bpm-range');
   const bpmOut = $('#bpm-output');
   const meterSel = $('#meter');
@@ -192,10 +195,7 @@ export function initStudioWidgets({ getDict }) {
   let taps = [];
 
   function stopMetro() {
-    if (metroTimer) {
-      clearInterval(metroTimer);
-      metroTimer = null;
-    }
+    if (metroTimer) { clearInterval(metroTimer); metroTimer = null; }
     metroPlaying = false;
     if (runBtn) runBtn.textContent = getDict().btnStart;
     all('.dots i.lit').forEach((d) => d.classList.remove('lit'));
@@ -267,55 +267,7 @@ export function initStudioWidgets({ getDict }) {
     }
   });
 
-  // --- Ear Quiz ---
-  let earQ = null;
-  let earCorrect = 0;
-  let earCount = 0;
-  let earOpen = false;
-  const askBtn = $('#ask');
-  const againBtn = $('#again');
-  const feedbackEl = $('#feedback');
-  const pointsEl = $('#points');
-  const answerBtns = all('#answer button');
-
-  function updatePointsLabel() {
-    if (pointsEl) pointsEl.textContent = `${getDict().earPointsPrefix} ${earCorrect} / ${earCount}`;
-  }
-
-  function playEarQ() {
-    if (!earQ) return;
-    stopStudio();
-    playGlassChord(chordOffsets(earQ[0], earQ[1]).map((k) => 60 + k), 0);
-  }
-
-  askBtn?.addEventListener('click', () => {
-    earQ = [Math.floor(Math.random() * 12), Math.floor(Math.random() * 2)];
-    earOpen = true;
-    if (feedbackEl) feedbackEl.textContent = '';
-    askBtn.textContent = getDict().earNext;
-    if (againBtn) againBtn.disabled = false;
-    answerBtns.forEach((b) => { b.disabled = false; });
-    playEarQ();
-  });
-  againBtn?.addEventListener('click', playEarQ);
-  answerBtns.forEach((btn, i) => {
-    btn.addEventListener('click', () => {
-      if (!earOpen || !earQ) return;
-      earOpen = false;
-      const [r, q] = earQ;
-      earCount++;
-      if (q === i) earCorrect++;
-      updatePointsLabel();
-      saveEarScore(`${earCorrect} / ${earCount}`);
-      const qLabel = getDict().qualities[q];
-      if (feedbackEl) {
-        feedbackEl.textContent = `${q === i ? getDict().earRight : getDict().earWrong} ${NOTE_NAMES[r]} ${qLabel}　${spellChord(r, q)}`;
-      }
-      answerBtns.forEach((b) => { b.disabled = true; });
-    });
-  });
-
-  // --- Circle of Fifths ---
+  // --- Mode 3: Circle of Fifths ---
   const dialEl = $('#dial');
   const centreEl = $('#centre');
   const tonicEl = $('#tonic');
@@ -328,9 +280,7 @@ export function initStudioWidgets({ getDict }) {
     const r = (keyIdx * 7 + [0, 2, 4, 5, 7, 9, 11][j]) % 12;
     const q = [0, 1, 1, 0, 0, 1, 2][j];
     playGlassChord(chordOffsets(r, q).map((k) => 60 + k), 0);
-    if (nowChordEl) {
-      nowChordEl.textContent = [0, 2, 4].map((n) => MAJOR_SCALES[keyIdx][(j + n) % 7]).join(' · ');
-    }
+    if (nowChordEl) nowChordEl.textContent = [0, 2, 4].map((n) => MAJOR_SCALES[keyIdx][(j + n) % 7]).join(' · ');
     all('#diatonic button').forEach((b, idx) => b.classList.toggle('on', idx === j));
   }
 
@@ -381,48 +331,85 @@ export function initStudioWidgets({ getDict }) {
     scheduleTimer(() => playDiatonic(0), 1050);
   });
 
-  // --- Tabs & Routing ---
+  // --- Mode 4: Ear Quiz ---
+  let earQ = null;
+  let earCorrect = 0;
+  let earCount = 0;
+  let earOpen = false;
+  const askBtn = $('#ask');
+  const againBtn = $('#again');
+  const feedbackEl = $('#feedback');
+  const pointsEl = $('#points');
+  const answerBtns = all('#answer button');
+
+  function updatePointsLabel() {
+    if (pointsEl) pointsEl.textContent = `${getDict().earPointsPrefix} ${earCorrect} / ${earCount}`;
+  }
+
+  function playEarQ() {
+    if (!earQ) return;
+    stopStudio();
+    playGlassChord(chordOffsets(earQ[0], earQ[1]).map((k) => 60 + k), 0);
+  }
+
+  askBtn?.addEventListener('click', () => {
+    earQ = [Math.floor(Math.random() * 12), Math.floor(Math.random() * 2)];
+    earOpen = true;
+    if (feedbackEl) feedbackEl.textContent = '';
+    askBtn.textContent = getDict().earNext;
+    if (againBtn) againBtn.disabled = false;
+    answerBtns.forEach((b) => { b.disabled = false; });
+    playEarQ();
+  });
+  againBtn?.addEventListener('click', playEarQ);
+  answerBtns.forEach((btn, i) => {
+    btn.addEventListener('click', () => {
+      if (!earOpen || !earQ) return;
+      earOpen = false;
+      const [r, q] = earQ;
+      earCount++;
+      if (q === i) earCorrect++;
+      updatePointsLabel();
+      saveEarScore(`${earCorrect} / ${earCount}`);
+      const qLabel = getDict().qualities[q];
+      if (feedbackEl) {
+        feedbackEl.textContent = `${q === i ? getDict().earRight : getDict().earWrong} ${NOTE_NAMES[r]} ${qLabel}　${spellChord(r, q)}`;
+      }
+      answerBtns.forEach((b) => { b.disabled = true; });
+    });
+  });
+
+  // --- Unified 5-Mode Tab Control (In-Place, Zero Scroll Jump) ---
   const tabBtns = all('#tabs button');
   const panels = all('[data-studio-panel]');
   const explainEl = $('#explain');
-  const dest = ['keyboard', 'metronome', 'ear', 'fifths'];
+  const hashMap = ['beat', 'keyboard', 'metronome', 'fifths', 'ear'];
   let activeLesson = -1;
 
-  function setTab(i, updateHash = false) {
+  function setTab(i) {
     stopStudio();
-    panels.forEach((p, idx) => { p.hidden = idx !== i; });
+    const safeIdx = Math.max(0, Math.min(panels.length - 1, i));
+    panels.forEach((p, idx) => { p.hidden = idx !== safeIdx; });
     tabBtns.forEach((b, idx) => {
-      b.classList.toggle('is-active', idx === i);
-      b.setAttribute('aria-pressed', String(idx === i));
+      b.classList.toggle('is-active', idx === safeIdx);
+      b.setAttribute('aria-pressed', String(idx === safeIdx));
     });
-    if (explainEl) explainEl.hidden = i !== activeLesson;
-    if (updateHash) {
-      try { history.replaceState(null, '', `#${dest[i]}`); } catch {}
-    }
+    if (explainEl) explainEl.hidden = activeLesson < 0;
   }
 
   tabBtns.forEach((b, i) => b.addEventListener('click', () => {
     activeLesson = -1;
-    setTab(i, true);
+    setTab(i);
   }));
-
-  function openTabByHash() {
-    const idx = dest.indexOf(location.hash.slice(1));
-    if (idx >= 0) {
-      activeLesson = -1;
-      setTab(idx, false);
-      $('#studio')?.scrollIntoView({ behavior: 'smooth' });
-    }
-  }
 
   function launchLesson(i) {
     activeLesson = i;
-    setTab(i, true);
+    const targetTab = i === 0 ? 1 : i === 1 ? 2 : 4;
+    setTab(targetTab);
     if (explainEl) {
       explainEl.textContent = getDict().lessonExplains[i];
       explainEl.hidden = false;
     }
-    $('#studio')?.scrollIntoView({ behavior: 'smooth' });
     if (i === 0) {
       rootSel.selectedIndex = 0;
       qualSel.selectedIndex = 0;
@@ -432,7 +419,7 @@ export function initStudioWidgets({ getDict }) {
         qualSel.selectedIndex = 1;
         renderPiano();
         auditionPiano(0);
-      }, 1500);
+      }, 1450);
     } else if (i === 1) {
       meterSel.value = '3/4';
       bpmRange.value = '72';
@@ -447,43 +434,60 @@ export function initStudioWidgets({ getDict }) {
     btn.addEventListener('click', () => launchLesson(Number(btn.dataset.lesson)));
   });
 
-  // Harmony & Jianpu bridge demos
-  function demoChord(r, q) {
-    activeLesson = -1;
-    setTab(0, true);
-    rootSel.selectedIndex = r;
-    qualSel.selectedIndex = q;
-    renderPiano();
-    auditionPiano(0);
-    $('#studio')?.scrollIntoView({ behavior: 'smooth' });
-  }
-  $('#demoC')?.addEventListener('click', () => demoChord(0, 0));
-  $('#demoCm')?.addEventListener('click', () => demoChord(0, 1));
-  $('#demoF')?.addEventListener('click', () => {
-    demoChord(5, 0);
-    scheduleTimer(() => {
-      qualSel.selectedIndex = 1;
-      renderPiano();
-      auditionPiano(0);
-    }, 1500);
-  });
-  $('#bridgeC')?.addEventListener('click', () => demoChord(0, 0));
-  $('#bridgeF')?.addEventListener('click', () => demoChord(5, 0));
+  // --- Act V Inline Jianpu-to-Staff Audio Bridge (ZERO Scroll Jump!) ---
+  const bridgeVisual = $('#bridge-visual');
+  const bridgeBtnC = $('#bridgeC');
+  const bridgeBtnF = $('#bridgeF');
 
-  window.addEventListener('hashchange', openTabByHash);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopStudio();
-  });
+  function renderBridgeTiles(key = 'C', litIdx = -1) {
+    if (!bridgeVisual) return;
+    const mapping = key === 'F'
+      ? [['1', 'F'], ['3', 'A'], ['5', 'C']]
+      : [['1', 'C'], ['3', 'E'], ['5', 'G']];
+    bridgeVisual.replaceChildren();
+    mapping.forEach(([num, letter], idx) => {
+      const div = document.createElement('div');
+      div.className = `bridge-note${idx === litIdx ? ' is-lit' : ''}`;
+      div.textContent = `${num} → ${letter}`;
+      bridgeVisual.append(div);
+    });
+  }
+
+  function playBridge(key) {
+    stopStudio();
+    const notes = key === 'F' ? [65, 69, 72] : [60, 64, 67];
+    bridgeBtnC?.classList.toggle('is-active', key === 'C');
+    bridgeBtnF?.classList.toggle('is-active', key === 'F');
+    renderBridgeTiles(key, -1);
+    playGlassChord(notes, 0.36, (_m, i) => {
+      renderBridgeTiles(key, i);
+      scheduleTimer(() => { if (i === 2) renderBridgeTiles(key, -1); }, 650);
+    });
+  }
+
+  bridgeBtnC?.addEventListener('click', () => playBridge('C'));
+  bridgeBtnF?.addEventListener('click', () => playBridge('F'));
+  renderBridgeTiles('C', -1);
+
+  // Hash navigation (only on initial load or explicit hash change from external encyclopedia links)
+  function openByHash() {
+    const idx = hashMap.indexOf(location.hash.slice(1));
+    if (idx >= 0) {
+      activeLesson = -1;
+      setTab(idx);
+      $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+  window.addEventListener('hashchange', openByHash);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopStudio(); });
 
   function updateLabels() {
     const d = getDict();
-    if (qualSel) {
-      [...qualSel.options].forEach((o, i) => { o.text = d.qualities[i] || o.text; });
-    }
+    if (qualSel) [...qualSel.options].forEach((o, i) => { o.text = d.qualities[i] || o.text; });
     if (runBtn) runBtn.textContent = metroPlaying ? d.btnStop : d.btnStart;
     if (askBtn) askBtn.textContent = earOpen ? d.earNext : d.earAsk;
     answerBtns.forEach((b, i) => { b.textContent = d.qualities[i] || b.textContent; });
-    tabBtns.forEach((b, i) => { b.textContent = d.tabs[i] || b.textContent; });
+    tabBtns.forEach((b, i) => { b.textContent = d.workshopTabs[i] || b.textContent; });
     if (activeLesson >= 0 && explainEl) explainEl.textContent = d.lessonExplains[activeLesson];
     updatePointsLabel();
     renderDots();
@@ -493,8 +497,8 @@ export function initStudioWidgets({ getDict }) {
   }
 
   updateLabels();
-  setTab(0, false);
-  if (location.hash) requestAnimationFrame(openTabByHash);
+  setTab(0);
+  if (location.hash) requestAnimationFrame(openByHash);
 
   return { setTab, updateLabels, stopStudio };
 }

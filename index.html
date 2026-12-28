@@ -112,9 +112,39 @@
 <body>
   <div class="film-grain" aria-hidden="true"></div>
 
+  <!-- MISOL-Grade Overture Curtain -->
+  <div class="overture-veil" id="overtureVeil" aria-hidden="true">
+    <div class="overture-mark">
+      <svg viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="19" stroke="currentColor" stroke-width="1.2" opacity="0.85" />
+        <circle cx="24" cy="24" r="13" stroke="#89dfd6" stroke-width="0.9" opacity="0.7" />
+        <path d="M24 7 L30 24 L24 41 L18 24 Z" fill="#89dfd6" opacity="0.9" />
+      </svg>
+      <span class="overture-label" data-i18n="overtureLabel">SKYWOLF ACADEMY · AETHERIA</span>
+    </div>
+  </div>
+
+  <!-- Smooth Cross-Page Transition Veil -->
+  <div class="page-veil" id="pageVeil" aria-hidden="true"></div>
+
+  <!-- Desktop Conductor Cursor -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+  <!-- Right-Side Roman Chapter Progress Rail -->
+  <aside class="chapter-rail" id="chapterRail" aria-label="章節進度">
+    <div class="rail-track" aria-hidden="true"></div>
+    <button type="button" class="rail-dot is-active" data-rail="#act-hero" title="序幕">I</button>
+    <button type="button" class="rail-dot" data-rail="#act-campus" title="校園">II</button>
+    <button type="button" class="rail-dot" data-rail="#act-workshop" title="工坊">III</button>
+    <button type="button" class="rail-dot" data-rail="#act-halls" title="殿堂">IV</button>
+    <button type="button" class="rail-dot" data-rail="#act-course" title="課程">V</button>
+    <button type="button" class="rail-dot" data-rail="#act-legacy" title="傳承">VI</button>
+  </aside>
+
   <header class="site-header" id="top">
     <div class="header-inner">
-      <a href="#top" class="brand">
+      <a href="#act-hero" class="brand">
         <span class="brand-mark" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
             <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="1.3" opacity="0.85" />
@@ -128,13 +158,11 @@
       </a>
 
       <nav class="site-nav" aria-label="主要導覽">
-        <a href="#lab" data-i18n="navExplore">探索</a>
-        <a href="#campus" data-i18n="navCampus">校園</a>
-        <a href="#studio" data-i18n="navStudio">練習室</a>
-        <a href="./encyclopedia.html" data-i18n="navEncyclopedia">百科</a>
-        <a href="./repertoire.html" data-i18n="navRepertoire">曲目星圖</a>
-        <a href="./intonation.html" data-i18n="navIntonation">音準冰鏡</a>
-        <a href="#course" data-i18n="navCourse">一對一課程</a>
+        <a href="#act-campus" data-i18n="navCampus">校園</a>
+        <a href="#act-workshop" data-i18n="navWorkshop">互動工坊</a>
+        <a href="#act-halls" data-i18n="navHalls">三大殿堂</a>
+        <a href="#act-course" data-i18n="navCourse">一對一課程</a>
+        <a href="#act-legacy" data-i18n="directorTitle">天狼納維斯</a>
       </nav>
 
       <div class="header-controls">
@@ -156,18 +184,27 @@
   </header>
 
   <main>
-    <!-- 1. Hero -->
-    <div id="hero" class="hero">
+    <!-- ================================================================
+         ACT I: Aetheria Overture + Solar Sky Clock + 3 Visitor Paths
+         ================================================================ -->
+    <section id="act-hero" class="hero" aria-label="天狼學院序幕">
       <canvas id="city" aria-hidden="true"></canvas>
       <div class="hero-veil" aria-hidden="true"></div>
       <canvas id="sa-sky" aria-hidden="true"></canvas>
       <button type="button" id="orb" aria-label="轉動琉璃核心並演奏和弦"></button>
 
-      <label class="hero-time" for="sa-time-range">
-        <span data-i18n="heroTimeLabel">時刻</span>
-        <input id="sa-time-range" type="range" min="0" max="24" step="0.1" aria-label="Aetheria 晝夜時刻" />
-        <span id="sa-time-name">晨曦</span>
-      </label>
+      <!-- Privacy-First Solar Sky Clock HUD (No GPS!) -->
+      <div class="sky-clock-hud" id="sky-clock-hud">
+        <div class="sky-clock-pill">
+          <span id="sky-city-time">Kuala Lumpur · 19:55</span>
+          <div class="clock-modes" role="group" aria-label="天象模式">
+            <button type="button" id="clock-live" class="is-active" data-i18n="clockLive">實時</button>
+            <button type="button" id="clock-cycle" data-i18n="clockCycle">2分鐘循環</button>
+            <button type="button" id="clock-manual" data-i18n="clockManual">手動</button>
+          </div>
+          <input id="sa-time-range" type="range" min="0" max="24" step="0.1" aria-label="Aetheria 晝夜時刻" />
+        </div>
+      </div>
 
       <div class="hero-copy" id="copy">
         <span class="kicker" data-i18n="heroKicker">天狼學院　/　樂理教學與互動聲學工坊</span>
@@ -176,412 +213,363 @@
         <p data-i18n="heroLead">兩個聲音，能讓你聽見第三種節奏嗎？
 走進 Aetheria，用耳朵驗證你的猜想。</p>
         <div class="hero-actions">
-          <a href="#lab" class="btn btn-primary" id="start" data-i18n="heroCta">開始探索 ↓</a>
-          <a href="#guide" class="btn-link" data-i18n="heroGuide">第一次來？</a>
+          <a href="#act-workshop" class="btn btn-primary" id="start" data-i18n="heroCta">開始探索 ↓</a>
+          <a href="#act-campus" class="btn-link" data-i18n="navCampus">校園</a>
         </div>
       </div>
 
-      <div class="hero-caption" id="caption">AETHERIA　✧　晨曦</div>
-    </div>
+      <!-- 3 Clear Visual Visitor Paths -->
+      <div class="visitor-paths" id="visitor-paths"></div>
+      <div class="hero-caption" id="caption">AETHERIA</div>
+    </section>
 
-    <!-- Quick Access Ribbon -->
-    <div class="wrap">
-      <div class="quick-ribbon">
-        <span class="kicker" data-i18n="quickLabel">快速入口</span>
-        <a href="#keyboard" data-i18n="quickPiano">鋼琴與和弦</a>
-        <a href="#metronome" data-i18n="quickMetro">節拍器</a>
-        <a href="#fifths" data-i18n="quickFifths">五度圈</a>
-        <a href="#ear" data-i18n="quickEar">聽力測驗</a>
-        <a href="./repertoire.html" class="is-accent" data-i18n="quickRep">曲目星圖 ↗</a>
-        <a href="./intonation.html" class="is-accent" data-i18n="quickInt">音準冰鏡 ↗</a>
-      </div>
-    </div>
-
-    <!-- 2. 10-Landmark 3D Interactive Campus -->
-    <section class="section-block" id="campus" style="border-top:none; padding-top:46px;">
+    <!-- ================================================================
+         ACT II: PBR 3D Floating Campus + Zero-Jump Side Preview Drawer
+         ================================================================ -->
+    <section class="act-section" id="act-campus">
       <div class="wrap">
-        <div class="campus-panel">
+        <div class="reveal-block">
           <span class="kicker" data-i18n="campusKicker">AETHERIA CAMPUS　/　十座建築</span>
-          <h2 style="font-size:clamp(28px,3.2vw,42px); margin-top:8px;" data-i18n="campusTitle">天狼校園</h2>
-          <p class="section-lead" data-i18n="campusLead">拖曳旋轉浮空群島，點擊任一建築前往對應的課程、實驗或駐院樂團。</p>
+          <h2 class="act-heading" data-i18n="campusTitle">天狼校園</h2>
+          <p class="section-lead" data-i18n="campusLead">拖曳旋轉浮空群島，點擊任一建築先在側邊展開預覽卡，由你決定何時前往。</p>
+        </div>
+
+        <div class="campus-stage-wrap reveal-block">
           <div id="sa-campus-stage">
             <div id="sa-mapbox" hidden>
-              <svg id="sa-map" viewBox="0 0 900 570" role="group" aria-label="天狼校園建築地圖"></svg>
+              <svg id="sa-map" viewBox="0 0 980 620" role="group" aria-label="天狼校園建築地圖"></svg>
             </div>
           </div>
-          <p id="sa-info" aria-live="polite" data-i18n="campusHintDefault">移到或點擊建築，看看裡面有什麼。</p>
-        </div>
-      </div>
-    </section>
 
-    <!-- 3. Acoustics Lab 01 -->
-    <section class="section-block" id="lab">
-      <div class="wrap duo">
-        <div>
-          <span class="kicker" data-i18n="labKicker">AETHERIA　/　聲學實驗 01</span>
-          <h2 style="font-size:clamp(26px,3vw,40px); margin:10px 0 14px;" data-i18n="labTitle">兩個長音，怎麼有了心跳？</h2>
-          <p class="section-lead" data-i18n="labLead">先聽 440 Hz，再加入 442 Hz。兩個聲波時而互相加強，時而抵消。你聽見的忽大忽小，叫做「拍頻」。</p>
-          <div class="row-flex" style="margin-top:22px;">
-            <button type="button" id="single" class="btn" data-i18n="labSingle">只聽 440 Hz</button>
-            <button type="button" id="both" class="btn btn-primary" data-i18n="labBoth">▶ 加入第二個音</button>
-            <button type="button" id="silence" class="btn" data-i18n="labStop">停止</button>
-          </div>
-          <p class="hint" id="labstate" role="status" data-i18n="labStateIdle">先調低音量。每次試聽 6 秒，播放中也能即時拖曳滑桿改變拍頻。</p>
-        </div>
-
-        <div id="scope">
-          <div class="row-between">
-            <small class="kicker" data-i18n="labScopeTitle">兩音合成振幅包絡 ／ 1 秒</small>
-            <strong id="rate">2 Hz 拍頻</strong>
-          </div>
-          <svg viewBox="0 0 500 138" role="img" aria-label="兩正弦波合成振幅包絡">
-            <defs>
-              <pattern id="scopeGrid" width="25" height="23" patternUnits="userSpaceOnUse">
-                <path d="M25 0H0V23" stroke="#89dfd6" stroke-opacity="0.18" fill="none" />
-              </pattern>
-            </defs>
-            <rect width="500" height="138" fill="url(#scopeGrid)" />
-            <path id="envelope" stroke="#89dfd6" fill="rgba(137,223,214,0.2)" stroke-width="2" />
-            <path d="M0 69H500" stroke="rgba(245,239,225,0.35)" />
-          </svg>
-          <label for="hz" class="row-between" style="font-size:13.5px;">
-            <span data-i18n="labSecondTone">第二個音</span>
-            <span id="freq" style="font-family:var(--font-mono);color:var(--brass-bright);">442 Hz</span>
-          </label>
-          <input id="hz" type="range" min="440" max="448" value="442" step="0.5" />
-          <div class="row-between">
-            <small class="hint" style="margin:0;" data-i18n="labSameTone">440 Hz 同音</small>
-            <small class="hint" style="margin:0;">448 Hz</small>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. First-Visit Guide -->
-    <section class="section-block" id="guide" style="padding:44px 0;">
-      <div class="wrap">
-        <span class="kicker" data-i18n="guideKicker">START HERE　/　初次訪客</span>
-        <h2 style="font-size:clamp(24px,2.8vw,36px); margin:8px 0 18px;" data-i18n="guideTitle">你想先弄懂什麼？</h2>
-        <div class="guide-list">
-          <a href="#third"><strong data-g-q="0">為什麼同一個和弦，改一個音就變了？</strong><span data-g-a="0">和弦入門與試聽 ↗</span></a>
-          <a href="#fifths"><strong data-g-q="1">怎麼知道一個調有哪些和弦？</strong><span data-g-a="1">轉動五度圈 ↗</span></a>
-          <a href="#metronome"><strong data-g-q="2">三拍子跟六拍子怎麼數？</strong><span data-g-a="2">重音與節拍 ↗</span></a>
-          <a href="#course"><strong data-g-q="3">會簡譜，怎麼跨到五線譜？</strong><span data-g-a="3">識譜與一對一教學 ↗</span></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. 4-Tab Practice Studio -->
-    <section class="section-block" id="studio">
-      <div class="wrap">
-        <div class="section-head">
-          <div>
-            <span class="kicker" data-i18n="studioKicker">PRACTICE STUDIO　/　琉璃泛音引擎</span>
-            <h2 data-i18n="studioTitle">音樂練習室</h2>
-          </div>
-          <div class="tab-bar" id="tabs" role="tablist">
-            <button type="button" role="tab">鋼琴與和弦</button>
-            <button type="button" role="tab">節拍器</button>
-            <button type="button" role="tab">聽力測驗</button>
-            <button type="button" role="tab">五度圈</button>
-          </div>
-        </div>
-
-        <div id="explain" class="explain-box" hidden></div>
-
-        <!-- Tab 0: Piano & Chords -->
-        <div class="studio-panel" data-studio-panel="0">
-          <div class="row-between">
+          <!-- Zero-Jump Architectural Preview Drawer -->
+          <div id="campus-drawer" class="campus-drawer" role="dialog" aria-modal="false" hidden>
+            <span class="kicker" id="campus-drawer-kicker">AETHERIA</span>
+            <h3 id="campus-drawer-title"></h3>
+            <p id="campus-drawer-desc"></p>
             <div class="row-flex">
-              <select id="root" class="ctrl-select" aria-label="根音"></select>
-              <select id="quality" class="ctrl-select" aria-label="和弦種類">
-                <option>大三和弦</option>
-                <option>小三和弦</option>
-                <option>減三和弦</option>
-                <option>增三和弦</option>
-                <option>屬七和弦</option>
-              </select>
-              <strong id="status" class="chord-readout">C · E · G</strong>
-            </div>
-            <div class="row-flex">
-              <button type="button" id="arp" class="btn" data-i18n="btnArp">分解和弦</button>
-              <button type="button" id="block" class="btn btn-primary" data-i18n="btnBlock">▶ 合奏</button>
+              <button type="button" id="campus-drawer-go" class="btn btn-primary"></button>
+              <button type="button" id="campus-drawer-close" class="btn"></button>
             </div>
           </div>
-          <div id="keys"></div>
-          <div class="row-between">
-            <span class="hint" style="margin:0;" data-i18n="pianoHint">青色為和弦音，點任一琴鍵可單獨試聽琉璃泛音。</span>
-            <span id="heard" class="hint" style="margin:0;font-family:var(--font-mono);color:var(--celadon);" aria-live="polite"></span>
-          </div>
+        </div>
+        <p id="sa-info" aria-live="polite" data-i18n="campusHintDefault">移到或點擊建築，看看裡面有什麼。</p>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ACT III: Unified 5-Mode Interactive Workshop (Zero Scroll Jump)
+         ================================================================ -->
+    <section class="act-section" id="act-workshop">
+      <div class="wrap">
+        <div class="reveal-block" style="margin-bottom:24px;">
+          <span class="kicker" data-i18n="workshopKicker">ACT III　/　一體化互動工坊</span>
+          <h2 class="act-heading" data-i18n="workshopTitle">用耳朵驗證每一個猜想</h2>
+          <p class="section-lead" data-i18n="workshopLead">五套核心聲學與樂理工具整合於同一座舞台——原地切換分頁、零跳轉打斷。</p>
         </div>
 
-        <!-- Tab 1: Metronome -->
-        <div class="studio-panel" data-studio-panel="1" hidden>
-          <div class="row-flex" style="align-items:center;">
-            <output id="bpm-output" class="metro-bpm">80</output>
-            <span class="kicker">BPM</span>
-            <button type="button" id="minus" class="btn">−</button>
-            <input id="bpm-range" type="range" min="30" max="240" value="80" aria-label="BPM" style="flex:1;min-width:140px;accent-color:var(--brass);" />
-            <button type="button" id="plus" class="btn">＋</button>
-            <select id="meter" class="ctrl-select" aria-label="拍號">
-              <option value="2/4">2/4</option>
-              <option value="3/4">3/4</option>
-              <option value="4/4" selected>4/4</option>
-              <option value="6/8">6/8</option>
-            </select>
-            <button type="button" id="tap" class="btn" data-i18n="btnTap">點按測速</button>
-            <button type="button" id="run" class="btn btn-primary" data-i18n="btnStart">開始</button>
+        <div class="workshop-shell reveal-block">
+          <div class="workshop-tabs" id="tabs" role="tablist">
+            <button type="button" role="tab">01 拍頻聲學</button>
+            <button type="button" role="tab">02 琉璃鋼琴</button>
+            <button type="button" role="tab">03 節拍鐘樓</button>
+            <button type="button" role="tab">04 五度星盤</button>
+            <button type="button" role="tab">05 聽力挑戰</button>
           </div>
-          <div class="dots"></div>
-          <div id="unit" class="hint"></div>
-        </div>
 
-        <!-- Tab 2: Ear Quiz -->
-        <div class="studio-panel" data-studio-panel="2" hidden>
-          <div class="row-between">
-            <h3 style="font-size:26px;" data-i18n="earTitle">聽辨大小三和弦</h3>
-            <strong id="points" class="chord-readout">答對 0 / 0</strong>
-          </div>
-          <p class="section-lead" data-i18n="earLead">先聽和弦，再選擇種類。每題可以重聽，只有第一次作答會計分。</p>
-          <div class="row-flex" style="margin:18px 0;">
-            <button type="button" id="ask" class="btn btn-primary" data-i18n="earAsk">▶ 出題</button>
-            <button type="button" id="again" class="btn" disabled data-i18n="earReplay">重聽</button>
-          </div>
-          <div id="answer" class="row-flex">
-            <button type="button" class="btn btn-celadon" disabled>大三和弦</button>
-            <button type="button" class="btn btn-celadon" disabled>小三和弦</button>
-          </div>
-          <div id="feedback" role="status" style="margin-top:14px;color:var(--brass-bright);font-weight:500;"></div>
-        </div>
+          <div class="workshop-body">
+            <div id="explain" class="explain-box" hidden></div>
 
-        <!-- Tab 3: Circle of Fifths -->
-        <div class="studio-panel" data-studio-panel="3" hidden>
-          <div class="duo" style="align-items:center;">
-            <div id="dial"><div id="centre"></div></div>
-            <div>
-              <span class="kicker">CIRCLE OF FIFTHS</span>
-              <h3 id="tonic" style="font-size:26px;margin:8px 0 12px;"></h3>
-              <p class="section-lead" data-i18n="circleDesc">從 C 大調順時針走一步到 G 大調多一個升記號；逆時針到 F 大調多一個降記號。點選七個順階三和弦聽聽張力。</p>
-              <p id="scale" class="scale-strip" style="margin:14px 0;"></p>
-              <div class="row-flex" id="diatonic" style="gap:8px;"></div>
-              <p class="hint" id="nowChord" aria-live="polite" style="margin:14px 0;"></p>
-              <button type="button" id="cadence" class="btn btn-primary" data-i18n="circleCadence">▶ 比較屬和弦與主和弦（V → I）</button>
+            <!-- Mode 0: Beat Frequency Acoustics Lab -->
+            <div data-studio-panel="0">
+              <div class="duo" style="align-items:center;">
+                <div>
+                  <span class="kicker" data-i18n="labKicker">AETHERIA　/　聲學實驗 01</span>
+                  <h3 style="font-size:clamp(24px,2.8vw,34px);margin:8px 0 12px;color:var(--parchment);" data-i18n="labTitle">兩個長音，怎麼有了心跳？</h3>
+                  <p class="section-lead" data-i18n="labLead">先聽 440 Hz，再加入 442 Hz。兩個聲波時而互相加強，時而抵消。你聽見的忽大忽小，叫做「拍頻」。</p>
+                  <div class="row-flex" style="margin-top:20px;">
+                    <button type="button" id="single" class="btn" data-i18n="labSingle">只聽 440 Hz</button>
+                    <button type="button" id="both" class="btn btn-primary" data-i18n="labBoth">▶ 加入第二個音</button>
+                    <button type="button" id="silence" class="btn" data-i18n="labStop">停止</button>
+                  </div>
+                  <p class="hint" id="labstate" role="status" data-i18n="labStateIdle"></p>
+                </div>
+                <div id="scope">
+                  <div class="row-between">
+                    <small class="kicker" data-i18n="labScopeTitle">兩音合成振幅包絡 ／ 1 秒</small>
+                    <strong id="rate">2 Hz 拍頻</strong>
+                  </div>
+                  <svg viewBox="0 0 500 138" role="img" aria-label="兩正弦波合成振幅包絡">
+                    <defs>
+                      <pattern id="scopeGrid" width="25" height="23" patternUnits="userSpaceOnUse">
+                        <path d="M25 0H0V23" stroke="#89dfd6" stroke-opacity="0.18" fill="none" />
+                      </pattern>
+                    </defs>
+                    <rect width="500" height="138" fill="url(#scopeGrid)" />
+                    <path id="envelope" stroke="#89dfd6" fill="rgba(137,223,214,0.2)" stroke-width="2" />
+                    <path d="M0 69H500" stroke="rgba(245,239,225,0.35)" />
+                  </svg>
+                  <label for="hz" class="row-between" style="font-size:13.5px;">
+                    <span data-i18n="labSecondTone">第二個音</span>
+                    <span id="freq" style="font-family:var(--font-mono);color:var(--brass-bright);">442 Hz</span>
+                  </label>
+                  <input id="hz" type="range" min="440" max="448" value="442" step="0.5" />
+                  <div class="row-between">
+                    <small class="hint" style="margin:0;" data-i18n="labSameTone">440 Hz 同音</small>
+                    <small class="hint" style="margin:0;">448 Hz</small>
+                  </div>
+                </div>
+              </div>
             </div>
+
+            <!-- Mode 1: Glass Piano & Chords -->
+            <div data-studio-panel="1" hidden>
+              <div class="row-between">
+                <div class="row-flex">
+                  <select id="root" class="ctrl-select" aria-label="根音"></select>
+                  <select id="quality" class="ctrl-select" aria-label="和弦種類">
+                    <option>大三和弦</option><option>小三和弦</option><option>減三和弦</option><option>增三和弦</option><option>屬七和弦</option>
+                  </select>
+                  <strong id="status" class="chord-readout">C · E · G</strong>
+                </div>
+                <div class="row-flex">
+                  <button type="button" id="demoC" class="btn" data-i18n="thirdDemoC">▶ C 大三和弦</button>
+                  <button type="button" id="demoCm" class="btn" data-i18n="thirdDemoCm">▶ C 小三和弦</button>
+                  <button type="button" id="arp" class="btn" data-i18n="btnArp">分解和弦</button>
+                  <button type="button" id="block" class="btn btn-primary" data-i18n="btnBlock">▶ 合奏</button>
+                </div>
+              </div>
+              <div id="keys"></div>
+              <div class="row-between">
+                <span class="hint" style="margin:0;" data-i18n="pianoHint">青色為和弦音，點任一琴鍵可單獨試聽琉璃泛音。</span>
+                <span id="heard" class="hint" style="margin:0;font-family:var(--font-mono);color:var(--celadon);" aria-live="polite"></span>
+              </div>
+            </div>
+
+            <!-- Mode 2: Metronome -->
+            <div data-studio-panel="2" hidden>
+              <div class="row-flex" style="align-items:center;">
+                <output id="bpm-output" class="metro-bpm">80</output>
+                <span class="kicker">BPM</span>
+                <button type="button" id="minus" class="btn">−</button>
+                <input id="bpm-range" type="range" min="30" max="240" value="80" aria-label="BPM" style="flex:1;min-width:140px;accent-color:var(--brass);" />
+                <button type="button" id="plus" class="btn">＋</button>
+                <select id="meter" class="ctrl-select" aria-label="拍號">
+                  <option value="2/4">2/4</option><option value="3/4">3/4</option><option value="4/4" selected>4/4</option><option value="6/8">6/8</option>
+                </select>
+                <button type="button" id="tap" class="btn" data-i18n="btnTap">點按測速</button>
+                <button type="button" id="run" class="btn btn-primary" data-i18n="btnStart">開始</button>
+              </div>
+              <div class="dots"></div>
+              <div id="unit" class="hint"></div>
+            </div>
+
+            <!-- Mode 3: Circle of Fifths -->
+            <div data-studio-panel="3" hidden>
+              <div class="duo" style="align-items:center;">
+                <div id="dial"><div id="centre"></div></div>
+                <div>
+                  <span class="kicker">CIRCLE OF FIFTHS</span>
+                  <h3 id="tonic" style="font-size:26px;margin:8px 0 12px;color:var(--parchment);"></h3>
+                  <p class="section-lead" data-i18n="circleDesc"></p>
+                  <p id="scale" class="scale-strip" style="margin:14px 0;"></p>
+                  <div class="row-flex" id="diatonic" style="gap:8px;"></div>
+                  <p class="hint" id="nowChord" aria-live="polite" style="margin:14px 0;"></p>
+                  <button type="button" id="cadence" class="btn btn-primary" data-i18n="circleCadence"></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode 4: Ear Quiz -->
+            <div data-studio-panel="4" hidden>
+              <div class="row-between">
+                <h3 style="font-size:26px;color:var(--parchment);" data-i18n="earTitle">聽辨大小三和弦</h3>
+                <strong id="points" class="chord-readout">答對 0 / 0</strong>
+              </div>
+              <p class="section-lead" data-i18n="earLead"></p>
+              <div class="row-flex" style="margin:18px 0;">
+                <button type="button" id="ask" class="btn btn-primary" data-i18n="earAsk">▶ 出題</button>
+                <button type="button" id="again" class="btn" disabled data-i18n="earReplay">重聽</button>
+              </div>
+              <div id="answer" class="row-flex">
+                <button type="button" class="btn btn-celadon" disabled>大三和弦</button>
+                <button type="button" class="btn btn-celadon" disabled>小三和弦</button>
+              </div>
+              <div id="feedback" role="status" style="margin-top:14px;color:var(--brass-bright);font-weight:500;"></div>
+            </div>
+          </div>
+
+          <div class="mini-strip">
+            <span class="kicker" style="margin-right:6px;" data-i18n="miniLessonsLabel">快速引導示範：</span>
+            <button type="button" class="mini-pill" data-lesson="0" data-lc="0-1">找到和弦的三音</button>
+            <button type="button" class="mini-pill" data-lesson="1" data-lc="1-1">找出三拍子的重拍</button>
+            <button type="button" class="mini-pill" data-lesson="2" data-lc="2-1">換個根音，還聽得出來嗎？</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. 3 Mini-Lessons + Harmony Deep Dive -->
-    <section class="section-block" id="lessons">
+    <!-- ================================================================
+         ACT IV: Three Illustrated Dedicated Tool Halls (Gallery)
+         ================================================================ -->
+    <section class="act-section" id="act-halls">
       <div class="wrap">
-        <span class="kicker" data-i18n="lessonsKicker">MINI LESSONS　/　三分鐘上手</span>
-        <h2 style="font-size:clamp(26px,3vw,40px);margin-top:8px;" data-i18n="lessonsTitle">音樂小課</h2>
-        <p class="section-lead" data-i18n="lessonsLead">每課只弄懂一件事，按下後會直接連動練習室示範。</p>
-        <div class="grid-3" style="margin-top:22px;">
-          <button type="button" class="lesson-card" data-lesson="0">
-            <span class="kicker" data-lc="0-0">01　和聲</span>
-            <strong data-lc="0-1">找到和弦的三音</strong>
-            <span class="hall-cta" data-lc="0-2">試聽 C 與 Cm ↗</span>
-          </button>
-          <button type="button" class="lesson-card" data-lesson="1">
-            <span class="kicker" data-lc="1-0">02　節奏</span>
-            <strong data-lc="1-1">找出三拍子的重拍</strong>
-            <span class="hall-cta" data-lc="1-2">跟著節拍器拍手 ↗</span>
-          </button>
-          <button type="button" class="lesson-card" data-lesson="2">
-            <span class="kicker" data-lc="2-0">03　聽力</span>
-            <strong data-lc="2-1">換個根音，還聽得出來嗎？</strong>
-            <span class="hall-cta" data-lc="2-2">挑戰大小三和弦 ↗</span>
-          </button>
+        <div class="reveal-block">
+          <span class="kicker" data-i18n="hallsKicker">ACT IV　/　三大獨立殿堂</span>
+          <h2 class="act-heading" data-i18n="hallsTitle">如美術館般陳列的專業工具</h2>
+          <p class="section-lead" data-i18n="hallsLead">每一座殿堂皆獨立運行、支援 5 語系即時同步，並且 100% 免費於瀏覽器本機運算。</p>
+        </div>
+        <div class="grid-3 reveal-block" id="tool-cards" style="margin-top:28px;"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         ACT V: Illuminated Parchment Chapter — Lessons, Ladder & Tuition
+         ================================================================ -->
+    <section class="act-section parchment-band" id="act-course">
+      <div class="wrap">
+        <div class="reveal-block">
+          <span class="kicker" data-i18n="courseActKicker">ACT V　/　課程與透明學費</span>
+          <h2 class="act-heading" data-i18n="courseTitle">一對一樂理課程</h2>
+          <p class="section-lead" data-i18n="courseLead"></p>
         </div>
 
-        <div class="duo" id="third" style="margin-top:46px;padding-top:38px;border-top:1px solid var(--line);">
+        <div class="ladder-grid reveal-block" id="ladder-grid"></div>
+
+        <div class="duo reveal-block">
           <div>
-            <span class="kicker" data-i18n="thirdKicker">01　/　HARMONY</span>
-            <h3 style="font-size:clamp(24px,2.6vw,34px);margin:8px 0 14px;" data-i18n="thirdTitle">大三和弦與小三和弦差在哪裡？</h3>
-            <p class="section-lead" data-i18n="thirdLead">固定根音和五音，把大三和弦的三音降低半音，就得到同根音的小三和弦。以 C 為根音，C、E、G 變成 C、E♭、G。從 C 到三音的距離，由四個半音縮短為三個。</p>
-            <div class="row-flex" style="margin-top:18px;">
-              <button type="button" id="demoC" class="btn" data-i18n="thirdDemoC">▶ C 大三和弦</button>
-              <button type="button" id="demoCm" class="btn" data-i18n="thirdDemoCm">▶ C 小三和弦</button>
+            <!-- In-Place Jianpu Bridge (NEVER scrolls away!) -->
+            <div class="bridge-box" id="jianpu-bridge">
+              <h3 style="font-size:22px;margin-bottom:6px;" data-i18n="bridgeTitle"></h3>
+              <p class="hint" style="margin:0 0 12px;" data-i18n="bridgeNote"></p>
+              <div class="row-flex">
+                <button type="button" id="bridgeC" class="btn btn-celadon" data-i18n="bridgeBtnC">▶ 聽 1=C（C–E–G）</button>
+                <button type="button" id="bridgeF" class="btn btn-celadon" data-i18n="bridgeBtnF">▶ 聽 1=F（F–A–C）</button>
+              </div>
+              <div class="bridge-visual" id="bridge-visual" aria-live="polite"></div>
             </div>
-          </div>
-          <div class="panel-card">
-            <h3 data-i18n="thirdTryTitle">試著把規則搬到 F 上</h3>
-            <p class="section-lead" style="margin-top:0;" data-i18n="thirdTryLead">F 大三和弦由 F、A、C 組成。如果只能移動一個音，哪一個音要移去哪裡？</p>
-            <details style="margin-top:14px;">
-              <summary style="cursor:pointer;color:var(--brass);" data-i18n="thirdTrySummary">對答案，再用鋼琴驗證</summary>
-              <p class="hint" style="margin:10px 0 12px;color:var(--text-muted);" data-i18n="thirdTryAns">將 A 降為 A♭，保留 F 與 C。先唱出 A 到 A♭ 的變化，再回到琴鍵比較。</p>
-              <button type="button" id="demoF" class="btn btn-celadon" data-i18n="thirdDemoF">▶ 比較 F 和 Fm</button>
-            </details>
-            <p class="hint" style="margin-top:18px;white-space:pre-line;" data-i18n="thirdCredit">課程講師 ／ 天狼納維斯 · 天狼學院
-示範採用琉璃泛音即時合成。</p>
-          </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- 7. Three Dedicated Flagship Tool Halls -->
-    <section class="section-block" id="tools">
-      <div class="wrap">
-        <span class="kicker" data-i18n="toolsShowcaseKicker">FLAGSHIP TOOLS　/　學院實驗與典藏工具</span>
-        <h2 style="font-size:clamp(26px,3vw,42px);margin-top:8px;" data-i18n="toolsShowcaseTitle">三座跨頁互動殿堂</h2>
-        <p class="section-lead" data-i18n="toolsShowcaseLead">除了首頁實驗室，我們把最常被排練與教學使用的工具獨立成三大殿堂，與 5 語系即時同步。</p>
-        <div class="grid-3" id="tool-cards" style="margin-top:24px;"></div>
-      </div>
-    </section>
-
-    <!-- 8. Grade 1-8 1-on-1 Music Theory & Tuition Calculator -->
-    <section class="section-block" id="course">
-      <div class="wrap duo">
-        <div>
-          <span class="kicker" data-i18n="courseKicker">02　/　PRIVATE LESSONS</span>
-          <h2 style="font-size:clamp(28px,3.2vw,42px);margin:10px 0 14px;" data-i18n="courseTitle">一對一樂理課程</h2>
-          <p class="section-lead" data-i18n="courseLead">天狼納維斯為兒童、青少年與成人提供 Grade 1–8 樂理教學。你可以帶著考級目標來，也可以只為了解決讀譜、節奏或和聲上的困難。</p>
-
-          <h3 style="font-size:22px;margin:28px 0 8px;color:var(--parchment);" data-i18n="bridgeTitle">會讀簡譜，想開始看五線譜？</h3>
-          <p class="section-lead" style="margin-top:0;" data-i18n="bridgeLead">從熟悉的旋律開始。以 1=C 為例，先把 1、3、5 對到 C、E、G，再換成 1=F，看看同一組數字怎麼變成 F、A、C。接著把每個音放進五線譜。</p>
-          <div class="row-flex" style="margin-top:14px;">
-            <button type="button" id="bridgeC" class="btn btn-celadon" data-i18n="bridgeBtnC">▶ 聽 1=C（C–E–G）</button>
-            <button type="button" id="bridgeF" class="btn btn-celadon" data-i18n="bridgeBtnF">▶ 聽 1=F（F–A–C）</button>
-          </div>
-
-          <h3 style="font-size:22px;margin:30px 0 6px;color:var(--parchment);" data-i18n="calcTitle">試算單堂費用</h3>
-          <div class="calc-grid">
-            <label class="calc-field">
-              <span data-i18n="lblGrade">級別</span>
-              <select id="grade">
-                <option value="1">Grade 1</option>
-                <option value="2">Grade 2</option>
-                <option value="3">Grade 3</option>
-                <option value="4">Grade 4</option>
-                <option value="5">Grade 5</option>
-                <option value="6">Grade 6</option>
-                <option value="7">Grade 7</option>
-                <option value="8">Grade 8</option>
-              </select>
-            </label>
-            <label class="calc-field">
-              <span data-i18n="lblMins">時長</span>
-              <select id="mins">
-                <option value="30">30 分鐘</option>
-                <option value="60">60 分鐘</option>
-              </select>
-            </label>
-            <label class="calc-field">
-              <span data-i18n="lblRegion">地區</span>
-              <select id="region">
-                <option value="my">馬來西亞 (MYR)</option>
-                <option value="tw">台灣 (TWD)</option>
-              </select>
-            </label>
-          </div>
-          <output id="price" class="calc-output" aria-live="polite"></output>
-          <button type="button" id="draft" class="btn btn-primary" data-i18n="btnCopyDraft">複製詢課訊息草稿</button>
-          <p id="msg" class="draft-preview" hidden></p>
-
-          <!-- Placeholder Contact Channels -->
-          <div class="placeholder-panel" id="contact-placeholder">
-            <div class="placeholder-head">
-              <strong style="color:var(--parchment);" data-i18n="placeholderTitle">聯絡與報名管道（Placeholder 預留）</strong>
-              <span class="placeholder-badge" data-i18n="placeholderBadge">即將開放</span>
-            </div>
-            <p class="hint" style="margin:0;" data-i18n="placeholderDesc">目前正在整合學院正式網域與統一客服入口。下方為預留欄位，啟用後將可一鍵聯繫報名；現階段可先使用「複製詢課草稿」保存內容，或前往老師的公開社群。</p>
-            <div class="channel-list" id="placeholder-channels"></div>
-            <a href="https://twitter.com/NSWoofer" target="_blank" rel="noopener noreferrer" class="btn-link" data-i18n="placeholderX">前往老師的 X 帳號 ↗</a>
-          </div>
-        </div>
-
-        <div class="parchment-sheet">
-          <h3 data-i18n="tableTitle">Grade 1–8 每堂學費</h3>
-          <table>
-            <thead>
-              <tr>
-                <th rowspan="2" data-i18n="thGrade">級別</th>
-                <th colspan="2" data-i18n="thMY">馬來西亞 · MYR</th>
-                <th colspan="2" data-i18n="thTW">台灣 · TWD</th>
-              </tr>
-              <tr>
-                <th data-i18n="th30">30 分</th>
-                <th data-i18n="th60">60 分</th>
-                <th data-i18n="th30">30 分</th>
-                <th data-i18n="th60">60 分</th>
-              </tr>
-            </thead>
-            <tbody id="tuition-tbody"></tbody>
-          </table>
-          <p style="margin:14px 0 6px;" data-i18n="tableNote">兩地採獨立定價，教材及考試報名費另計。簡譜銜接課的時長與費用請另洽老師。</p>
-          <small data-i18n="tableSource">依天狼納維斯個人網站價目整理 · 印尼與國際學員歡迎另洽</small>
-        </div>
-      </div>
-    </section>
-
-    <!-- 9. Resident Ensemble Prestige Section (MISOL Chamber Orchestra) -->
-    <section class="section-block" id="ensemble">
-      <div class="wrap">
-        <div class="ensemble-card">
-          <span class="kicker" data-i18n="ensembleKicker">RESIDENT ENSEMBLE　/　駐院樂團實績</span>
-          <h2 style="font-size:clamp(26px,3.2vw,42px);margin:10px 0 14px;" data-i18n="ensembleTitle">迷獸室內樂團 · MISOL Chamber Orchestra</h2>
-          <p class="section-lead" style="max-width:68ch;" data-i18n="ensembleLead">有趣的是，天狼學院（2023 年創立）其實比它的駐院樂團「年輕了七歲」。迷獸室內樂團創立於 2016 年 6 月 28 日，是全球第一個擁有完整常設組織、連續運作十年的 Furry Fandom 室內樂團，擁有 70 位常駐成員，跨足獸迷圈內與圈外舞台。</p>
-          <div class="stat-row" id="ensemble-stats"></div>
-          <div class="row-between">
-            <p class="hint" style="max-width:56ch;margin:0;" data-i18n="ensembleNote">天狼學院負責教學、聲學實驗與音樂工具研發；迷獸室內樂團則專注跨界演出與原創音樂會。雙品牌獨立運作、彼此滋養。</p>
-            <a href="https://phrodswlab.github.io/misolchamber/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="ensembleCta">造訪迷獸室內樂團官網 ↗</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 10. Founder & Commission Estimator -->
-    <section class="section-block" id="director">
-      <div class="wrap duo">
-        <div>
-          <span class="kicker" data-i18n="directorKicker">03　/　NAVISK SKYWOOFER</span>
-          <h2 style="font-size:clamp(28px,3vw,42px);margin:10px 0 14px;" data-i18n="directorTitle">天狼納維斯</h2>
-          <p class="section-lead" data-i18n="directorLead">作曲家、音樂教育者、迷獸室內樂團創辦人暨指揮。課堂上，我喜歡先改動一個音，請學生說說自己聽見了什麼。等耳朵有了答案，再一起找出譜面上的原因。</p>
-          <div class="row-flex" style="margin-top:20px;gap:22px;">
-            <a href="https://sites.google.com/view/nswoofer/home" target="_blank" rel="noopener noreferrer" class="btn-link" data-i18n="directorSite">個人作品與委託條款 ↗</a>
-            <a href="https://www.youtube.com/c/NaviskSkywoofer/" target="_blank" rel="noopener noreferrer" class="btn-link" data-i18n="directorYt">YouTube 影音 ↗</a>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <h3 data-i18n="originTitle">天狼學院從哪裡開始？</h3>
-          <p class="section-lead" style="margin-top:0;font-size:15px;" data-i18n="originLead">2022 年，幾個人聚在一起上音樂課。2023 年，天狼學院正式成立。第一次公開講座來了比預期更多的人，今天我們把能親手試的小實驗、百科與排練工具全部搬到了線上。</p>
-          <p class="quote-proof" data-i18n="originQuote">狩獵真理
-「知識不是讀出來的，是玩出來的。」</p>
-          <details style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);">
-            <summary style="cursor:pointer;color:var(--brass);font-weight:500;" data-i18n="commSummary">創作工坊 ／ 音樂委託估價</summary>
-            <p class="hint" style="margin:10px 0 12px;" data-i18n="commLead">60 秒內，鋼琴或獨奏 RM100／NT$700 起、電子音樂 RM120／NT$900 起、室內樂 RM160／NT$1,200 起、管弦樂 RM240／NT$1,800 起。</p>
+            <h3 style="font-size:22px;margin:22px 0 6px;" data-i18n="calcTitle">試算單堂費用</h3>
             <div class="calc-grid">
               <label class="calc-field">
-                <span data-i18n="commLblKind">編制</span>
-                <select id="comm-kind">
-                  <option>鋼琴或獨奏</option>
-                  <option>電子音樂</option>
-                  <option>室內樂</option>
-                  <option>管弦樂</option>
+                <span data-i18n="lblGrade">級別</span>
+                <select id="grade">
+                  <option value="1">Grade 1</option><option value="2">Grade 2</option><option value="3">Grade 3</option><option value="4">Grade 4</option>
+                  <option value="5">Grade 5</option><option value="6">Grade 6</option><option value="7">Grade 7</option><option value="8">Grade 8</option>
                 </select>
               </label>
               <label class="calc-field">
-                <span data-i18n="commLblSecs">總秒數</span>
-                <input id="comm-secs" type="number" min="1" max="7200" value="60" />
+                <span data-i18n="lblMins">時長</span>
+                <select id="mins"><option value="30">30 分鐘</option><option value="60">60 分鐘</option></select>
+              </label>
+              <label class="calc-field">
+                <span data-i18n="lblRegion">地區</span>
+                <select id="region"><option value="my">馬來西亞 (MYR)</option><option value="tw">台灣 (TWD)</option></select>
               </label>
             </div>
-            <output id="comm-estimate" class="calc-output"></output>
-            <button type="button" id="comm-copy" class="btn btn-celadon" data-i18n="commCopyBtn">複製委託需求草稿</button>
-            <p class="hint" data-i18n="commNote">試算假設超出 60 秒後每開始 30 秒計一段。商用、急件與特殊編制另議，實際費用由創作者確認。</p>
-          </details>
+            <output id="price" class="calc-output" aria-live="polite"></output>
+            <button type="button" id="draft" class="btn btn-primary" data-i18n="btnCopyDraft">複製詢課訊息草稿</button>
+            <p id="msg" class="draft-preview" hidden></p>
+
+            <div class="placeholder-panel" id="contact-placeholder">
+              <div class="placeholder-head">
+                <strong style="color:#0f252e;" data-i18n="placeholderTitle"></strong>
+                <span class="placeholder-badge" data-i18n="placeholderBadge">即將開放</span>
+              </div>
+              <p class="hint" style="margin:0;" data-i18n="placeholderDesc"></p>
+              <div class="channel-list" id="placeholder-channels"></div>
+              <a href="https://twitter.com/NSWoofer" target="_blank" rel="noopener noreferrer" class="btn-link" data-i18n="placeholderX"></a>
+            </div>
+          </div>
+
+          <div class="parchment-sheet">
+            <h3 data-i18n="tableTitle">Grade 1–8 每堂學費</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th rowspan="2" data-i18n="thGrade">級別</th>
+                  <th colspan="2" data-i18n="thMY">馬來西亞 · MYR</th>
+                  <th colspan="2" data-i18n="thTW">台灣 · TWD</th>
+                </tr>
+                <tr>
+                  <th data-i18n="th30">30 分</th><th data-i18n="th60">60 分</th>
+                  <th data-i18n="th30">30 分</th><th data-i18n="th60">60 分</th>
+                </tr>
+              </thead>
+              <tbody id="tuition-tbody"></tbody>
+            </table>
+            <p style="margin:14px 0 6px;" data-i18n="tableNote"></p>
+            <small data-i18n="tableSource"></small>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 11. FAQ -->
-    <section class="section-block" id="faq">
-      <div class="wrap" style="max-width:860px;">
-        <span class="kicker" data-i18n="faqKicker">FAQ　/　常見問題</span>
-        <h2 style="font-size:clamp(26px,3vw,40px);margin:8px 0 22px;" data-i18n="faqTitle">上課與工具常見問題</h2>
-        <div class="faq-list" id="faq-list"></div>
+    <!-- ================================================================
+         ACT VI: Brand Timeline, Resident Ensemble, Director, Commissions & FAQ
+         ================================================================ -->
+    <section class="act-section" id="act-legacy">
+      <div class="wrap">
+        <div class="reveal-block">
+          <span class="kicker" data-i18n="legacyKicker">ACT VI　/　雙品牌傳承與創辦人</span>
+          <h2 class="act-heading" data-i18n="originTitle">天狼學院從哪裡開始？</h2>
+        </div>
+
+        <div class="brand-timeline reveal-block" id="brand-timeline"></div>
+
+        <!-- Resident Ensemble Card -->
+        <div class="ensemble-card reveal-block" id="ensemble">
+          <span class="kicker" data-i18n="ensembleKicker"></span>
+          <h3 style="font-size:clamp(26px,3.2vw,38px);margin:10px 0 12px;color:var(--parchment);" data-i18n="ensembleTitle"></h3>
+          <p class="section-lead" style="max-width:68ch;" data-i18n="ensembleLead"></p>
+          <div class="stat-row" id="ensemble-stats"></div>
+          <div class="row-between">
+            <p class="hint" style="max-width:56ch;margin:0;" data-i18n="ensembleNote"></p>
+            <a href="https://phrodswlab.github.io/misolchamber/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="ensembleCta"></a>
+          </div>
+        </div>
+
+        <!-- Director & Commission Estimator -->
+        <div class="duo reveal-block" id="director">
+          <div>
+            <span class="kicker" data-i18n="directorKicker"></span>
+            <h3 style="font-size:clamp(28px,3vw,38px);margin:8px 0 12px;color:var(--parchment);" data-i18n="directorTitle"></h3>
+            <p class="section-lead" data-i18n="directorLead"></p>
+            <p class="quote-proof" data-i18n="originQuote"></p>
+            <div class="row-flex" style="margin-top:18px;gap:22px;">
+              <a href="https://sites.google.com/view/nswoofer/home" target="_blank" rel="noopener noreferrer" class="btn-link" data-i18n="directorSite"></a>
+              <a href="https://www.youtube.com/c/NaviskSkywoofer/" target="_blank" rel="noopener noreferrer" class="btn-link" data-i18n="directorYt"></a>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <details open>
+              <summary style="cursor:pointer;color:var(--brass);font-size:18px;font-weight:500;" data-i18n="commSummary"></summary>
+              <p class="hint" style="margin:12px 0;" data-i18n="commLead"></p>
+              <div class="calc-grid">
+                <label class="calc-field">
+                  <span data-i18n="commLblKind">編制</span>
+                  <select id="comm-kind">
+                    <option>鋼琴或獨奏</option><option>電子音樂</option><option>室內樂</option><option>管弦樂</option>
+                  </select>
+                </label>
+                <label class="calc-field">
+                  <span data-i18n="commLblSecs">總秒數</span>
+                  <input id="comm-secs" type="number" min="1" max="7200" value="60" />
+                </label>
+              </div>
+              <output id="comm-estimate" class="calc-output"></output>
+              <button type="button" id="comm-copy" class="btn btn-celadon" data-i18n="commCopyBtn"></button>
+              <p class="hint" data-i18n="commNote"></p>
+            </details>
+          </div>
+        </div>
+
+        <!-- FAQ -->
+        <div class="reveal-block" id="faq" style="max-width:860px;margin:56px auto 0;padding-top:42px;border-top:1px solid var(--line);">
+          <span class="kicker" data-i18n="faqKicker"></span>
+          <h3 style="font-size:clamp(26px,3vw,36px);margin:8px 0 20px;color:var(--parchment);" data-i18n="faqTitle"></h3>
+          <div class="faq-list" id="faq-list"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -590,12 +578,12 @@
     <div class="wrap footer-inner">
       <span data-i18n="footerBrand">天狼學院 · SkyWolf Academy</span>
       <div class="footer-links">
-        <a href="./encyclopedia.html" data-i18n="navEncyclopedia">百科</a>
-        <a href="./repertoire.html" data-i18n="navRepertoire">曲目星圖</a>
-        <a href="./intonation.html" data-i18n="navIntonation">音準冰鏡</a>
+        <a href="./encyclopedia.html" data-page-link data-i18n="navEncyclopedia">百科</a>
+        <a href="./repertoire.html" data-page-link data-i18n="navRepertoire">曲目星圖</a>
+        <a href="./intonation.html" data-page-link data-i18n="navIntonation">音準冰鏡</a>
         <a href="https://phrodswlab.github.io/misolchamber/" target="_blank" rel="noopener noreferrer">MISOL ↗</a>
         <a href="./llms.txt">llms.txt</a>
-        <a href="#top" data-i18n="footerBackTop">回到頂部 ↑</a>
+        <a href="#act-hero" data-i18n="footerBackTop">回到頂部 ↑</a>
       </div>
     </div>
   </footer>
