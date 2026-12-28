@@ -16,6 +16,9 @@ export default defineConfig({
         encyclopedia: resolve(__dirname, 'encyclopedia.html'),
         repertoire: resolve(__dirname, 'repertoire.html'),
         intonation: resolve(__dirname, 'intonation.html'),
+        dulcimer: resolve(__dirname, 'dulcimer.html'),
+        sheng: resolve(__dirname, 'sheng.html'),
+        kalimba: resolve(__dirname, 'kalimba.html'),
       },
       output: {
         manualChunks(id) {

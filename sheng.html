@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#071622" />
+  <title>鳳凰笙自由簧工作室｜天狼器閣 · SkyWolf Academy</title>
+  <meta name="description" content="天狼學院單螢幕虛擬笙工作室：切換傳統 21 簧圓笙、現代 36 簧加鍵方笙、雅樂 17 管和音笙（Shō），支援呼／吸氣流、花舌、氣震、吐音與傳統和音配置。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="鳳凰笙自由簧工作室｜SkyWolf Academy" />
+  <meta property="og:description" content="零頁面滾動鳳凰展翅 SVG 演奏舞台，真實自由簧物理合成與雅樂 17 管和音按鍵。" />
+  <meta property="og:image" content="./img/inst-sheng.jpg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23071622'/%3E%3Cpath d='M7 20 C7 25 11 27 16 27 C21 27 25 25 25 20 Z' fill='%23593a1d' stroke='%23e2c082' stroke-width='1.5'/%3E%3Cline x1='10' y1='20' x2='10' y2='10' stroke='%23cfa96e' stroke-width='2'/%3E%3Cline x1='16' y1='20' x2='16' y2='5' stroke='%2389dfd6' stroke-width='2'/%3E%3Cline x1='22' y1='20' x2='22' y2='10' stroke='%23cfa96e' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+TC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "WolfSheng Studio — SkyWolf Academy",
+    "alternateName": ["天狼鳳凰笙工作室", "虛擬笙模擬器"],
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web Browser",
+    "inLanguage": ["zh-Hant", "zh-Hans", "en", "ms", "id"],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "provider": { "@type": "EducationalOrganization", "name": "SkyWolf Academy" }
+  }
+  </script>
+</head>
+<body>
+  <div class="one-screen-shell">
+    <!-- Row 1: Unified Conservatory Header -->
+    <header class="sw-topbar">
+      <div class="sw-topbar-left">
+        <a href="./" class="sw-back-link" aria-label="返回天狼學院首頁">
+          <span aria-hidden="true">←</span><span class="back-text" data-chrome="backHomeText">天狼學院</span>
+        </a>
+        <nav class="inst-nav" aria-label="天狼器閣樂器切換">
+          <a href="./dulcimer.html" data-chrome="navDulcimer">揚琴 402</a>
+          <a href="./sheng.html" class="is-current" aria-current="page" data-chrome="navSheng">鳳凰笙</a>
+          <a href="./kalimba.html" data-chrome="navKalimba">拇指琴</a>
+        </nav>
+      </div>
+      <div class="sw-topbar-right">
+        <select id="demoSelect" class="ctrl-select hide-md" aria-label="示範曲目">
+          <option value="phoenix">鳳凰展翅・引子 (和音)</option>
+          <option value="jin">晉調花舌 (花舌+吐音)</option>
+          <option value="temple">古寺流雲 (雅樂長音)</option>
+        </select>
+        <button id="demoBtn" class="btn gold-active" type="button" data-chrome="btnDemo">▶ 示範</button>
+        <div id="midiBadge" class="midi-badge hide-sm" aria-live="polite">
+          <span class="midi-dot"></span><span id="midiText">MIDI 待命</span>
+        </div>
+        <button id="swFsBtn" class="btn hide-sm" type="button" title="全螢幕" aria-label="切換全螢幕">⛶</button>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="zh-Hant">繁中</option>
+          <option value="zh-Hans">简中</option>
+          <option value="en">EN</option>
+          <option value="ms">BM</option>
+          <option value="id">ID</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Row 2: Single-Line Tactile Control Strip -->
+    <section class="sw-strip" aria-label="鳳凰笙控制列">
+      <div id="modelSwitcher" class="segmented" role="group" aria-label="笙型切換">
+        <button type="button" data-model="round21" class="active">21 簧圓笙</button>
+        <button type="button" data-model="keyed36">36 簧方笙</button>
+        <button type="button" data-model="sho17">雅樂 17 管</button>
+      </div>
+      <span class="divider-v" aria-hidden="true"></span>
+      <div id="airModeGroup" class="segmented jade-seg" role="group" aria-label="送氣模式">
+        <button type="button" data-air="auto" class="active">自動送氣</button>
+        <button type="button" data-air="manual">擬真運氣</button>
+      </div>
+      <button id="breathPadBtn" class="breath-pad" type="button" style="display:none;">長按吹氣 (Space)</button>
+      <div id="breathDirGroup" class="segmented" role="group" aria-label="呼吸氣流">
+        <button type="button" data-dir="blow" class="active">呼</button>
+        <button type="button" data-dir="draw">吸</button>
+      </div>
+      <button id="latchToggle" class="btn" type="button">按孔鎖定：關</button>
+      <button id="releaseAllBtn" class="btn vermilion-active" type="button">放開全孔</button>
+      <span class="divider-v" aria-hidden="true"></span>
+      <select id="harmonySelect" class="ctrl-select" aria-label="和音配置">
+        <option value="solo">單音 (Solo)</option>
+        <option value="p5" selected>上五度 (+5)</option>
+        <option value="p4down">下四度 (-4)</option>
+        <option value="oct">八度 (+8)</option>
+        <option value="golden3">金聲三音</option>
+      </select>
+      <div id="articGroup" class="segmented" role="group" aria-label="吹奏技巧">
+        <button type="button" data-artic="plain" class="active">平吹</button>
+        <button type="button" data-artic="flutter">花舌</button>
+        <button type="button" data-artic="vibrato">氣震</button>
+        <button type="button" data-artic="tongue">吐音</button>
+      </div>
+      <input id="tongueSpeed" type="range" min="4" max="16" value="8" style="display:none;" aria-label="吐音速度" />
+      <span id="tongueVal" class="val-readout" style="display:none;">8/s</span>
+      <span class="divider-v" aria-hidden="true"></span>
+      <div class="ctrl-group">
+        <button class="btn" type="button" data-drawer="settingsDrawer" data-chrome="drawerSettings">設定</button>
+        <button class="btn" type="button" data-drawer="infoDrawer" data-chrome="drawerInfo">演奏說明</button>
+      </div>
+    </section>
+
+    <!-- Row 3: Flexible Phoenix-Wings SVG Stage -->
+    <main class="stage-frame">
+      <div class="stage-hint-badge" aria-live="polite">
+        <span id="keyBadge" class="status-pill">1 = D</span>
+      </div>
+      <div class="stage-scroll">
+        <svg id="shengSvg" viewBox="0 0 1160 580" preserveAspectRatio="xMidYMid meet" aria-label="互動天狼虛擬笙鳳凰展翅面板"></svg>
+      </div>
+      <!-- Floating Compact Sho-17 Aitake Cluster Bar -->
+      <div id="shoClusterBar" class="cluster-bar" aria-label="雅樂笙合竹和弦按鍵"></div>
+    </main>
+
+    <!-- Row 4: Compact Studio Footer Console -->
+    <footer class="sw-footer">
+      <div class="monitor-box">
+        <canvas id="scopeCanvas" width="224" height="72" aria-hidden="true"></canvas>
+        <div class="note-readout">
+          <span id="lastNoteDisplay" class="note-main">鳳凰笙待命</span>
+          <span id="engineStatusDisplay" class="note-sub">自由簧物理合成 · 呼 · A4 = 442Hz</span>
+        </div>
+      </div>
+      <div class="sw-footer-group">
+        <button id="recBtn" class="btn" type="button" data-chrome="btnRec">● 錄音</button>
+        <button id="playRecBtn" class="btn" type="button" disabled data-chrome="btnPlayRec">▶ 回放</button>
+        <button id="clearRecBtn" class="btn hide-sm" type="button" disabled data-chrome="btnClear">清除</button>
+        <button id="exportMidBtn" class="btn hide-md" type="button" disabled>MIDI</button>
+        <button id="exportWavBtn" class="btn hide-md" type="button" disabled>WAV</button>
+      </div>
+      <div class="sw-footer-group hide-sm">
+        <span class="ctrl-label" data-chrome="lblBreath">氣息</span>
+        <input id="breathSlider" type="range" min="15" max="100" value="78" aria-label="氣息壓力" />
+        <span id="breathVal" class="val-readout">78%</span>
+        <span class="ctrl-label" data-chrome="lblVol">音量</span>
+        <input id="volSlider" type="range" min="0" max="100" value="78" aria-label="總音量" />
+        <span id="volVal" class="val-readout">78%</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Overlay Drawers Backdrop -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+
+  <!-- Drawer 1: Tuning, Label & Reverb Settings -->
+  <aside id="settingsDrawer" class="studio-drawer" role="dialog" aria-label="笙工作室設定">
+    <div class="drawer-head">
+      <strong data-chrome="drawerSettings">設定</strong>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <div class="drawer-grid">
+      <div class="sub-card">
+        <h3>管位標記顯示</h3>
+        <div id="labelModeGroup" class="segmented" style="flex-wrap:wrap;">
+          <button type="button" data-label="note" class="active">音名 (D4)</button>
+          <button type="button" data-label="fixed_jp">固定簡譜</button>
+          <button type="button" data-label="movable_jp">首調簡譜</button>
+          <button type="button" data-label="none">隱藏</button>
+        </div>
+      </div>
+      <div class="sub-card">
+        <h3>調式高亮與主音</h3>
+        <div class="ctrl-group" style="flex-wrap:wrap;">
+          <select id="rootSelect" class="ctrl-select" aria-label="主音">
+            <option value="0">C</option><option value="1">D♭</option><option value="2" selected>D</option>
+            <option value="3">E♭</option><option value="4">E</option><option value="5">F</option>
+            <option value="6">F♯</option><option value="7">G</option><option value="8">A♭</option>
+            <option value="9">A</option><option value="10">B♭</option><option value="11">B</option>
+          </select>
+          <select id="scaleSelect" class="ctrl-select" aria-label="調式篩選">
+            <option value="all">全部音位</option>
+            <option value="pent">中國五聲調式</option>
+            <option value="major">大調音階</option>
+            <option value="minor">小調音階</option>
+          </select>
+        </div>
+      </div>
+      <div class="sub-card">
+        <h3>殘響空間與基準音高</h3>
+        <div class="ctrl-group" style="flex-wrap:wrap;">
+          <select id="reverbSelect" class="ctrl-select" aria-label="殘響空間">
+            <option value="room" selected>民樂室 (Room)</option>
+            <option value="hall">音樂廳 (Hall)</option>
+            <option value="temple">古剎空谷 (Temple)</option>
+          </select>
+          <select id="pitchRefSelect" class="ctrl-select" aria-label="基準音高">
+            <option value="442" selected>A4 = 442Hz (國樂)</option>
+            <option value="440">A4 = 440Hz</option>
+          </select>
+          <select id="kbdOctaveSelect" class="ctrl-select" aria-label="鍵盤八度">
+            <option value="3">鍵盤 C3</option>
+            <option value="4" selected>鍵盤 C4</option>
+            <option value="5">鍵盤 C5</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Drawer 2: Playing Guide -->
+  <aside id="infoDrawer" class="studio-drawer" role="dialog" aria-label="鳳凰笙演奏說明">
+    <div class="drawer-head">
+      <strong data-chrome="drawerInfo">演奏說明</strong>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <div class="drawer-grid">
+      <div class="sub-card">
+        <h3>三種形制</h3>
+        <ul>
+          <li><strong>21 簧圓笙</strong>：經典圓形笙斗與對稱鳳凰展翅竹管排列，最適合國樂五度、八度和音。</li>
+          <li><strong>36 簧加鍵方笙</strong>：擴音音域與半音按鍵系統，自由轉調及演奏現代和弦。</li>
+          <li><strong>雅樂 17 管和音笙 (Shō)</strong>：切換後舞台下方浮出「合竹」和弦按鍵列，重現空靈綿長泛音叢集。</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3>運氣與按孔鎖定</h3>
+        <ul>
+          <li>「自動送氣」下點擊笙管按孔即發聲；「擬真運氣」則需按住按鈕或 <code>Space</code> 吹氣。</li>
+          <li>開啟「按孔鎖定」可同時封住多個音孔，體驗笙獨特的多聲部持續和音。</li>
+          <li>支援切換「呼 BLOW／吸 DRAW」微調起音色彩，並內建花舌、氣震、吐音調製。</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+  <script type="module" src="./src/instruments/shengApp.js"></script>
+</body>
+</html>

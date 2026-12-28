@@ -39,6 +39,9 @@ jobs:
           test -f dist/encyclopedia.html
           test -f dist/repertoire.html
           test -f dist/intonation.html
+          test -f dist/dulcimer.html
+          test -f dist/sheng.html
+          test -f dist/kalimba.html
           test -f dist/llms.txt
           test -f dist/llms-full.txt
           test -f dist/robots.txt
@@ -49,6 +52,9 @@ jobs:
           test -f dist/img/hall-encyclopedia.jpg
           test -f dist/img/hall-repertoire.jpg
           test -f dist/img/hall-intonation.jpg
+          test -f dist/img/inst-dulcimer.jpg
+          test -f dist/img/inst-sheng.jpg
+          test -f dist/img/inst-kalimba.jpg
           test "$(ls dist/audio/vsco/*.ogg | wc -l)" -eq 56
           test "$(ls dist/audio/vsco/*.m4a | wc -l)" -eq 56
 

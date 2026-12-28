@@ -166,6 +166,9 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
       { label: `✦ ${d.landmarks.repertoire[0]}`, keys: 'repertoire imslp 曲目星圖 靜影書殿', run: () => { location.href = './repertoire.html'; } },
       { label: `❄ ${d.landmarks.intonation[0]}`, keys: 'intonation drone 442 音準冰鏡 北音雪原', run: () => { location.href = './intonation.html'; } },
       { label: `📖 ${d.landmarks.dict[0]}`, keys: 'encyclopedia 百科 ensiklopedia', run: () => { location.href = './encyclopedia.html'; } },
+      { label: `❖ ${d.navDulcimer || '揚琴 402'}`, keys: 'dulcimer yangqin 402 揚琴 扬琴 擊弦琴 hammered', run: () => { location.href = './dulcimer.html'; } },
+      { label: `❖ ${d.navSheng || '鳳凰笙'}`, keys: 'sheng sho 鳳凰笙 凤凰笙 自由簧 free reed', run: () => { location.href = './sheng.html'; } },
+      { label: `❖ ${d.navKalimba || '拇指琴'}`, keys: 'kalimba 21 拇指琴 卡林巴 thumb piano roll', run: () => { location.href = './kalimba.html'; } },
       { label: `♫ ${d.ensembleTitle}`, keys: 'misol 迷獸 furry orchestra 70', run: () => $('#act-legacy')?.scrollIntoView({ behavior: 'smooth' }) },
     ];
     const terms = ENCYCLOPEDIA_TERMS.map((t) => ({

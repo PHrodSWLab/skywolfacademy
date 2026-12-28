@@ -1,16 +1,22 @@
-const CACHE_NAME = 'skywolf-static-v2';
+const CACHE_NAME = 'skywolf-static-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './encyclopedia.html',
   './repertoire.html',
   './intonation.html',
+  './dulcimer.html',
+  './sheng.html',
+  './kalimba.html',
   './manifest.webmanifest',
   './llms.txt',
   './og-cover.jpg',
   './img/hall-encyclopedia.jpg',
   './img/hall-repertoire.jpg',
   './img/hall-intonation.jpg',
+  './img/inst-dulcimer.jpg',
+  './img/inst-sheng.jpg',
+  './img/inst-kalimba.jpg',
 ];
 
 self.addEventListener('install', (event) => {

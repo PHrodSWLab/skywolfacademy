@@ -35,6 +35,9 @@ Languages: `zh-Hant`, `zh-Hans`, `en`, `ms` (Bahasa Melayu), `id` (Bahasa Indone
 3. **Music Encyclopedia & Smart Learning Path** (`./encyclopedia.html`): 30 interactive theory terms with auto-drawn treble staff SVG, playable 17-white-key keyboard, and local progress tracker.
 4. **Atrium Silentii · Repertoire Atlas** (`./repertoire.html`): Reverse instrumentation finder covering 17 verified IMSLP instruments and 107 curated works, missing-part rescues, split-ensemble planner, optional VSCO 2 CE strings, and Sirius Arrangement Desk.
 5. **Speculum Boreale · Blind Intonation Mirror** (`./intonation.html`): Needle-free blind pitch mirror, 410–448 Hz just-intonation double-stop lab (default A4=442Hz), Tartini tone telemetry, Stand View, and 1200×680 PNG report cards.
+6. **WolfDulcimer 402 Studio** (`./dulcimer.html`): Single-screen (`100dvh`) 402 Yangqin, 16/15 Hammered Dulcimer, and 5/2 Experimental Dulcimer with rolling-bead tuning presets, offline physical resonance, pitch-map duplicate arcs, Web MIDI, and MIDI/WAV export.
+7. **WolfSheng Studio** (`./sheng.html`): Single-screen (`100dvh`) 21-reed Round Sheng, 36-key Square Sheng, and 17-pipe Shō with Aitake cluster pads, blow/draw physics, flutter/vibrato/tongue modulation, and MIDI/WAV export.
+8. **WolfKalimba 21 Studio** (`./kalimba.html`): Single-screen (`100dvh`) 21-key Kalimba with 12-key × 3-mode transposition, 60fps falling-note Roll canvas, Wait Mode, Jianpu score editor, recording-to-tab, and 4 body resonances.
 
 ## 5. Multilingual FAQ
 - **繁體中文**：天狼學院適合完全零基礎或只會簡譜的學員嗎？可以，課程從熟悉旋律（1=C / 1=F）直接銜接五線譜與 Grade 1–8 樂理。

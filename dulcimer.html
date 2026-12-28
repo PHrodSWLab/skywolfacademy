@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#071622" />
+  <title>402 揚琴與擊弦琴工作室｜天狼器閣 · SkyWolf Academy</title>
+  <meta name="description" content="天狼學院單螢幕互動 402 揚琴、16/15 西洋擊弦琴與 5/2 實驗琴模擬器：支援滾珠調音、正竹/反竹/撥弦/悶音、顫竹齊竹滑音、離線物理共振與錄音匯出 MIDI/WAV。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="402 揚琴與擊弦琴工作室｜SkyWolf Academy" />
+  <meta property="og:description" content="零頁面滾動單螢幕演奏介面，內建 402 滾珠轉調、音域圖、物理共振引擎與 MIDI 連接。" />
+  <meta property="og:image" content="./img/inst-dulcimer.jpg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23071622'/%3E%3Cpath d='M5 24 L10 8 H22 L27 24 Z' fill='none' stroke='%23e2c082' stroke-width='1.8'/%3E%3Cline x1='8' y1='14' x2='24' y2='14' stroke='%2389dfd6' stroke-width='1.4'/%3E%3Cline x1='6.5' y1='19' x2='25.5' y2='19' stroke='%23e2c082' stroke-width='1.4'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+TC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "WolfDulcimer 402 Studio — SkyWolf Academy",
+    "alternateName": ["天狼揚琴工作室", "402 揚琴模擬器"],
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web Browser",
+    "inLanguage": ["zh-Hant", "zh-Hans", "en", "ms", "id"],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "provider": { "@type": "EducationalOrganization", "name": "SkyWolf Academy" }
+  }
+  </script>
+</head>
+<body>
+  <div class="one-screen-shell">
+    <!-- Row 1: Unified Conservatory Header -->
+    <header class="sw-topbar">
+      <div class="sw-topbar-left">
+        <a href="./" class="sw-back-link" aria-label="返回天狼學院首頁">
+          <span aria-hidden="true">←</span><span class="back-text" data-chrome="backHomeText">天狼學院</span>
+        </a>
+        <nav class="inst-nav" aria-label="天狼器閣樂器切換">
+          <a href="./dulcimer.html" class="is-current" aria-current="page" data-chrome="navDulcimer">揚琴 402</a>
+          <a href="./sheng.html" data-chrome="navSheng">鳳凰笙</a>
+          <a href="./kalimba.html" data-chrome="navKalimba">拇指琴</a>
+        </nav>
+      </div>
+      <div class="sw-topbar-right">
+        <select id="demoSelect" class="ctrl-select hide-md" aria-label="示範曲目">
+          <option value="caiyun">彩雲花點 (D調 · 正竹+顫竹)</option>
+          <option value="jiangjun">將軍鬧台 (G調 · 齊竹+輪音)</option>
+          <option value="jiangnan">江南春曉 (G調 · 撥弦+滑音)</option>
+          <option value="celtic">Celtic Reel (16/15 擊弦琴)</option>
+        </select>
+        <button id="demoBtn" class="btn gold-active" type="button" data-chrome="btnDemo">▶ 示範</button>
+        <div id="midiBadge" class="midi-badge hide-sm" aria-live="polite">
+          <span class="midi-dot"></span><span id="midiText">MIDI 待命</span>
+        </div>
+        <button id="swFsBtn" class="btn hide-sm" type="button" title="全螢幕" aria-label="切換全螢幕">⛶</button>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="zh-Hant">繁中</option>
+          <option value="zh-Hans">简中</option>
+          <option value="en">EN</option>
+          <option value="ms">BM</option>
+          <option value="id">ID</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Row 2: Single-Line Tactile Control Strip -->
+    <section class="sw-strip" aria-label="揚琴控制列">
+      <div id="instSwitcher" class="segmented" role="group" aria-label="琴型切換">
+        <button type="button" data-inst="yq" class="active">揚琴 402</button>
+        <button type="button" data-inst="hd">擊弦琴 16/15</button>
+        <button type="button" data-inst="exp">5/2 實驗</button>
+      </div>
+      <span class="divider-v" aria-hidden="true"></span>
+      <div id="malletGroup" class="segmented jade-seg" role="group" aria-label="琴竹與奏法">
+        <button type="button" data-mallet="bamboo" class="active">正竹</button>
+        <button type="button" data-mallet="backbamboo">反竹</button>
+        <button type="button" data-mallet="pluck">撥弦</button>
+        <button type="button" data-mallet="muted">悶音</button>
+        <button type="button" data-mallet="soft">軟槌</button>
+        <button type="button" data-mallet="hard">硬槌</button>
+      </div>
+      <span class="divider-v" aria-hidden="true"></span>
+      <div class="ctrl-group">
+        <button id="rollToggle" class="btn" type="button">輪音</button>
+        <button id="chanshuToggle" class="btn" type="button">顫竹</button>
+        <button id="qizhuToggle" class="btn" type="button">齊竹</button>
+        <button id="slideToggle" class="btn" type="button">滑音</button>
+        <button id="dampBtn" class="btn vermilion-active" type="button">止音</button>
+        <button id="tuneModeBtn" class="btn" type="button">調音</button>
+        <button id="resetTuneBtn" class="btn" type="button" style="display:none;">復位</button>
+      </div>
+      <span class="divider-v" aria-hidden="true"></span>
+      <div class="ctrl-group">
+        <button class="btn" type="button" data-drawer="presetDrawer" data-chrome="drawerPresets">402 滾珠調性</button>
+        <button class="btn" type="button" data-drawer="pitchMapDrawer" data-chrome="drawerPitchMap">音域圖</button>
+        <button class="btn" type="button" data-drawer="engineDrawer" data-chrome="drawerEngine">音色 / 取樣</button>
+        <button class="btn" type="button" data-drawer="settingsDrawer" data-chrome="drawerSettings">設定</button>
+      </div>
+    </section>
+
+    <!-- Row 3: Flexible Single-Screen Instrument Stage -->
+    <main class="stage-frame">
+      <div class="stage-hint-badge" aria-live="polite">
+        <span id="keyIndicatorPill" class="status-pill">1 = D</span>
+        <span id="beadSummaryPill">原位 402 標準音階</span>
+      </div>
+      <div class="stage-scroll">
+        <svg id="instrumentSvg" viewBox="0 0 1120 600" preserveAspectRatio="xMidYMid meet" aria-label="互動 402 揚琴與西洋擊弦琴面板"></svg>
+      </div>
+    </main>
+
+    <!-- Row 4: Compact Studio Footer Console -->
+    <footer class="sw-footer">
+      <div class="monitor-box">
+        <canvas id="scopeCanvas" width="224" height="72" aria-hidden="true"></canvas>
+        <div class="note-readout">
+          <span id="lastNoteDisplay" class="note-main">揚琴 · 402 待命</span>
+          <span id="engineStatusDisplay" class="note-sub">Ultra 物理共振 · A4 = 442Hz</span>
+        </div>
+      </div>
+      <div class="sw-footer-group">
+        <button id="recBtn" class="btn" type="button" data-chrome="btnRec">● 錄音</button>
+        <button id="playRecBtn" class="btn" type="button" disabled data-chrome="btnPlayRec">▶ 回放</button>
+        <button id="clearRecBtn" class="btn hide-sm" type="button" disabled data-chrome="btnClear">清除</button>
+        <button id="exportMidBtn" class="btn hide-md" type="button" disabled>MIDI</button>
+        <button id="exportWavBtn" class="btn hide-md" type="button" disabled>WAV</button>
+      </div>
+      <div class="sw-footer-group hide-sm">
+        <span class="ctrl-label" data-chrome="lblVol">音量</span>
+        <input id="volSlider" type="range" min="0" max="100" value="80" aria-label="總音量" />
+        <span id="volVal" class="val-readout">80%</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Overlay Drawers Backdrop -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+
+  <!-- Drawer 1: 402 Rolling-Bead Key Presets -->
+  <aside id="presetDrawer" class="studio-drawer" role="dialog" aria-label="402 滾珠轉調預設">
+    <div class="drawer-head">
+      <strong data-chrome="drawerPresets">402 滾珠調性</strong>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <div id="presetBar" class="ctrl-group" style="display:flex; flex-wrap:wrap; gap:8px;">
+      <div id="presetGroup" class="segmented" style="flex-wrap:wrap;">
+        <button type="button" data-preset="orig" class="active">原位 402</button>
+        <button type="button" data-preset="D">D 調 (1=D)</button>
+        <button type="button" data-preset="G">G 調 (1=G)</button>
+        <button type="button" data-preset="C">C 調 (1=C)</button>
+        <button type="button" data-preset="F">F 調 (1=F)</button>
+        <button type="button" data-preset="Bb">B♭ 調</button>
+        <button type="button" data-preset="Eb">E♭ 調</button>
+        <button type="button" data-preset="A">A 調</button>
+      </div>
+    </div>
+    <div class="sub-card" style="margin-top:12px;">
+      <h3>滾珠與微調說明</h3>
+      <p>切換上方預設將模擬 402 揚琴移動滾珠（半音升降）。開啟「調音」模式後，直接在琴弦上垂直拖曳即可微調單組音高（±100 cents），亦可於此處一鍵復位。</p>
+    </div>
+  </aside>
+
+  <!-- Drawer 2: Pitch Map & Duplicate Arcs -->
+  <aside id="pitchMapDrawer" class="studio-drawer" role="dialog" aria-label="揚琴音域與重複音分佈圖">
+    <div class="drawer-head">
+      <strong data-chrome="drawerPitchMap">音域圖</strong>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <p style="margin:0; font-size:12px; color:var(--text-muted);">
+      青色標記為雙重／三重同音弦位（點擊試聽並於琴面繪製弧線連線）；金色虛框為當前調式缺少之半音位，需依賴滾珠調節或轉調。
+    </p>
+    <div id="pitchMapGrid" class="pitch-grid"></div>
+  </aside>
+
+  <!-- Drawer 3: Sound Engine & Local Samples -->
+  <aside id="engineDrawer" class="studio-drawer" role="dialog" aria-label="音源引擎與本機取樣">
+    <div class="drawer-head">
+      <strong data-chrome="drawerEngine">音色 / 取樣</strong>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <div class="drawer-grid">
+      <div class="sub-card">
+        <h3>選擇發聲引擎</h3>
+        <div id="engineSwitcher" class="segmented jade-seg" style="flex-wrap:wrap; margin-bottom:8px;">
+          <button type="button" data-engine="synth" class="active">Ultra 物理共振 (離線)</button>
+          <button type="button" data-engine="gm">FluidR3 GM (線上)</button>
+          <button type="button" data-engine="local">本機實錄取樣</button>
+        </div>
+        <p id="gmStatusText">預設使用零依賴 Ultra 物理共振合成引擎，完全離線即時發聲。</p>
+      </div>
+      <div class="sub-card">
+        <h3>匯入本機 WAV / MP3 取樣</h3>
+        <p id="localSampleStatus">尚未載入任何自訂取樣。</p>
+        <div class="ctrl-group" style="margin-top:8px;">
+          <label class="btn gold-active" style="cursor:pointer;">
+            選擇音檔
+            <input id="sampleFileInput" type="file" accept="audio/*" multiple hidden />
+          </label>
+          <button id="clearSamplesBtn" class="btn" type="button">清除本琴取樣</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Drawer 4: Detailed Settings & Keyboard Guide -->
+  <aside id="settingsDrawer" class="studio-drawer" role="dialog" aria-label="進階設定">
+    <div class="drawer-head">
+      <strong data-chrome="drawerSettings">設定</strong>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <div class="drawer-grid">
+      <div class="sub-card">
+        <h3>標記與止音模式</h3>
+        <div class="ctrl-group" style="margin-bottom:8px; flex-wrap:wrap;">
+          <span class="ctrl-label">弦位標記</span>
+          <div id="labelModeGroup" class="segmented" style="flex-wrap:wrap;">
+            <button type="button" data-label="note" class="active">音名 (C4)</button>
+            <button type="button" data-label="fixed_jp">固定簡譜</button>
+            <button type="button" data-label="movable_jp">首調簡譜</button>
+            <button type="button" data-label="none">隱藏</button>
+          </div>
+        </div>
+        <div class="ctrl-group" style="flex-wrap:wrap;">
+          <span class="ctrl-label">止音方式</span>
+          <div id="damperModeGroup" class="segmented jade-seg">
+            <button type="button" data-damper="instant" class="active">瞬間止音</button>
+            <button type="button" data-damper="pedal">踏板悶音</button>
+          </div>
+          <button id="malletVisBtn" class="btn gold-active" type="button">琴竹動畫：開</button>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <h3>調式高亮與基準音高</h3>
+        <div class="ctrl-group" style="flex-wrap:wrap; margin-bottom:8px;">
+          <select id="rootSelect" class="ctrl-select" aria-label="主音">
+            <option value="0">C</option><option value="1">D♭</option><option value="2" selected>D</option>
+            <option value="3">E♭</option><option value="4">E</option><option value="5">F</option>
+            <option value="6">F♯</option><option value="7">G</option><option value="8">A♭</option>
+            <option value="9">A</option><option value="10">B♭</option><option value="11">B</option>
+          </select>
+          <select id="scaleSelect" class="ctrl-select" aria-label="音階高亮">
+            <option value="all">全部音位</option>
+            <option value="major">大調 (Major)</option>
+            <option value="minor">自然小調</option>
+            <option value="pent_gong">五聲宮調</option>
+            <option value="pent_yu">五聲羽調</option>
+          </select>
+        </div>
+        <div class="ctrl-group" style="flex-wrap:wrap;">
+          <select id="concertPitchSelect" class="ctrl-select" aria-label="基準音高">
+            <option value="440">A4 = 440Hz</option>
+            <option value="442" selected>A4 = 442Hz (民樂)</option>
+            <option value="432">A4 = 432Hz</option>
+          </select>
+          <select id="kbdOctaveSelect" class="ctrl-select" aria-label="鍵盤八度">
+            <option value="3">鍵盤 C3</option>
+            <option value="4" selected>鍵盤 C4</option>
+            <option value="5">鍵盤 C5</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <h3>力度、輪音、共鳴與空間</h3>
+        <div class="ctrl-group" style="margin-bottom:6px;">
+          <span class="ctrl-label" data-chrome="lblVel">力度</span>
+          <input id="velSlider" type="range" min="20" max="127" value="96" />
+          <span id="velVal" class="val-readout">96</span>
+        </div>
+        <div class="ctrl-group" style="margin-bottom:6px;">
+          <span class="ctrl-label">輪音</span>
+          <input id="rollSpeed" type="range" min="6" max="20" value="13" />
+          <span id="rollVal" class="val-readout">13/s</span>
+        </div>
+        <div class="ctrl-group" style="margin-bottom:6px;">
+          <span class="ctrl-label" data-chrome="lblSymp">共鳴弦</span>
+          <input id="sympSlider" type="range" min="0" max="100" value="42" />
+          <span id="sympVal" class="val-readout">42%</span>
+        </div>
+        <div class="ctrl-group" style="flex-wrap:wrap;">
+          <select id="reverbSelect" class="ctrl-select" aria-label="殘響空間">
+            <option value="dry">乾聲 (Dry)</option>
+            <option value="room" selected>雅致琴房</option>
+            <option value="hall">國樂演奏廳</option>
+          </select>
+          <span class="ctrl-label" data-chrome="lblReverb">空間</span>
+          <input id="reverbMixSlider" type="range" min="0" max="100" value="35" aria-label="空間混音比例" />
+        </div>
+      </div>
+
+      <div class="sub-card">
+        <h3>快速操作</h3>
+        <ul>
+          <li>直接點擊或滑過琴弦觸發擊弦與雙竹輪奏。</li>
+          <li>電腦鍵盤 <code>A–L</code> / <code>Z–M</code> 可對應高／低音弦位。</li>
+          <li>按住滑音模式上下拖曳，模擬壓竹滑音效果。</li>
+          <li><code>Esc</code> 關閉浮動抽屜；支持 Web MIDI 外接鍵盤。</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+  <script type="module" src="./src/instruments/dulcimerApp.js"></script>
+</body>
+</html>

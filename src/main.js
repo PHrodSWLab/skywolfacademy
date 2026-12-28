@@ -73,7 +73,7 @@ function renderDynamicBlocks() {
       a.setAttribute('data-page-link', '');
       const imgSrc = d.hallImages?.[i] || './og-cover.jpg';
       a.innerHTML = `
-        <div class="hall-art-media"><img src="${imgSrc}" alt="${tc.title}" loading="lazy" decoding="async" /></div>
+        <div class="hall-art-media"><img src="${imgSrc}" alt="${tc.title}" decoding="async" /></div>
         <div class="hall-art-body">
           <span class="kicker">${tc.badge}</span>
           <h3>${tc.title}</h3>
@@ -82,6 +82,29 @@ function renderDynamicBlocks() {
         </div>
       `;
       toolWrap.append(a);
+    });
+  }
+
+  // Act IV (Conservatory): 3 Single-Screen Instrument Simulator Cards
+  const instWrap = document.getElementById('instrument-cards');
+  if (instWrap && Array.isArray(d.instCards)) {
+    instWrap.replaceChildren();
+    d.instCards.forEach((ic, i) => {
+      const a = document.createElement('a');
+      a.href = ic.href;
+      a.className = 'hall-art-card';
+      a.setAttribute('data-page-link', '');
+      const imgSrc = d.instImages?.[i] || './og-cover.jpg';
+      a.innerHTML = `
+        <div class="hall-art-media"><img src="${imgSrc}" alt="${ic.title}" decoding="async" /></div>
+        <div class="hall-art-body">
+          <span class="kicker">${ic.badge}</span>
+          <h3>${ic.title}</h3>
+          <p>${ic.desc}</p>
+          <span class="hall-cta">${ic.cta}</span>
+        </div>
+      `;
+      instWrap.append(a);
     });
   }
 

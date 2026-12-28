@@ -484,6 +484,40 @@ export const SKYWOLF_I18N = {
     ]
   ],
   "overtureLabel": "SKYWOLF ACADEMY · AETHERIA",
+  "navDulcimer": "揚琴 402",
+  "navSheng": "鳳凰笙",
+  "navKalimba": "拇指琴",
+  "instHallsKicker": "天狼器閣　/　三大單螢幕樂器模擬室",
+  "instHallsTitle": "打開即奏的精品互動樂器",
+  "instHallsLead": "零頁面滾動單螢幕設計——完整呈現琴體、共鳴空間與即時發聲引擎，點入即可演奏、錄音與匯出 MIDI/WAV。",
+  "instImages": [
+    "./img/inst-dulcimer.jpg",
+    "./img/inst-sheng.jpg",
+    "./img/inst-kalimba.jpg"
+  ],
+  "instCards": [
+    {
+      "href": "./dulcimer.html",
+      "badge": "WOLFDULCIMER 402",
+      "title": "402 揚琴與擊弦琴工作室",
+      "desc": "內建 402 揚琴、16/15 西洋擊弦琴與 5/2 實驗琴，支援滾珠轉調、正竹／反竹／撥弦／悶音、音域圖及 MIDI/WAV 匯出。",
+      "cta": "進入揚琴工作室 →"
+    },
+    {
+      "href": "./sheng.html",
+      "badge": "WOLFSHENG STUDIO",
+      "title": "鳳凰笙自由簧工作室",
+      "desc": "傳統 21 簧圓笙、現代 36 簧加鍵方笙與雅樂 17 管和音笙（Shō），支援呼／吸氣流、花舌、氣震與浮動合竹和弦按鍵。",
+      "cta": "進入鳳凰笙工作室 →"
+    },
+    {
+      "href": "./kalimba.html",
+      "badge": "WOLFKALIMBA 21",
+      "title": "21 鍵拇指琴工作室",
+      "desc": "12 調 × 大調／自然小調／和聲小調，60fps 瀑布流滾動譜、等待跟彈、簡譜編輯器與錄音轉譜，四種琴體共振材質。",
+      "cta": "進入拇指琴工作室 →"
+    }
+  ],
   "hallImages": [
     "./img/hall-encyclopedia.jpg",
     "./img/hall-repertoire.jpg",
@@ -953,6 +987,40 @@ export const SKYWOLF_I18N = {
     ]
   ],
   "overtureLabel": "SKYWOLF ACADEMY · AETHERIA",
+  "navDulcimer": "扬琴 402",
+  "navSheng": "凤凰笙",
+  "navKalimba": "拇指琴",
+  "instHallsKicker": "天狼器阁　/　三大单屏幕乐器模拟室",
+  "instHallsTitle": "打开即奏的精品互动乐器",
+  "instHallsLead": "零页面滚动单屏幕设计——完整呈现琴体、共鸣空间与实时发声引擎，点入即可演奏、录音与导出 MIDI/WAV。",
+  "instImages": [
+    "./img/inst-dulcimer.jpg",
+    "./img/inst-sheng.jpg",
+    "./img/inst-kalimba.jpg"
+  ],
+  "instCards": [
+    {
+      "href": "./dulcimer.html",
+      "badge": "WOLFDULCIMER 402",
+      "title": "402 扬琴与击弦琴工作室",
+      "desc": "内置 402 扬琴、16/15 西洋击弦琴与 5/2 实验琴，支持滚珠转调、正竹／反竹／拨弦／闷音、音域图及 MIDI/WAV 导出。",
+      "cta": "进入扬琴工作室 →"
+    },
+    {
+      "href": "./sheng.html",
+      "badge": "WOLFSHENG STUDIO",
+      "title": "凤凰笙自由簧工作室",
+      "desc": "传统 21 簧圆笙、现代 36 簧加键方笙与雅乐 17 管和音笙（Shō），支持呼／吸气流、花舌、气震与浮动合竹和弦按键。",
+      "cta": "进入凤凰笙工作室 →"
+    },
+    {
+      "href": "./kalimba.html",
+      "badge": "WOLFKALIMBA 21",
+      "title": "21 键拇指琴工作室",
+      "desc": "12 调 × 大调／自然小调／和声小调，60fps 瀑布流滚动谱、等待跟弹、简谱编辑器与录音转谱，四种琴体共振材质。",
+      "cta": "进入拇指琴工作室 →"
+    }
+  ],
   "hallImages": [
     "./img/hall-encyclopedia.jpg",
     "./img/hall-repertoire.jpg",
@@ -1422,6 +1490,40 @@ export const SKYWOLF_I18N = {
     ]
   ],
   "overtureLabel": "SKYWOLF ACADEMY · AETHERIA",
+  "navDulcimer": "Yangqin 402",
+  "navSheng": "Sheng",
+  "navKalimba": "Kalimba",
+  "instHallsKicker": "CONSERVATORY　/　SINGLE-SCREEN INSTRUMENT STUDIOS",
+  "instHallsTitle": "Playable Boutique Simulators",
+  "instHallsLead": "Zero-scroll single-screen workspaces — full instrument bodies, acoustic resonance engines, live recording, and MIDI/WAV export right in your browser.",
+  "instImages": [
+    "./img/inst-dulcimer.jpg",
+    "./img/inst-sheng.jpg",
+    "./img/inst-kalimba.jpg"
+  ],
+  "instCards": [
+    {
+      "href": "./dulcimer.html",
+      "badge": "WOLFDULCIMER 402",
+      "title": "402 Yangqin & Hammered Dulcimer",
+      "desc": "Switch between 402 Yangqin, 16/15 Hammered Dulcimer, and 5/2 Experimental layout with rolling-bead tuning, bamboo mallets, pitch map, and MIDI/WAV export.",
+      "cta": "Open Dulcimer Studio →"
+    },
+    {
+      "href": "./sheng.html",
+      "badge": "WOLFSHENG STUDIO",
+      "title": "Phoenix Sheng Free-Reed Studio",
+      "desc": "Play the 21-reed Round Sheng, 36-key Square Sheng, and 17-pipe Gagaku Shō with floating Aitake cluster pads, blow/draw physics, and flutter/vibrato articulations.",
+      "cta": "Open Sheng Studio →"
+    },
+    {
+      "href": "./kalimba.html",
+      "badge": "WOLFKALIMBA 21",
+      "title": "21-Key Kalimba Roll Studio",
+      "desc": "12 keys across Major, Natural Minor, and Harmonic Minor, 60fps falling-note Roll canvas, Wait Mode, Jianpu score editor, and 4 body resonances.",
+      "cta": "Open Kalimba Studio →"
+    }
+  ],
   "hallImages": [
     "./img/hall-encyclopedia.jpg",
     "./img/hall-repertoire.jpg",
@@ -1891,6 +1993,40 @@ export const SKYWOLF_I18N = {
     ]
   ],
   "overtureLabel": "SKYWOLF ACADEMY · AETHERIA",
+  "navDulcimer": "Yangqin 402",
+  "navSheng": "Sheng",
+  "navKalimba": "Kalimba",
+  "instHallsKicker": "KONSERVATORI　/　STUDIO INSTRUMEN SATU SKRIN",
+  "instHallsTitle": "Simulator Instrumen Butik Sedia Dimainkan",
+  "instHallsLead": "Reka bentuk satu skrin tanpa tatalan — badan instrumen penuh, enjin resonans masa nyata, rakaman dan eksport MIDI/WAV terus dalam pelayar.",
+  "instImages": [
+    "./img/inst-dulcimer.jpg",
+    "./img/inst-sheng.jpg",
+    "./img/inst-kalimba.jpg"
+  ],
+  "instCards": [
+    {
+      "href": "./dulcimer.html",
+      "badge": "WOLFDULCIMER 402",
+      "title": "Studio Yangqin 402 & Dulcimer",
+      "desc": "Tukar antara Yangqin 402, Dulcimer 16/15 dan Eksperimen 5/2 dengan talaan manik, teknik buluh, peta nada dan eksport MIDI/WAV.",
+      "cta": "Buka Studio Yangqin →"
+    },
+    {
+      "href": "./sheng.html",
+      "badge": "WOLFSHENG STUDIO",
+      "title": "Studio Sheng Phoenix",
+      "desc": "Sheng bulat 21-lidah, Sheng persegi 36-kekunci dan Shō 17-paip Gagaku dengan pad kord Aitake terapung, hembus/sedut dan teknik getaran.",
+      "cta": "Buka Studio Sheng →"
+    },
+    {
+      "href": "./kalimba.html",
+      "badge": "WOLFKALIMBA 21",
+      "title": "Studio Kalimba 21 Kekunci",
+      "desc": "12 nada × Major / Minor Asli / Minor Harmonik, gulungan nota 60fps, Mod Tunggu, editor Jianpu dan 4 bahan resonans badan.",
+      "cta": "Buka Studio Kalimba →"
+    }
+  ],
   "hallImages": [
     "./img/hall-encyclopedia.jpg",
     "./img/hall-repertoire.jpg",
@@ -2360,6 +2496,40 @@ export const SKYWOLF_I18N = {
     ]
   ],
   "overtureLabel": "SKYWOLF ACADEMY · AETHERIA",
+  "navDulcimer": "Yangqin 402",
+  "navSheng": "Sheng",
+  "navKalimba": "Kalimba",
+  "instHallsKicker": "KONSERVATORIUM　/　STUDIO INSTRUMEN SATU LAYAR",
+  "instHallsTitle": "Simulator Instrumen Butik Siap Main",
+  "instHallsLead": "Desain satu layar tanpa gulir — instrumen utuh, mesin resonansi langsung, perekaman, dan ekspor MIDI/WAV langsung di browser.",
+  "instImages": [
+    "./img/inst-dulcimer.jpg",
+    "./img/inst-sheng.jpg",
+    "./img/inst-kalimba.jpg"
+  ],
+  "instCards": [
+    {
+      "href": "./dulcimer.html",
+      "badge": "WOLFDULCIMER 402",
+      "title": "Studio Yangqin 402 & Dulcimer",
+      "desc": "Beralih antara Yangqin 402, Dulcimer 16/15, dan Eksperimental 5/2 dengan setelan manik, teknik bambu, peta nada, serta ekspor MIDI/WAV.",
+      "cta": "Buka Studio Yangqin →"
+    },
+    {
+      "href": "./sheng.html",
+      "badge": "WOLFSHENG STUDIO",
+      "title": "Studio Sheng Phoenix",
+      "desc": "Sheng bulat 21-reed, Sheng kotak 36-tuts, dan Shō 17-pipa Gagaku dengan pad akor Aitake mengambang, tiup/hisap, serta artikulasi getar.",
+      "cta": "Buka Studio Sheng →"
+    },
+    {
+      "href": "./kalimba.html",
+      "badge": "WOLFKALIMBA 21",
+      "title": "Studio Kalimba 21 Tuts",
+      "desc": "12 tangga nada × Mayor / Minor Alami / Minor Harmonik, roll not 60fps, Mode Tunggu, editor not angka, dan 4 bahan bodi.",
+      "cta": "Buka Studio Kalimba →"
+    }
+  ],
   "hallImages": [
     "./img/hall-encyclopedia.jpg",
     "./img/hall-repertoire.jpg",
