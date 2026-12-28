@@ -578,54 +578,69 @@ function renderSheng() {
   const defs = createSvg('defs');
   defs.innerHTML = `
     <linearGradient id="bambooPipe" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#8b6636"/>
-      <stop offset="32%" stop-color="#e3c083"/>
-      <stop offset="62%" stop-color="#c69b5b"/>
-      <stop offset="100%" stop-color="#6e4e26"/>
+      <stop offset="0%" stop-color="#6e4e26"/>
+      <stop offset="22%" stop-color="#cda664"/>
+      <stop offset="38%" stop-color="#fae0a8"/>
+      <stop offset="68%" stop-color="#ba8d4e"/>
+      <stop offset="100%" stop-color="#583c1c"/>
     </linearGradient>
     <linearGradient id="mutePipeGrad" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#3a2f26"/>
-      <stop offset="45%" stop-color="#6b5642"/>
-      <stop offset="100%" stop-color="#2b221b"/>
+      <stop offset="0%" stop-color="#2e241c"/>
+      <stop offset="40%" stop-color="#624f3c"/>
+      <stop offset="100%" stop-color="#221913"/>
     </linearGradient>
     <linearGradient id="airShimmer" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="rgba(251, 226, 171, 0.92)"/>
-      <stop offset="65%" stop-color="rgba(114, 214, 181, 0.55)"/>
-      <stop offset="100%" stop-color="rgba(251, 226, 171, 0.08)"/>
+      <stop offset="0%" stop-color="rgba(255, 232, 178, 0.96)"/>
+      <stop offset="55%" stop-color="rgba(137, 223, 214, 0.62)"/>
+      <stop offset="100%" stop-color="rgba(255, 240, 198, 0.06)"/>
     </linearGradient>
     <linearGradient id="windchestBody" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#174440"/>
-      <stop offset="28%" stop-color="#0d2829"/>
-      <stop offset="68%" stop-color="#1a120d"/>
-      <stop offset="100%" stop-color="#0b0806"/>
+      <stop offset="0%" stop-color="#194d48"/>
+      <stop offset="26%" stop-color="#0d2a2d"/>
+      <stop offset="66%" stop-color="#1b140f"/>
+      <stop offset="100%" stop-color="#090706"/>
     </linearGradient>
     <radialGradient id="breathAura" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="rgba(137, 223, 214, 0.52)"/>
-      <stop offset="60%" stop-color="rgba(226, 192, 130, 0.16)"/>
+      <stop offset="0%" stop-color="rgba(137, 223, 214, 0.56)"/>
+      <stop offset="55%" stop-color="rgba(226, 192, 130, 0.18)"/>
       <stop offset="100%" stop-color="rgba(137, 223, 214, 0)"/>
     </radialGradient>
     <linearGradient id="goldBand" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#8b652c"/>
-      <stop offset="28%" stop-color="#fbe2ab"/>
-      <stop offset="55%" stop-color="#d6a554"/>
-      <stop offset="82%" stop-color="#f7da9b"/>
-      <stop offset="100%" stop-color="#7c5925"/>
+      <stop offset="0%" stop-color="#7c5925"/>
+      <stop offset="26%" stop-color="#fff0c8"/>
+      <stop offset="54%" stop-color="#d8a856"/>
+      <stop offset="80%" stop-color="#f7deb0"/>
+      <stop offset="100%" stop-color="#6c4b1e"/>
     </linearGradient>
-    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="3" result="blur"/>
+    <linearGradient id="lacquerGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(255,248,224,0.18)"/>
+      <stop offset="45%" stop-color="rgba(137,223,214,0.04)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   `;
   svgEl.appendChild(defs);
 
-  // Wing Labels
+  // Ceremonial Serif Wing Labels
   const mkWingText = (x, text) => {
-    const t = createSvg('text', { x, y: 26, 'text-anchor': 'middle', fill: 'rgba(251,226,171,0.72)', 'font-size': '11.5', 'font-weight': '700', 'letter-spacing': '1.2' });
+    const t = createSvg('text', {
+      x, y: 26, 'text-anchor': 'middle', fill: 'rgba(247,222,176,0.78)',
+      'font-family': 'var(--font-display)', 'font-size': '14', 'font-weight': '600', 'letter-spacing': '2.4'
+    });
     t.textContent = text;
     svgEl.appendChild(t);
   };
-  mkWingText(310, '左翼 · LEFT HAND');
-  mkWingText(850, '右翼 · RIGHT HAND');
+  mkWingText(310, '左翼 · LEFT WING');
+  mkWingText(850, '右翼 · RIGHT WING');
+  const centerTag = createSvg('text', {
+    x: 580, y: 24, 'text-anchor': 'middle', fill: 'rgba(137,223,214,0.68)',
+    'font-family': 'var(--font-display)', 'font-size': '13', 'letter-spacing': '2.6'
+  });
+  centerTag.textContent = 'II · 翡翠鳳鳴';
+  svgEl.appendChild(centerTag);
 
   // 1. Render Pipes (笙苗)
   const pipesLayer = createSvg('g', { id: 'pipesLayer' });
@@ -650,9 +665,16 @@ function renderSheng() {
     g.appendChild(createSvg('rect', {
       x: p.x - p.w / 2, y: p.topY, width: p.w, height: pipeH + 14, rx: p.w / 2.6,
       fill: isMute ? 'url(#mutePipeGrad)' : 'url(#bambooPipe)',
-      stroke: isTonic ? '#fbe2ab' : 'rgba(251,226,171,0.35)',
-      'stroke-width': isTonic ? '1.8' : '0.9'
+      stroke: isTonic ? '#fff0c8' : 'rgba(247,222,176,0.38)',
+      'stroke-width': isTonic ? '1.6' : '0.85'
     }));
+    // Specular bamboo crown collar (銅箍)
+    if (!isMute) {
+      g.appendChild(createSvg('rect', {
+        x: p.x - p.w / 2 - 0.8, y: p.topY + 4, width: p.w + 1.6, height: 4.5, rx: 1.5,
+        fill: 'url(#goldBand)', opacity: '0.85', 'pointer-events': 'none'
+      }));
+    }
 
     // Subtle bamboo node rings (竹節)
     if (pipeH > 90) {
@@ -660,7 +682,7 @@ function renderSheng() {
         const ny = p.topY + pipeH * frac;
         g.appendChild(createSvg('line', {
           x1: p.x - p.w / 2 + 1, y1: ny, x2: p.x + p.w / 2 - 1, y2: ny,
-          stroke: 'rgba(58, 36, 14, 0.42)', 'stroke-width': '1.6', 'pointer-events': 'none'
+          stroke: 'rgba(58, 36, 14, 0.45)', 'stroke-width': '1.6', 'pointer-events': 'none'
         }));
       });
     }
@@ -669,7 +691,7 @@ function renderSheng() {
     if (!isMute) {
       g.appendChild(createSvg('rect', {
         x: p.x - p.w * 0.24, y: p.topY + 14, width: p.w * 0.48, height: 14, rx: 3,
-        fill: '#130c07', stroke: '#9a773c', 'stroke-width': '0.8'
+        fill: '#0e0906', stroke: '#b99049', 'stroke-width': '0.9'
       }));
     }
 
@@ -783,37 +805,64 @@ function renderSheng() {
     x: 34, y: 486, width: 14, height: 24, rx: 4, fill: 'url(#goldBand)'
   }));
 
-  // Main Windchest Bowl
+  // Main Windchest Bowl with Gloss Highlight & Gilt Phoenix Cloud Scrolls
   wcGroup.appendChild(createSvg('path', {
     d: 'M 95 432 L 1065 432 Q 1055 554 920 562 L 240 562 Q 105 554 95 432 Z',
-    fill: 'url(#windchestBody)', stroke: '#e5b869', 'stroke-width': '2.2'
+    fill: 'url(#windchestBody)', stroke: '#e2c082', 'stroke-width': '2.2'
   }));
+  wcGroup.appendChild(createSvg('path', {
+    d: 'M 110 436 L 1050 436 Q 1044 486 910 492 L 250 492 Q 116 486 110 436 Z',
+    fill: 'url(#lacquerGloss)'
+  }));
+  // Symmetrical Gilt Phoenix Cloud Scrolls (祥雲鳳紋)
+  [
+    'M 176 498 C 206 468, 258 468, 290 492 C 322 516, 368 504, 388 486 C 362 478, 336 488, 326 498',
+    'M 984 498 C 954 468, 902 468, 870 492 C 838 516, 792 504, 772 486 C 798 478, 824 488, 834 498',
+    'M 218 524 Q 290 544 378 518',
+    'M 942 524 Q 870 544 782 518',
+  ].forEach((d, idx) => wcGroup.appendChild(createSvg('path', {
+    d, fill: 'none',
+    stroke: idx < 2 ? 'rgba(247,222,176,0.34)' : 'rgba(137,223,214,0.28)',
+    'stroke-width': idx < 2 ? '1.3' : '0.9', 'stroke-linecap': 'round'
+  })));
+  // Swaying Jade Pendant & Crimson Silk Tassel on Mouthpiece Neck
+  const tassel = createSvg('g', { class: 'tassel-sway' });
+  tassel.appendChild(createSvg('line', { x1: 96, y1: 518, x2: 96, y2: 534, stroke: '#b5382a', 'stroke-width': '1.6' }));
+  tassel.appendChild(createSvg('circle', { cx: 96, cy: 539, r: 5.2, fill: '#225f5a', stroke: '#89dfd6', 'stroke-width': '1.2' }));
+  tassel.appendChild(createSvg('circle', { cx: 96, cy: 539, r: 1.8, fill: '#081b21' }));
+  tassel.appendChild(createSvg('path', { d: 'M 94 544 L 91 564 M 96 544 L 96 568 M 98 544 L 101 564', stroke: '#d85c4e', 'stroke-width': '1.3', 'stroke-linecap': 'round' }));
+  wcGroup.appendChild(tassel);
+
   // Rim gold inlay
   wcGroup.appendChild(createSvg('rect', {
     x: 92, y: 428, width: 976, height: 8, rx: 4, fill: 'url(#goldBand)'
   }));
-  // Crimson lacquer center medallion
+  // Dark-Lacquer & Jade Center Medallion
   wcGroup.appendChild(createSvg('rect', {
-    x: 410, y: 468, width: 340, height: 64, rx: 12,
-    fill: '#1b0d09', stroke: 'rgba(217, 95, 82, 0.55)', 'stroke-width': '1.4'
+    x: 410, y: 468, width: 340, height: 64, rx: 14,
+    fill: 'rgba(10, 20, 26, 0.86)', stroke: 'rgba(226, 192, 130, 0.42)', 'stroke-width': '1.3'
+  }));
+  wcGroup.appendChild(createSvg('rect', {
+    x: 416, y: 474, width: 328, height: 52, rx: 10,
+    fill: 'none', stroke: 'rgba(137, 223, 214, 0.18)', 'stroke-width': '0.8'
   }));
 
   // Breath Direction Badge inside Windchest
   const dirText = createSvg('text', {
     id: 'svgBreathDir', x: 580, y: 492, 'text-anchor': 'middle',
-    fill: '#fbe2ab', 'font-size': '13', 'font-weight': '800', 'letter-spacing': '1.5'
+    fill: '#f7deb0', 'font-family': 'var(--font-display)', 'font-size': '14', 'font-weight': '600', 'letter-spacing': '2.2'
   });
   dirText.textContent = state.breathDir === 'blow' ? '呼氣 · BLOW' : '吸氣 · DRAW';
   wcGroup.appendChild(dirText);
 
   // Live Airflow Meter Bar inside Windchest
   wcGroup.appendChild(createSvg('rect', {
-    x: 446, y: 506, width: 268, height: 10, rx: 5,
-    fill: '#0b1011', stroke: 'rgba(229,184,105,0.28)', 'stroke-width': '1'
+    x: 446, y: 506, width: 268, height: 8, rx: 4,
+    fill: '#060d11', stroke: 'rgba(226,192,130,0.3)', 'stroke-width': '0.9'
   }));
   wcGroup.appendChild(createSvg('rect', {
-    id: 'svgAirflowBar', x: 448, y: 508, width: 0, height: 6, rx: 3,
-    fill: '#72d6b5'
+    id: 'svgAirflowBar', x: 448, y: 507.5, width: 0, height: 5, rx: 2.5,
+    fill: '#89dfd6'
   }));
 
   svgEl.appendChild(wcGroup);
@@ -839,17 +888,22 @@ function renderShoStarlines() {
   for (let i = 0; i < active.length - 1; i++) {
     const a = active[i], b = active[i + 1];
     const midX = (a.x + b.x) / 2;
-    const midY = Math.min(a.topY, b.topY) - 24 - Math.min(48, Math.abs(b.x - a.x) * 0.14);
+    const midY = Math.min(a.topY, b.topY) - 28 - Math.min(54, Math.abs(b.x - a.x) * 0.15);
+    const dPath = `M ${a.x} ${a.topY + 18} Q ${midX} ${midY} ${b.x} ${b.topY + 18}`;
     star.appendChild(createSvg('path', {
-      d: `M ${a.x} ${a.topY + 18} Q ${midX} ${midY} ${b.x} ${b.topY + 18}`,
-      fill: 'none', stroke: 'rgba(137, 223, 214, 0.72)', 'stroke-width': '1.6',
-      'stroke-dasharray': '5 4', class: 'star-arc'
+      d: dPath, fill: 'none', stroke: 'rgba(137, 223, 214, 0.55)', 'stroke-width': '4.5', class: 'star-arc-glow'
+    }));
+    star.appendChild(createSvg('path', {
+      d: dPath, fill: 'none', stroke: 'rgba(220, 255, 251, 0.92)', 'stroke-width': '1.6',
+      'stroke-dasharray': '6 5', class: 'star-arc'
     }));
   }
   active.forEach(p => {
     star.appendChild(createSvg('circle', {
-      cx: p.x, cy: p.topY + 18, r: 4.5,
-      fill: '#dcfffb', opacity: '0.88', filter: 'url(#softGlow)'
+      cx: p.x, cy: p.topY + 18, r: 8, fill: 'none', stroke: 'rgba(137, 223, 214, 0.45)', 'stroke-width': '1'
+    }));
+    star.appendChild(createSvg('circle', {
+      cx: p.x, cy: p.topY + 18, r: 4, fill: '#e8fffc', opacity: '0.95', filter: 'url(#softGlow)'
     }));
   });
 }
@@ -951,6 +1005,9 @@ function syncAllSoundingVoices() {
     el.classList.toggle('harmony-sounding', Boolean(info && info.isHarmony));
     if (info && !info.isHarmony) activeNames.push(midiToName(p.midi, useFlat));
   });
+  if (desired.size > 0) {
+    window.__swPulseStage?.(Math.min(1, 0.35 + state.breathPressure * 0.52), state.breathDir === 'blow' ? 'gold' : 'jade');
+  }
   renderShoStarlines();
 
   // Update readout

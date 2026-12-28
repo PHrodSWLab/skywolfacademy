@@ -16,50 +16,59 @@
   height: 100%;
   max-width: 100%;
   max-height: 100%;
-  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.72));
+  filter: drop-shadow(0 24px 46px rgba(0, 0, 0, 0.8));
+}
+
+.tassel-sway {
+  transform-origin: 96px 518px;
+  animation: tasselSway 4.8s ease-in-out infinite;
+}
+@keyframes tasselSway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.8deg); }
 }
 
 .breath-pad {
-  padding: 5px 12px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--jade);
-  background: linear-gradient(180deg, rgba(137, 223, 214, 0.2) 0%, rgba(17, 45, 64, 0.95) 100%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--jade);
+  background: linear-gradient(180deg, rgba(137, 223, 214, 0.24) 0%, rgba(14, 40, 56, 0.9) 100%);
   color: #dcfffb;
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
-  box-shadow: 0 0 10px rgba(137, 223, 214, 0.18);
-  transition: all 0.12s ease;
+  box-shadow: 0 0 14px rgba(137, 223, 214, 0.22);
+  transition: all 0.16s var(--ease-luxury);
 }
 
 .breath-pad.blowing {
-  background: linear-gradient(180deg, rgba(226, 192, 130, 0.36) 0%, rgba(158, 123, 71, 0.28) 100%);
+  background: linear-gradient(180deg, rgba(226, 192, 130, 0.42) 0%, rgba(158, 123, 71, 0.3) 100%);
   border-color: var(--gold-bright);
   color: #fff6dc;
-  box-shadow: 0 0 16px rgba(226, 192, 130, 0.45);
-  transform: scale(0.97);
+  box-shadow: 0 0 22px rgba(226, 192, 130, 0.55);
+  transform: scale(0.96);
 }
 
-.pipe-group { cursor: pointer; }
-.pipe-group.mute-pipe { cursor: default; opacity: 0.72; }
-.pipe-group.scale-dim { opacity: 0.34; }
-.pipe-group:hover:not(.mute-pipe) .hole-plate { filter: brightness(1.22); }
+.pipe-group { cursor: pointer; transition: opacity 0.2s ease; }
+.pipe-group.mute-pipe { cursor: default; opacity: 0.64; }
+.pipe-group.scale-dim { opacity: 0.28; }
+.pipe-group:hover:not(.mute-pipe) .hole-plate { filter: brightness(1.28) drop-shadow(0 0 6px rgba(247, 222, 176, 0.5)); }
 
-.pipe-air-col { opacity: 0; transition: opacity 0.12s ease; pointer-events: none; }
-.pipe-group.sounding .pipe-air-col { opacity: 0.92; }
-.pipe-group.harmony-sounding .pipe-air-col { opacity: 0.85; }
+.pipe-air-col { opacity: 0; transition: opacity 0.16s ease; pointer-events: none; }
+.pipe-group.sounding .pipe-air-col { opacity: 0.94; }
+.pipe-group.harmony-sounding .pipe-air-col { opacity: 0.86; }
 
-.reed-glow { opacity: 0.2; transition: opacity 0.1s ease, filter 0.1s ease; pointer-events: none; }
-.pipe-group.sounding .reed-glow { opacity: 1; filter: drop-shadow(0 0 6px #f5d89e); }
-.pipe-group.harmony-sounding .reed-glow { opacity: 0.95; filter: drop-shadow(0 0 6px #89dfd6); }
+.reed-glow { opacity: 0.18; transition: opacity 0.14s ease, filter 0.14s ease; pointer-events: none; }
+.pipe-group.sounding .reed-glow { opacity: 1; filter: drop-shadow(0 0 9px #f7deb0); }
+.pipe-group.harmony-sounding .reed-glow { opacity: 0.95; filter: drop-shadow(0 0 9px #89dfd6); }
 
-.hole-ring { opacity: 0; transition: opacity 0.1s ease; pointer-events: none; }
+.hole-ring { opacity: 0; transition: opacity 0.14s ease; pointer-events: none; }
 .pipe-group.sealed .hole-ring,
-.pipe-group.sounding .hole-ring { opacity: 1; stroke: var(--gold-bright); filter: drop-shadow(0 0 6px rgba(245, 216, 158, 0.9)); }
-.pipe-group.harmony-sounding .hole-ring { opacity: 1; stroke: var(--jade); filter: drop-shadow(0 0 6px rgba(137, 223, 214, 0.95)); }
+.pipe-group.sounding .hole-ring { opacity: 1; stroke: var(--gold-bright); filter: drop-shadow(0 0 8px rgba(247, 222, 176, 0.92)); }
+.pipe-group.harmony-sounding .hole-ring { opacity: 1; stroke: var(--jade); filter: drop-shadow(0 0 8px rgba(137, 223, 214, 0.95)); }
 
-/* Floating Compact Cluster Pads for Sho 17 */
+/* Floating Sanctuary Aitake Cluster Bar for Sho 17 */
 .cluster-bar {
   display: none;
   position: absolute;
@@ -71,37 +80,43 @@
   overflow-x: auto;
   scrollbar-width: none;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
-  background: rgba(6, 19, 30, 0.9);
-  backdrop-filter: blur(10px);
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(226, 192, 130, 0.36);
+  background: linear-gradient(180deg, rgba(8, 25, 38, 0.86), rgba(4, 14, 22, 0.92));
+  backdrop-filter: blur(18px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(247, 222, 176, 0.14);
 }
 .cluster-bar::-webkit-scrollbar { display: none; }
 .cluster-bar.visible { display: flex; }
 
 .cluster-pad {
-  background: linear-gradient(180deg, #16384d 0%, #0b2231 100%);
-  border: 1px solid rgba(226, 192, 130, 0.35);
-  border-radius: var(--radius-sm);
-  padding: 5px 10px;
+  background: linear-gradient(180deg, rgba(19, 49, 68, 0.72) 0%, rgba(9, 25, 37, 0.86) 100%);
+  border: 1px solid rgba(226, 192, 130, 0.28);
+  border-radius: 999px;
+  padding: 5px 14px;
   color: var(--gold-bright);
   cursor: pointer;
   text-align: center;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all 0.14s ease;
+  transition: all 0.2s var(--ease-luxury);
 }
-.cluster-pad:hover { border-color: var(--gold); background: #1d4962; }
+.cluster-pad:hover {
+  border-color: var(--gold);
+  background: rgba(29, 73, 98, 0.82);
+  transform: translateY(-1px);
+  box-shadow: 0 0 14px rgba(226, 192, 130, 0.22);
+}
 .cluster-pad.active {
-  background: linear-gradient(180deg, rgba(137, 223, 214, 0.25) 0%, rgba(61, 138, 130, 0.2) 100%);
+  background: linear-gradient(180deg, rgba(137, 223, 214, 0.28) 0%, rgba(52, 122, 118, 0.24) 100%);
   border-color: var(--jade);
   color: #dcfffb;
-  box-shadow: 0 0 12px rgba(137, 223, 214, 0.3);
+  box-shadow: 0 0 18px rgba(137, 223, 214, 0.36), inset 0 1px 0 rgba(220, 255, 251, 0.26);
 }
-.cluster-pad strong { display: block; font-size: 11px; }
-.cluster-pad span { display: block; font-size: 9.5px; color: var(--text-muted); font-family: var(--font-mono); }
+.cluster-pad strong { display: block; font-family: var(--font-display); font-size: 13px; letter-spacing: 0.06em; }
+.cluster-pad span { display: block; font-size: 9px; color: var(--text-muted); font-family: var(--font-mono); letter-spacing: 0.04em; }
 
 .stage-hint-badge {
   position: absolute;
@@ -117,7 +132,12 @@
 }
 
 .star-arc {
-  animation: starFlow 3.2s linear infinite;
+  filter: drop-shadow(0 0 6px rgba(137, 223, 214, 0.72));
+  animation: starFlow 2.8s linear infinite;
+}
+.star-arc-glow {
+  opacity: 0.32;
+  filter: blur(2px);
 }
 @keyframes starFlow {
   to { stroke-dashoffset: -18; }

@@ -599,6 +599,10 @@ function pluckIdx(idx, opts = {}) {
 
   spawnHitParticles(slot, getLaneColor(slot, idx));
   document.getElementById('lastNoteReadout').textContent = `${tine.note} · ${tine.jpAcc}${tine.token}`;
+  if (!opts.silent) {
+    const tone = (state.material === 'glaze' || state.material === 'crystal') ? 'jade' : 'gold';
+    window.__swPulseStage?.(opts.fromRoll ? 0.42 : 0.68, tone);
+  }
 
   if (!opts.fromRoll) {
     state.hits++;
@@ -1007,13 +1011,13 @@ function renderRollLoop(nowMs) {
     rollCtx.stroke();
   }
 
-  // 3. Falling Note Pills
+  // 3. Luminous Glass-Drop Falling Capsules with Trailing Light Ribbons
   state.events.forEach(ev => {
     const mappedIdx = mapIdxForActiveKeys(ev.idx);
     const slot = slots.indexOf(mappedIdx);
     if (slot === -1) return;
     const yBot = hitY - (ev.timeSec - state.playTimeSec) * state.fallSpeed;
-    const noteH = Math.max(20, ev.durSec * state.fallSpeed - 4);
+    const noteH = Math.max(22, ev.durSec * state.fallSpeed - 4);
     const yTop = yBot - noteH;
     if (yBot < -10 || yTop > h + 10) return;
 
@@ -1021,43 +1025,73 @@ function renderRollLoop(nowMs) {
     const nw = Math.max(8, colW - 6);
     const col = getLaneColor(slot, mappedIdx);
     const tine = state.tines[mappedIdx];
+    const isHit = ev.fired && !state.waitingForIdxs.has(ev.idx);
 
     rollCtx.save();
-    rollCtx.fillStyle = col;
-    rollCtx.globalAlpha = ev.fired && !state.waitingForIdxs.has(ev.idx) ? 0.44 : 0.93;
-    roundRect(rollCtx, x, yTop, nw, noteH, 7);
+    // Soft upward comet tail ribbon
+    if (!isHit) {
+      const tail = rollCtx.createLinearGradient(0, yTop - 22, 0, yTop + 4);
+      tail.addColorStop(0, 'rgba(137, 223, 214, 0)');
+      tail.addColorStop(1, 'rgba(247, 222, 176, 0.16)');
+      rollCtx.fillStyle = tail;
+      rollCtx.fillRect(x + 2, yTop - 22, Math.max(4, nw - 4), 26);
+    }
+
+    const capGrad = rollCtx.createLinearGradient(x, yTop, x, yBot);
+    capGrad.addColorStop(0, 'rgba(255, 250, 236, 0.92)');
+    capGrad.addColorStop(0.24, col);
+    capGrad.addColorStop(1, col);
+    rollCtx.fillStyle = capGrad;
+    rollCtx.globalAlpha = isHit ? 0.36 : 0.94;
+    roundRect(rollCtx, x, yTop, nw, noteH, Math.min(10, nw / 2));
     rollCtx.fill();
 
-    rollCtx.globalAlpha = 1;
-    rollCtx.fillStyle = '#0f1618';
+    // Crisp hairline bevel border + bottom leading meniscus glow
+    rollCtx.strokeStyle = isHit ? 'rgba(255,255,255,0.2)' : 'rgba(255,248,224,0.68)';
+    rollCtx.lineWidth = 1;
+    rollCtx.stroke();
+    if (!isHit) {
+      rollCtx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      roundRect(rollCtx, x + 3, yBot - 5, Math.max(4, nw - 6), 2.6, 2);
+      rollCtx.fill();
+    }
+
+    rollCtx.globalAlpha = isHit ? 0.65 : 1;
+    rollCtx.fillStyle = '#07141d';
     rollCtx.font = '700 10px "JetBrains Mono", monospace';
     rollCtx.textAlign = 'center';
     rollCtx.textBaseline = 'middle';
     const txt = state.labelMode === 'note' ? tine.note : tine.token;
-    rollCtx.fillText(txt, x + nw / 2, yBot - Math.min(noteH / 2, 11));
+    rollCtx.fillText(txt, x + nw / 2, yBot - Math.min(noteH / 2, 12));
     rollCtx.restore();
   });
 
-  // 4. Hit-Line Glow
+  // 4. Luminous Hit-Line Glow Ribbon
   const grad = rollCtx.createLinearGradient(getPadX(), 0, w - getPadX(), 0);
-  grad.addColorStop(0, '#e5b775');
-  grad.addColorStop(0.5, '#fae0ad');
-  grad.addColorStop(1, '#8fd7c2');
+  grad.addColorStop(0, 'rgba(226,192,130,0.45)');
+  grad.addColorStop(0.35, '#f7deb0');
+  grad.addColorStop(0.5, '#e8fffc');
+  grad.addColorStop(0.65, '#89dfd6');
+  grad.addColorStop(1, 'rgba(226,192,130,0.45)');
+  rollCtx.save();
+  rollCtx.shadowColor = 'rgba(137,223,214,0.75)';
+  rollCtx.shadowBlur = 10;
   rollCtx.strokeStyle = grad;
-  rollCtx.lineWidth = 2.6;
+  rollCtx.lineWidth = 2.4;
   rollCtx.beginPath();
   rollCtx.moveTo(getPadX(), hitY);
   rollCtx.lineTo(w - getPadX(), hitY);
   rollCtx.stroke();
+  rollCtx.restore();
 
   // 5. Particles & Expanding Glaze Ripples
   for (let i = state.ripples.length - 1; i >= 0; i--) {
     const rp = state.ripples[i];
-    rp.r += dt * 115;
-    rp.life -= dt * 2.4;
+    rp.r += dt * 124;
+    rp.life -= dt * 2.2;
     if (rp.life <= 0) { state.ripples.splice(i, 1); continue; }
     rollCtx.save();
-    rollCtx.globalAlpha = rp.life * 0.72;
+    rollCtx.globalAlpha = rp.life * 0.78;
     rollCtx.strokeStyle = rp.color;
     rollCtx.lineWidth = 2.0;
     rollCtx.beginPath();
@@ -1081,7 +1115,7 @@ function renderRollLoop(nowMs) {
     rollCtx.restore();
   }
 
-  // 6. Live Soundhole Resonance Halo (AnalyserNode RMS -> CSS custom property)
+  // 6. Live Soundhole Resonance Halo + 36-Spoke Radial Harmonic Spectrum Ring
   if (audio.analyser && soundHole) {
     const buf = new Uint8Array(audio.analyser.frequencyBinCount);
     audio.analyser.getByteTimeDomainData(buf);
@@ -1092,6 +1126,29 @@ function renderRollLoop(nowMs) {
     }
     const rms = Math.min(1, Math.sqrt(sumSq / buf.length) * 4.5);
     soundHole.style.setProperty('--hole-rms', rms.toFixed(3));
+
+    const specCanvas = document.getElementById('holeSpecCanvas');
+    if (specCanvas) {
+      const sctx = specCanvas.getContext('2d');
+      const freq = new Uint8Array(audio.analyser.frequencyBinCount);
+      audio.analyser.getByteFrequencyData(freq);
+      sctx.clearRect(0, 0, 220, 220);
+      const cx = 110, cy = 110, baseR = 62;
+      const spokes = 36;
+      for (let i = 0; i < spokes; i++) {
+        const val = freq[Math.floor((i / spokes) * (freq.length * 0.65))] / 255;
+        const len = 3 + val * 28;
+        const a = (i / spokes) * Math.PI * 2 - Math.PI / 2;
+        sctx.strokeStyle = i % 2 === 0
+          ? `rgba(137, 223, 214, ${(0.18 + val * 0.72).toFixed(2)})`
+          : `rgba(247, 222, 176, ${(0.16 + val * 0.65).toFixed(2)})`;
+        sctx.lineWidth = 1.6;
+        sctx.beginPath();
+        sctx.moveTo(cx + Math.cos(a) * baseR, cy + Math.sin(a) * baseR);
+        sctx.lineTo(cx + Math.cos(a) * (baseR + len), cy + Math.sin(a) * (baseR + len));
+        sctx.stroke();
+      }
+    }
   }
 }
 

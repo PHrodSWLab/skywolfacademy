@@ -691,100 +691,145 @@ function renderBoard() {
 
   const defs = createSvg('defs');
   defs.innerHTML = `
-    <linearGradient id="rosewoodFrame" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#4e2618"/>
-      <stop offset="50%" stop-color="#34160d"/>
-      <stop offset="100%" stop-color="#1d0b06"/>
+    <linearGradient id="rosewoodFrame" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0%" stop-color="#5d2d1d"/>
+      <stop offset="45%" stop-color="#35160d"/>
+      <stop offset="100%" stop-color="#170905"/>
     </linearGradient>
-    <linearGradient id="paulowniaBoard" x1="0" y1="0" x2="1" y2="0.18">
-      <stop offset="0%" stop-color="#6a4322"/>
-      <stop offset="30%" stop-color="#895c32"/>
-      <stop offset="55%" stop-color="#986839"/>
-      <stop offset="80%" stop-color="#7c512a"/>
-      <stop offset="100%" stop-color="#5d391c"/>
+    <linearGradient id="paulowniaBoard" x1="0" y1="0" x2="1" y2="0.22">
+      <stop offset="0%" stop-color="#5a361a"/>
+      <stop offset="28%" stop-color="#7c4e28"/>
+      <stop offset="52%" stop-color="#966235"/>
+      <stop offset="78%" stop-color="#744824"/>
+      <stop offset="100%" stop-color="#4e2e16"/>
+    </linearGradient>
+    <linearGradient id="lacquerSheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="rgba(255,244,214,0.13)"/>
+      <stop offset="32%" stop-color="rgba(255,244,214,0.02)"/>
+      <stop offset="58%" stop-color="rgba(137,223,214,0.045)"/>
+      <stop offset="100%" stop-color="rgba(0,0,0,0.22)"/>
     </linearGradient>
     <linearGradient id="bridgeWood" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#2a130b"/>
-      <stop offset="50%" stop-color="#5d2e1a"/>
-      <stop offset="100%" stop-color="#220e08"/>
+      <stop offset="0%" stop-color="#200d07"/>
+      <stop offset="50%" stop-color="#61301b"/>
+      <stop offset="100%" stop-color="#1d0b06"/>
     </linearGradient>
     <linearGradient id="bambooGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fae2ae"/>
-      <stop offset="55%" stop-color="#d8aa5f"/>
-      <stop offset="100%" stop-color="#8b6129"/>
+      <stop offset="0%" stop-color="#fff0c8"/>
+      <stop offset="50%" stop-color="#d8aa5f"/>
+      <stop offset="100%" stop-color="#7e5520"/>
     </linearGradient>
-    <filter id="dropShadow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.55"/>
+    <linearGradient id="jewelDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(28,50,60,0.92)"/>
+      <stop offset="100%" stop-color="rgba(8,20,27,0.94)"/>
+    </linearGradient>
+    <linearGradient id="jewelCopper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(72,44,32,0.92)"/>
+      <stop offset="100%" stop-color="rgba(28,15,11,0.94)"/>
+    </linearGradient>
+    <linearGradient id="jewelTonic" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="rgba(116,84,38,0.95)"/>
+      <stop offset="100%" stop-color="rgba(48,32,14,0.96)"/>
+    </linearGradient>
+    <radialGradient id="lotusGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(137,223,214,0.28)"/>
+      <stop offset="65%" stop-color="rgba(10,32,36,0.68)"/>
+      <stop offset="100%" stop-color="#050d10"/>
+    </radialGradient>
+    <filter id="dropShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity="0.62"/>
+    </filter>
+    <filter id="malletShadow" x="-25%" y="-25%" width="160%" height="160%">
+      <feDropShadow dx="4" dy="10" stdDeviation="5" flood-color="#000" flood-opacity="0.58"/>
     </filter>
   `;
   svgEl.appendChild(defs);
 
-  // Top guide bar inside SVG (shows 1 = Key in Jianpu mode)
+  // Ceremonial Serif Top Guide inside SVG
   const keyText = state.labelMode === 'fixed_jp'
-    ? '固定調簡譜 · 1 = C'
+    ? 'I · 固定調簡譜 · 1 = C'
     : state.labelMode === 'movable_jp'
-      ? `首調簡譜 · 1 = ${ROOT_NAMES[state.rootPc]}`
-      : LAYOUT_DATA[state.inst].name;
+      ? `I · 首調簡譜 · 1 = ${ROOT_NAMES[state.rootPc]}`
+      : `I · ${LAYOUT_DATA[state.inst].name}`;
   const topGuide = createSvg('text', {
-    x: 560, y: 24, 'text-anchor': 'middle', fill: '#fae0ad',
-    'font-size': '13', 'font-weight': '700', 'letter-spacing': '1'
+    x: 560, y: 24, 'text-anchor': 'middle', fill: '#f7deb0',
+    'font-family': 'var(--font-display)', 'font-size': '15.5', 'font-weight': '600', 'letter-spacing': '2.4'
   });
   topGuide.textContent = keyText;
   svgEl.appendChild(topGuide);
 
-  // 1. Trapezoidal Rosewood Frame & Paulownia Soundboard
+  // 1. Trapezoidal Rosewood Frame, Double Mother-of-Pearl Purfling & Lacquered Soundboard
   svgEl.appendChild(createSvg('polygon', {
-    points: '122,40 998,40 1090,564 30,564',
-    fill: 'url(#rosewoodFrame)', stroke: '#cca05e', 'stroke-width': '2.4', 'stroke-linejoin': 'round'
+    points: '120,38 1000,38 1094,566 26,566',
+    fill: 'url(#rosewoodFrame)', stroke: '#e2c082', 'stroke-width': '2.2', 'stroke-linejoin': 'round'
+  }));
+  svgEl.appendChild(createSvg('polygon', {
+    points: '132,48 988,48 1076,556 44,556',
+    fill: 'none', stroke: 'rgba(137,223,214,0.28)', 'stroke-width': '0.9', 'stroke-linejoin': 'round'
   }));
   svgEl.appendChild(createSvg('polygon', {
     points: '144,58 976,58 1058,546 62,546',
-    fill: 'url(#paulowniaBoard)', stroke: 'rgba(250,224,173,0.42)', 'stroke-width': '1.4'
+    fill: 'url(#paulowniaBoard)', stroke: 'rgba(247,222,176,0.52)', 'stroke-width': '1.3'
   }));
 
   // Paulownia wood grain
-  const grain = createSvg('g', { opacity: '0.14', 'pointer-events': 'none' });
-  for (let y = 76; y < 540; y += 17) {
+  const grain = createSvg('g', { opacity: '0.16', 'pointer-events': 'none' });
+  for (let y = 74; y < 542; y += 14) {
     const t = (y - 58) / (546 - 58);
     const xL = 144 - t * 82 + 4;
     const xR = 976 + t * 82 - 4;
     grain.appendChild(createSvg('line', {
       x1: xL, y1: y, x2: xR, y2: y,
-      stroke: y % 34 === 0 ? '#2b1508' : '#f2cba0', 'stroke-width': '1'
+      stroke: y % 28 === 0 ? '#231006' : '#f5d2a4', 'stroke-width': y % 42 === 0 ? '1.2' : '0.75'
     }));
   }
   svgEl.appendChild(grain);
+  // Glossy diagonal lacquer specular sweep
+  svgEl.appendChild(createSvg('polygon', {
+    points: '144,58 976,58 1058,546 62,546',
+    fill: 'url(#lacquerSheen)', 'pointer-events': 'none'
+  }));
 
-  // 2. Two Jade-Celadon & Brass Lotus Soundhole Rosettes (青玉雙蓮音窗)
+  // 2. Twin Carved Jade-Celadon & Brass Lotus Soundhole Rosettes (青玉雙蓮音窗)
   const drawSoundhole = (cx, cy, r) => {
-    const g = createSvg('g', { 'pointer-events': 'none', opacity: '0.94' });
-    g.appendChild(createSvg('circle', { cx, cy, r, fill: '#0c1618', stroke: '#e2c082', 'stroke-width': '2.4' }));
-    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.86, fill: 'none', stroke: 'rgba(137, 223, 214, 0.55)', 'stroke-width': '1.2' }));
-    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.66, fill: 'rgba(19, 52, 54, 0.45)', stroke: '#c79957', 'stroke-width': '1' }));
+    const g = createSvg('g', { 'pointer-events': 'none', opacity: '0.96' });
+    g.appendChild(createSvg('circle', { cx, cy, r: r + 4, fill: 'none', stroke: 'rgba(226,192,130,0.34)', 'stroke-width': '0.9', 'stroke-dasharray': '2 4' }));
+    g.appendChild(createSvg('circle', { cx, cy, r, fill: 'url(#lotusGlow)', stroke: '#e2c082', 'stroke-width': '2.2' }));
+    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.86, fill: 'none', stroke: 'rgba(137, 223, 214, 0.62)', 'stroke-width': '1.1' }));
     for (let a = 0; a < 12; a++) {
       const rad = (a * Math.PI) / 6;
-      const px = cx + Math.cos(rad) * (r * 0.44);
-      const py = cy + Math.sin(rad) * (r * 0.44);
-      g.appendChild(createSvg('circle', {
-        cx: px, cy: py, r: r * 0.16,
-        fill: 'none', stroke: a % 2 === 0 ? '#89dfd6' : '#d8ab69', 'stroke-width': '1.0'
+      const x1 = cx + Math.cos(rad) * (r * 0.22);
+      const y1 = cy + Math.sin(rad) * (r * 0.22);
+      const x2 = cx + Math.cos(rad) * (r * 0.78);
+      const y2 = cy + Math.sin(rad) * (r * 0.78);
+      const px = cx + Math.cos(rad + 0.26) * (r * 0.56);
+      const py = cy + Math.sin(rad + 0.26) * (r * 0.56);
+      const qx = cx + Math.cos(rad - 0.26) * (r * 0.56);
+      const qy = cy + Math.sin(rad - 0.26) * (r * 0.56);
+      g.appendChild(createSvg('path', {
+        d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${px.toFixed(1)} ${py.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`,
+        fill: a % 2 === 0 ? 'rgba(137,223,214,0.14)' : 'rgba(226,192,130,0.12)',
+        stroke: a % 2 === 0 ? '#89dfd6' : '#e2c082', 'stroke-width': '0.9'
       }));
     }
-    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.20, fill: '#071316', stroke: '#e2c082', 'stroke-width': '1.2' }));
-    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.09, fill: '#89dfd6' }));
+    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.22, fill: '#061216', stroke: '#f7deb0', 'stroke-width': '1.3' }));
+    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.08, fill: '#89dfd6' }));
     svgEl.appendChild(g);
   };
-  drawSoundhole(256, 316, 38);
-  drawSoundhole(864, 316, 38);
+  drawSoundhole(256, 316, 40);
+  drawSoundhole(864, 316, 40);
 
-  // Subtle brass corner filigree guards on outer rosewood frame
-  const guards = createSvg('g', { 'pointer-events': 'none', opacity: '0.68' });
+  // Carved Antique Brass Corner Gusset Plates with Rivets
+  const guards = createSvg('g', { 'pointer-events': 'none', opacity: '0.88' });
   [
-    'M 122 66 L 122 40 L 148 40',
-    'M 972 40 L 998 40 L 998 66',
-    'M 30 538 L 30 564 L 62 564',
-    'M 1058 564 L 1090 564 L 1090 538',
-  ].forEach(d => guards.appendChild(createSvg('path', { d, fill: 'none', stroke: '#f5d89e', 'stroke-width': '2.8', 'stroke-linecap': 'round' })));
+    { d: 'M 120 74 L 120 38 L 158 38 L 146 50 L 132 50 L 129 66 Z', rx: 132, ry: 49 },
+    { d: 'M 962 38 L 1000 38 L 1000 74 L 991 66 L 988 50 L 974 50 Z', rx: 988, ry: 49 },
+    { d: 'M 26 530 L 26 566 L 68 566 L 60 554 L 40 554 L 38 538 Z', rx: 38, ry: 554 },
+    { d: 'M 1052 566 L 1094 566 L 1094 530 L 1082 538 L 1080 554 L 1060 554 Z', rx: 1082, ry: 554 },
+  ].forEach(c => {
+    guards.appendChild(createSvg('path', { d: c.d, fill: 'rgba(226,192,130,0.22)', stroke: '#f5d89e', 'stroke-width': '1.4' }));
+    guards.appendChild(createSvg('circle', { cx: c.rx, cy: c.ry, r: 2.3, fill: '#fff0c8', stroke: '#6c491e', 'stroke-width': '0.7' }));
+  });
   svgEl.appendChild(guards);
 
   // 3. Full-Span Strings + Hitch Pins + Tuning Pegs
@@ -826,8 +871,8 @@ function renderBoard() {
       stroke: '#f3e7cf', 'stroke-width': '2.2', 'stroke-linecap': 'round'
     }));
     const txt = createSvg('text', {
-      x, y: y1 - 18, 'text-anchor': 'middle', fill: '#fae0ad',
-      'font-size': '11', 'font-weight': '700'
+      x, y: y1 - 18, 'text-anchor': 'middle', fill: '#f7deb0',
+      'font-family': 'var(--font-display)', 'font-size': '13', 'font-weight': '600', 'letter-spacing': '1.2'
     });
     txt.textContent = title;
     bridgesGroup.appendChild(txt);
@@ -855,7 +900,7 @@ function renderBoard() {
   svgEl.appendChild(createSvg('g', { id: 'fxLayer', 'pointer-events': 'none' }));
   svgEl.appendChild(createSvg('g', { id: 'slideHaloLayer', 'pointer-events': 'none' }));
 
-  // 6. Interactive Course Pills + Crisp SVG Jianpu Octave Dots
+  // 6. Interactive Jewel Course Medallions + Crisp SVG Jianpu Octave Dots
   const coursesLayer = createSvg('g', { id: 'coursesLayer' });
   const scaleArr = SCALES[state.scale];
   const useFlat = FLAT_KEY_PCS.has(state.rootPc);
@@ -875,38 +920,46 @@ function renderBoard() {
     });
 
     const pillW = state.inst === 'exp' ? 54 : 50;
-    const pillH = state.inst === 'hd' ? 22 : 25;
+    const pillH = state.inst === 'hd' ? 22 : 24;
     const isCopper = effMidi <= 55;
     const fillBase = state.labelMode === 'none'
-      ? 'rgba(20, 28, 30, 0.22)'
+      ? 'rgba(12, 22, 28, 0.22)'
       : isTonic
-        ? '#4c361a'
+        ? 'url(#jewelTonic)'
         : isCopper
-          ? '#2c1e18'
-          : '#1a2529';
+          ? 'url(#jewelCopper)'
+          : 'url(#jewelDark)';
     const strokeBase = tuneOff !== 0
-      ? '#8fd7c2'
+      ? '#89dfd6'
       : isTonic
-        ? '#fae0ad'
+        ? '#f7deb0'
         : c.marker
-          ? '#e5b775'
+          ? '#e2c082'
           : state.labelMode === 'none'
-            ? 'rgba(229, 183, 117, 0.16)'
-            : 'rgba(229, 183, 117, 0.42)';
+            ? 'rgba(226, 192, 130, 0.16)'
+            : 'rgba(226, 192, 130, 0.34)';
 
     g.appendChild(createSvg('rect', {
       class: 'course-pill course-hit',
-      x: c.x - pillW / 2, y: c.y - pillH / 2, width: pillW, height: pillH, rx: 6,
-      fill: fillBase, stroke: strokeBase, 'stroke-width': c.marker ? '1.8' : '1.15'
+      x: c.x - pillW / 2, y: c.y - pillH / 2, width: pillW, height: pillH, rx: pillH / 2,
+      fill: fillBase, stroke: strokeBase, 'stroke-width': c.marker ? '1.6' : '1.05'
     }));
+    if (state.labelMode !== 'none') {
+      g.appendChild(createSvg('line', {
+        x1: c.x - pillW / 2 + 8, y1: c.y - pillH / 2 + 2.2,
+        x2: c.x + pillW / 2 - 8, y2: c.y - pillH / 2 + 2.2,
+        stroke: isTonic ? 'rgba(255,248,220,0.52)' : 'rgba(247,222,176,0.22)',
+        'stroke-width': '0.9', 'stroke-linecap': 'round', 'pointer-events': 'none'
+      }));
+    }
 
     // Label Rendering
     if (state.labelMode === 'note') {
       const txt = createSvg('text', {
         x: c.x, y: c.y + 4, 'text-anchor': 'middle',
         fill: isTonic ? '#fff4d4' : '#eef3f1',
-        'font-size': '11', 'font-weight': '700', 'font-family': 'var(--font-mono)',
-        'pointer-events': 'none'
+        'font-size': '10.8', 'font-weight': '600', 'font-family': 'var(--font-mono)',
+        'letter-spacing': '0.3', 'pointer-events': 'none'
       });
       txt.textContent = midiToName(effMidi, useFlat);
       g.appendChild(txt);
@@ -961,36 +1014,40 @@ function renderBoard() {
   });
   svgEl.appendChild(coursesLayer);
 
-  // 7. Animated Virtual Dual Bamboo Mallets (with red-gold wrapped handles)
+  // 7. Articulated Curved Virtual Dual Bamboo Mallets (彈性彎竹 + 紅金絲柄)
   const malletLayer = createSvg('g', {
-    id: 'malletLayer', 'pointer-events': 'none',
-    opacity: state.showMallets ? '0.9' : '0'
+    id: 'malletLayer', 'pointer-events': 'none', filter: 'url(#malletShadow)',
+    opacity: state.showMallets ? '0.96' : '0'
   });
 
   const buildMallet = (side, initX, initY) => {
     const g = createSvg('g', {
       transform: `translate(${initX}, ${initY}) rotate(${side === 'L' ? 22 : -22})`,
-      style: 'transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1);'
+      style: 'transition: transform 0.095s cubic-bezier(0.22, 1, 0.36, 1);'
     });
-    const dx = side === 'L' ? -125 : 125;
-    // Bamboo shaft
-    g.appendChild(createSvg('line', {
-      x1: 0, y1: 0, x2: dx, y2: 185,
-      stroke: 'url(#bambooGrad)', 'stroke-width': '5', 'stroke-linecap': 'round'
+    const dx = side === 'L' ? -132 : 132;
+    const ctrlX = side === 'L' ? -44 : 44;
+    // Elastic curved bamboo shaft
+    g.appendChild(createSvg('path', {
+      d: `M 0 0 Q ${ctrlX} 92 ${dx} 188`,
+      fill: 'none', stroke: 'url(#bambooGrad)', 'stroke-width': '5.2', 'stroke-linecap': 'round'
     }));
-    // Red-gold wrapped handle grip
-    g.appendChild(createSvg('line', {
-      x1: dx * 0.52, y1: 185 * 0.52, x2: dx * 0.88, y2: 185 * 0.88,
-      stroke: '#b5382a', 'stroke-width': '6.5', 'stroke-linecap': 'round'
+    // Crimson lacquer & gold silk wrapped handle grip
+    g.appendChild(createSvg('path', {
+      d: `M ${(dx * 0.56).toFixed(1)} 104 L ${(dx * 0.90).toFixed(1)} 170`,
+      fill: 'none', stroke: '#9e2e24', 'stroke-width': '7.2', 'stroke-linecap': 'round'
     }));
-    g.appendChild(createSvg('line', {
-      x1: dx * 0.56, y1: 185 * 0.56, x2: dx * 0.84, y2: 185 * 0.84,
-      stroke: '#e5b775', 'stroke-width': '1.6', 'stroke-dasharray': '5 6'
+    g.appendChild(createSvg('path', {
+      d: `M ${(dx * 0.59).toFixed(1)} 110 L ${(dx * 0.86).toFixed(1)} 162`,
+      fill: 'none', stroke: '#f5d89e', 'stroke-width': '1.6', 'stroke-dasharray': '4 6'
     }));
-    // Curved bamboo head
+    // Carved curved bamboo hammer head with soft felt edge
+    g.appendChild(createSvg('path', {
+      d: 'M -12 2 Q 0 -10 12 2 Q 0 8 -12 2 Z',
+      fill: '#fff0c8', stroke: '#7a4d1e', 'stroke-width': '1.3'
+    }));
     g.appendChild(createSvg('ellipse', {
-      cx: 0, cy: 0, rx: 10.5, ry: 5.2,
-      fill: '#fae4b4', stroke: '#784c1d', 'stroke-width': '1.4'
+      cx: 0, cy: -1, rx: 5.5, ry: 2.2, fill: '#ffffff', opacity: '0.62'
     }));
     malletLayer.appendChild(g);
     return g;
@@ -1011,10 +1068,14 @@ function triggerCourseVisuals(course, hand = null, vel = 100, isBounce = false) 
   const fxLayer = document.getElementById('fxLayer');
   const g = svgEl.querySelector(`.course-group[data-id="${course.id}"]`);
 
+  // Pulse celestial 7-ring armillary halo scaled by strike velocity
+  const tone = state.mallet === 'backbamboo' ? 'jade' : isBounce ? 'coral' : 'gold';
+  window.__swPulseStage?.(Math.min(1, 0.25 + (vel / 127) * 0.7), tone);
+
   if (g) {
     g.classList.add('active');
     clearTimeout(g._actTimer);
-    g._actTimer = setTimeout(() => g.classList.remove('active'), 210);
+    g._actTimer = setTimeout(() => g.classList.remove('active'), 230);
   }
   highlightDuplicates(effMidi);
 
@@ -1023,10 +1084,10 @@ function triggerCourseVisuals(course, hand = null, vel = 100, isBounce = false) 
     const xL = 144 - t * 82 + 14;
     const xR = 976 + t * 82 - 14;
     const span = xR - xL;
-    const amp = (effMidi <= 55 ? 5.2 : 3.2) * (0.55 + (vel / 127) * 0.65);
+    const amp = (effMidi <= 55 ? 5.6 : 3.4) * (0.55 + (vel / 127) * 0.68);
     const wavePts = [];
-    for (let s = 0; s <= 18; s++) {
-      const u = s / 18;
+    for (let s = 0; s <= 20; s++) {
+      const u = s / 20;
       const env = Math.sin(Math.PI * u);
       const wy = course.y + Math.sin(u * Math.PI * 5) * amp * env;
       wavePts.push(`${(xL + u * span).toFixed(1)},${wy.toFixed(1)}`);
@@ -1049,29 +1110,45 @@ function triggerCourseVisuals(course, hand = null, vel = 100, isBounce = false) 
       'stroke-linecap': 'round'
     });
     fxLayer.appendChild(vib);
-    setTimeout(() => vib.remove(), 580);
+    setTimeout(() => vib.remove(), 700);
+
+    // Sympathetic whisper ripple on duplicate pitches
+    state.courses.forEach(dup => {
+      if (dup.id !== course.id && getEffectiveMidi(dup) === effMidi && Math.abs(dup.y - course.y) > 8) {
+        const dt = Math.max(0, Math.min(1, (dup.y - 58) / (546 - 58)));
+        const dxL = 144 - dt * 82 + 14;
+        const dxR = 976 + dt * 82 - 14;
+        const symLine = createSvg('line', {
+          x1: dxL, y1: dup.y, x2: dxR, y2: dup.y,
+          stroke: 'rgba(137,223,214,0.42)', 'stroke-width': '1.4',
+          class: 'vib-glow'
+        });
+        fxLayer.appendChild(symLine);
+        setTimeout(() => symLine.remove(), 620);
+      }
+    });
 
     const spark = createSvg('circle', {
       class: 'spark-ring', cx: course.x, cy: course.y, r: 4,
       stroke: artColor
     });
     fxLayer.appendChild(spark);
-    setTimeout(() => spark.remove(), 440);
+    setTimeout(() => spark.remove(), 580);
 
-    // Subtle secondary glaze halo dot burst
-    for (let k = 0; k < 4; k++) {
-      const ang = Math.random() * Math.PI * 2;
-      const dist = 12 + Math.random() * 14;
+    // Delicate glaze ember burst
+    for (let k = 0; k < 6; k++) {
+      const ang = (k / 6) * Math.PI * 2 + Math.random() * 0.4;
+      const dist = 16 + Math.random() * 20;
       const dot = createSvg('circle', {
-        cx: course.x, cy: course.y, r: 1.8, fill: artColor, opacity: '0.85', 'pointer-events': 'none'
+        cx: course.x, cy: course.y, r: 1.6 + Math.random() * 1.1, fill: k % 2 === 0 ? '#89dfd6' : artColor, opacity: '0.9', 'pointer-events': 'none'
       });
-      dot.style.transition = 'transform 0.38s cubic-bezier(0.22,1,0.36,1), opacity 0.38s ease-out';
+      dot.style.transition = 'transform 0.48s cubic-bezier(0.22,1,0.36,1), opacity 0.48s ease-out';
       fxLayer.appendChild(dot);
       requestAnimationFrame(() => {
         dot.style.transform = `translate(${(Math.cos(ang) * dist).toFixed(1)}px, ${(Math.sin(ang) * dist).toFixed(1)}px)`;
         dot.style.opacity = '0';
       });
-      setTimeout(() => dot.remove(), 410);
+      setTimeout(() => dot.remove(), 500);
     }
   }
 
@@ -1080,13 +1157,13 @@ function triggerCourseVisuals(course, hand = null, vel = 100, isBounce = false) 
     state.nextHand = chosen === 'L' ? 'R' : 'L';
     const m = mallets[chosen];
     if (m && m.el) {
-      const tilt = chosen === 'L' ? 13 : -13;
+      const tilt = chosen === 'L' ? 12 : -12;
       const bounceLift = isBounce ? -4 : 0;
       m.el.setAttribute('transform', `translate(${course.x}, ${course.y + bounceLift}) rotate(${tilt}) scale(0.94)`);
       clearTimeout(m.timer);
       m.timer = setTimeout(() => {
-        m.el.setAttribute('transform', `translate(${course.x}, ${course.y + 16}) rotate(${chosen === 'L' ? 20 : -20}) scale(1)`);
-      }, isBounce ? 48 : 95);
+        m.el.setAttribute('transform', `translate(${course.x}, ${course.y + 18}) rotate(${chosen === 'L' ? 21 : -21}) scale(1)`);
+      }, isBounce ? 52 : 105);
     }
   }
 }

@@ -297,8 +297,122 @@ export function initStudioChrome({ onLangChange, kbdHintKey } = {}) {
     window.addEventListener('pagehide', () => clearInterval(skyTimer), { once: true });
   } catch {}
 
-  // Lightweight Ambient Floating Dust Motes inside .stage-frame
+  // V3 Couture: Tactile Film Grain Overlay & Back-Link Diamond Crest
+  if (!document.querySelector('.sw-film-grain')) {
+    const grain = document.createElement('div');
+    grain.className = 'sw-film-grain';
+    grain.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(grain);
+  }
+  const backLink = document.querySelector('.sw-back-link');
+  if (backLink && !backLink.querySelector('.sw-crest')) {
+    const crest = document.createElement('span');
+    crest.className = 'sw-crest';
+    crest.setAttribute('aria-hidden', 'true');
+    backLink.prepend(crest);
+  }
+
+  // V3 Couture: Rotating 7-Ring Celestial Armillary Halo + Live Energy Reactivity
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  let energyVal = 0;
+  let energyRaf = 0;
+  window.__swPulseStage = (amount = 0.72, tone = 'gold') => {
+    if (!stageFrame || reduceMotion) return;
+    energyVal = Math.min(1, Math.max(energyVal, Number(amount) || 0.6));
+    const rgb = tone === 'jade' ? '137, 223, 214' : tone === 'coral' ? '242, 155, 136' : '226, 192, 130';
+    stageFrame.style.setProperty('--stage-ring-color', rgb);
+    stageFrame.style.setProperty('--stage-energy', energyVal.toFixed(3));
+    if (!energyRaf) {
+      const decay = () => {
+        energyVal *= 0.92;
+        if (energyVal < 0.008) {
+          energyVal = 0;
+          stageFrame.style.setProperty('--stage-energy', '0');
+          energyRaf = 0;
+          return;
+        }
+        stageFrame.style.setProperty('--stage-energy', energyVal.toFixed(3));
+        energyRaf = requestAnimationFrame(decay);
+      };
+      energyRaf = requestAnimationFrame(decay);
+    }
+  };
+
+  window.__swRipple = (x, y, color = '#89dfd6') => {
+    if (reduceMotion) return;
+    const rp = document.createElement('div');
+    rp.className = 'sw-ripple';
+    rp.style.left = `${x}px`;
+    rp.style.top = `${y}px`;
+    rp.style.setProperty('--rp-col', color);
+    document.body.appendChild(rp);
+    setTimeout(() => rp.remove(), 960);
+  };
+
+  // Auto-trigger subtle luminous shockwave on mode / material / key switches
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest?.('.segmented button, .key-bar button, #demoBtn');
+    if (!btn) return;
+    const r = btn.getBoundingClientRect();
+    const isJade = Boolean(btn.closest('.jade-seg, .mint-seg'));
+    window.__swRipple(r.left + r.width / 2, r.top + r.height / 2, isJade ? '#89dfd6' : '#e2c082');
+    window.__swPulseStage(0.45, isJade ? 'jade' : 'gold');
+  });
+
+  if (stageFrame && !stageFrame.querySelector('.sw-armillary')) {
+    const arm = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    arm.setAttribute('viewBox', '0 0 800 800');
+    arm.setAttribute('class', 'sw-armillary');
+    arm.setAttribute('aria-hidden', 'true');
+    const ticks = Array.from({ length: 24 }, (_, i) => {
+      const a = (i * Math.PI) / 12;
+      const r1 = i % 3 === 0 ? 314 : 322;
+      const r2 = 334;
+      return `<line x1="${(400 + Math.cos(a) * r1).toFixed(1)}" y1="${(400 + Math.sin(a) * r1).toFixed(1)}" x2="${(400 + Math.cos(a) * r2).toFixed(1)}" y2="${(400 + Math.sin(a) * r2).toFixed(1)}" stroke="rgba(226,192,130,${i % 6 === 0 ? '0.62' : '0.28'})" stroke-width="${i % 6 === 0 ? '1.3' : '0.8'}"/>`;
+    }).join('');
+    arm.innerHTML = `
+      <g fill="none">
+        <g class="arm-spin-slow">
+          <circle cx="400" cy="400" r="356" stroke="rgba(226,192,130,0.22)" stroke-width="0.9" stroke-dasharray="2 8"/>
+          <circle cx="400" cy="400" r="334" stroke="rgba(226,192,130,0.3)" stroke-width="1"/>
+          ${ticks}
+          <ellipse cx="400" cy="400" rx="298" ry="120" stroke="rgba(137,223,214,0.24)" stroke-width="0.9" transform="rotate(-18 400 400)"/>
+        </g>
+        <g class="arm-spin-rev">
+          <circle cx="400" cy="400" r="286" stroke="rgba(137,223,214,0.22)" stroke-width="0.85" stroke-dasharray="18 14"/>
+          <circle cx="400" cy="400" r="244" stroke="rgba(226,192,130,0.2)" stroke-width="0.8"/>
+          <circle cx="400" cy="400" r="202" stroke="rgba(137,223,214,0.18)" stroke-width="0.75"/>
+          <ellipse cx="400" cy="400" rx="260" ry="88" stroke="rgba(226,192,130,0.22)" stroke-width="0.85" transform="rotate(32 400 400)"/>
+          <circle cx="400" cy="114" r="3" fill="#89dfd6" opacity="0.7"/>
+          <circle cx="400" cy="686" r="2.6" fill="#e2c082" opacity="0.7"/>
+        </g>
+        <circle cx="400" cy="400" r="158" stroke="rgba(226,192,130,0.16)" stroke-width="0.7"/>
+        <path d="M 400 40 L 404 52 L 400 48 L 396 52 Z M 400 760 L 404 748 L 400 752 L 396 748 Z M 40 400 L 52 396 L 48 400 L 52 404 Z M 760 400 L 748 396 L 752 400 L 748 404 Z" fill="rgba(226,192,130,0.48)"/>
+      </g>
+    `;
+    stageFrame.prepend(arm);
+  }
+
+  // Smooth pointer spotlight sheen on .stage-frame
+  if (stageFrame && !reduceMotion) {
+    let spotRaf = 0;
+    let nextMx = 50, nextMy = 40;
+    stageFrame.addEventListener('pointermove', (e) => {
+      const r = stageFrame.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      nextMx = ((e.clientX - r.left) / r.width) * 100;
+      nextMy = ((e.clientY - r.top) / r.height) * 100;
+      if (!spotRaf) {
+        spotRaf = requestAnimationFrame(() => {
+          stageFrame.style.setProperty('--mx', `${nextMx.toFixed(1)}%`);
+          stageFrame.style.setProperty('--my', `${nextMy.toFixed(1)}%`);
+          spotRaf = 0;
+        });
+      }
+    }, { passive: true });
+  }
+
+  // Lightweight Ambient Floating Dust Motes inside .stage-frame
   if (stageFrame && !reduceMotion) {
     const dust = document.createElement('canvas');
     dust.className = 'ambient-dust';

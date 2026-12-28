@@ -126,6 +126,11 @@
               <canvas id="rollCanvas" aria-label="60fps 瀑布流滾動樂譜"></canvas>
             </div>
             <div id="kalimbaBody" class="kalimba-body" data-material="mahogany">
+              <svg class="kalimba-inlay" viewBox="0 0 1200 320" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 18 16 Q 600 4 1182 16 L 1182 288 Q 1166 308 1136 308 L 64 308 Q 34 308 18 288 Z" fill="none" stroke="rgba(226,192,130,0.28)" stroke-width="1.4" />
+                <path d="M 28 24 Q 600 13 1172 24 L 1172 281 Q 1158 298 1132 298 L 68 298 Q 42 298 28 281 Z" fill="none" stroke="rgba(137,223,214,0.16)" stroke-width="0.9" stroke-dasharray="4 6" />
+                <path d="M 48 278 Q 160 220 278 278 M 922 278 Q 1040 220 1152 278" fill="none" stroke="rgba(226,192,130,0.18)" stroke-width="1.2" />
+              </svg>
               <div class="bridge-bar" aria-hidden="true">
                 <span class="bridge-screw"></span>
                 <span class="bridge-screw"></span>
@@ -135,10 +140,12 @@
               </div>
               <div id="tinesGrid" class="tines-grid" role="group" aria-label="21 鍵拇指琴琴鍵"></div>
               <div id="soundHole" class="sound-hole" title="按住模擬顫音孔 Wah-Wah" role="button" aria-label="顫音孔 Wah-Wah">
+                <canvas id="holeSpecCanvas" class="hole-spec-canvas" width="220" height="220" aria-hidden="true"></canvas>
                 <svg class="hole-filigree" viewBox="0 0 140 140" fill="none" aria-hidden="true">
-                  <circle cx="70" cy="70" r="61" stroke="rgba(226,192,130,0.42)" stroke-width="1" stroke-dasharray="3 4" />
-                  <circle cx="70" cy="70" r="55" stroke="rgba(137,223,214,0.34)" stroke-width="1" />
-                  <path d="M70 4 L75 18 L70 14 L65 18 Z M70 136 L75 122 L70 126 L65 122 Z M4 70 L18 65 L14 70 L18 75 Z M136 70 L122 65 L126 70 L122 75 Z" fill="rgba(226,192,130,0.68)" />
+                  <circle cx="70" cy="70" r="64" stroke="rgba(226,192,130,0.34)" stroke-width="0.8" stroke-dasharray="2 5" />
+                  <circle cx="70" cy="70" r="59" stroke="rgba(226,192,130,0.52)" stroke-width="1" />
+                  <circle cx="70" cy="70" r="53" stroke="rgba(137,223,214,0.42)" stroke-width="0.9" />
+                  <path d="M70 4 L75 18 L70 14 L65 18 Z M70 136 L75 122 L70 126 L65 122 Z M4 70 L18 65 L14 70 L18 75 Z M136 70 L122 65 L126 70 L122 75 Z" fill="rgba(226,192,130,0.74)" />
                 </svg>
                 <span>WAH</span>
               </div>
