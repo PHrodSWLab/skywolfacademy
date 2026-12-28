@@ -70,28 +70,28 @@
     <!-- Row 2: Single-Line Tactile Control Strip -->
     <section class="sw-strip" aria-label="揚琴控制列">
       <div id="instSwitcher" class="segmented" role="group" aria-label="琴型切換">
-        <button type="button" data-inst="yq" class="active">揚琴 402</button>
-        <button type="button" data-inst="hd">擊弦琴 16/15</button>
-        <button type="button" data-inst="exp">5/2 實驗</button>
+        <button type="button" data-inst="yq" class="active" data-chrome="yqInstYq">揚琴 402</button>
+        <button type="button" data-inst="hd" data-chrome="yqInstHd">擊弦琴 16/15</button>
+        <button type="button" data-inst="exp" data-chrome="yqInstExp">5/2 實驗</button>
       </div>
       <span class="divider-v" aria-hidden="true"></span>
       <div id="malletGroup" class="segmented jade-seg" role="group" aria-label="琴竹與奏法">
-        <button type="button" data-mallet="bamboo" class="active">正竹</button>
-        <button type="button" data-mallet="backbamboo">反竹</button>
-        <button type="button" data-mallet="pluck">撥弦</button>
-        <button type="button" data-mallet="muted">悶音</button>
-        <button type="button" data-mallet="soft">軟槌</button>
-        <button type="button" data-mallet="hard">硬槌</button>
+        <button type="button" data-mallet="bamboo" class="active" data-chrome="yqMBamboo">正竹</button>
+        <button type="button" data-mallet="backbamboo" data-chrome="yqMBack">反竹</button>
+        <button type="button" data-mallet="pluck" data-chrome="yqMPluck">撥弦</button>
+        <button type="button" data-mallet="muted" data-chrome="yqMMuted">悶音</button>
+        <button type="button" data-mallet="soft" data-chrome="yqMSoft">軟槌</button>
+        <button type="button" data-mallet="hard" data-chrome="yqMHard">硬槌</button>
       </div>
       <span class="divider-v" aria-hidden="true"></span>
       <div class="ctrl-group">
-        <button id="rollToggle" class="btn" type="button">輪音</button>
-        <button id="chanshuToggle" class="btn" type="button">顫竹</button>
-        <button id="qizhuToggle" class="btn" type="button">齊竹</button>
-        <button id="slideToggle" class="btn" type="button">滑音</button>
-        <button id="dampBtn" class="btn vermilion-active" type="button">止音</button>
-        <button id="tuneModeBtn" class="btn" type="button">調音</button>
-        <button id="resetTuneBtn" class="btn" type="button" style="display:none;">復位</button>
+        <button id="rollToggle" class="btn" type="button" data-chrome="yqRoll">輪音</button>
+        <button id="chanshuToggle" class="btn" type="button" data-chrome="yqChanshu">顫竹</button>
+        <button id="qizhuToggle" class="btn" type="button" data-chrome="yqQizhu">齊竹</button>
+        <button id="slideToggle" class="btn" type="button" data-chrome="yqSlide">滑音</button>
+        <button id="dampBtn" class="btn vermilion-active" type="button" data-chrome="yqDamp">止音</button>
+        <button id="tuneModeBtn" class="btn" type="button" data-chrome="yqTune">調音</button>
+        <button id="resetTuneBtn" class="btn" type="button" style="display:none;" data-chrome="yqReset">復位</button>
       </div>
       <span class="divider-v" aria-hidden="true"></span>
       <div class="ctrl-group">
@@ -111,20 +111,29 @@
       <div class="relic-wrap">
         <button id="relicToggleBtn" class="relic-btn" type="button" aria-label="展開典藏銘牌">
           <span class="relic-dot" aria-hidden="true"></span>
-          <span>青玉雙蓮 402</span>
+          <span data-chrome="yqPlaqueBtn">青玉雙蓮 402</span>
         </button>
         <div id="relicCard" class="relic-card" hidden>
           <span class="relic-kicker">Aetheria Conservatory · Relic I</span>
-          <strong>《青玉雙蓮 402》</strong>
-          <p>泡桐雙音窗搭配漸進 2／3／4 弦鋼絲弦組，重現雙偏振衰減與跨碼音色差異；切換 16/15 西洋擊弦琴時，箱體共振峰即時轉為雲杉暖木音色。</p>
+          <strong data-chrome="yqPlaqueTitle">《青玉雙蓮 402》</strong>
+          <p data-chrome="yqPlaqueDesc">泡桐雙音窗搭配漸進 2／3／4 弦鋼絲弦組，重現雙偏振衰減與跨碼音色差異；切換 16/15 西洋擊弦琴時，箱體共振峰即時轉為雲杉暖木音色。</p>
           <div class="relic-meta">
             <span id="skyMoodTag">☀ Aetheria</span>
-            <span>雙偏振 · 早期反射 IR</span>
+            <span data-chrome="yqPlaqueMeta">雙偏振 · 早期反射 IR</span>
           </div>
         </div>
       </div>
       <div class="stage-scroll">
         <svg id="instrumentSvg" viewBox="0 0 1120 600" preserveAspectRatio="xMidYMid meet" aria-label="互動 402 揚琴與西洋擊弦琴面板"></svg>
+      </div>
+      <!-- Portrait Mobile Touch Performance Deck -->
+      <div id="yqMobileDeck" class="mobile-deck" aria-label="觸控演奏墊">
+        <button type="button" class="landscape-tip-btn" data-fs-toggle data-chrome="landscapeTip">建議橫握全螢幕演奏</button>
+        <div class="deck-row">
+          <button id="yqDeckDamp" type="button" class="deck-pad jade" data-chrome="yqDeckDamp">止音踏板</button>
+          <button id="yqDeckRoll" type="button" class="deck-pad" data-chrome="yqDeckRoll">按住輪音</button>
+          <button id="yqDeckChanshu" type="button" class="deck-pad" data-chrome="yqDeckChanshu">按住顫竹</button>
+        </div>
       </div>
     </main>
 
@@ -233,17 +242,17 @@
         <div class="ctrl-group" style="margin-bottom:8px; flex-wrap:wrap;">
           <span class="ctrl-label">弦位標記</span>
           <div id="labelModeGroup" class="segmented" style="flex-wrap:wrap;">
-            <button type="button" data-label="note" class="active">音名 (C4)</button>
-            <button type="button" data-label="fixed_jp">固定簡譜</button>
-            <button type="button" data-label="movable_jp">首調簡譜</button>
-            <button type="button" data-label="none">隱藏</button>
+            <button type="button" data-label="note" class="active" data-chrome="yqLblNote">音名 (C4)</button>
+            <button type="button" data-label="fixed_jp" data-chrome="yqLblFixedJp">固定簡譜</button>
+            <button type="button" data-label="movable_jp" data-chrome="yqLblMovJp">首調簡譜</button>
+            <button type="button" data-label="none" data-chrome="yqLblNone">隱藏</button>
           </div>
         </div>
         <div class="ctrl-group" style="flex-wrap:wrap;">
           <span class="ctrl-label">止音方式</span>
           <div id="damperModeGroup" class="segmented jade-seg">
-            <button type="button" data-damper="instant" class="active">瞬間止音</button>
-            <button type="button" data-damper="pedal">踏板悶音</button>
+            <button type="button" data-damper="instant" class="active" data-chrome="yqDamperInst">瞬間止音</button>
+            <button type="button" data-damper="pedal" data-chrome="yqDamperPedal">踏板悶音</button>
           </div>
           <button id="malletVisBtn" class="btn gold-active" type="button">琴竹動畫：開</button>
         </div>

@@ -52,7 +52,7 @@
           <option value="starbox">星辰八音盒 (G 大調)</option>
           <option value="ancient">古城殘影 (D 和聲小調)</option>
         </select>
-        <button id="playBtn" class="btn gold-active" type="button">▶ 播放 Roll</button>
+        <button id="playBtn" class="btn gold-active" type="button" data-chrome="kaPlay">▶ 播放 Roll</button>
         <button id="stopBtn" class="btn" type="button" aria-label="停止播放">■</button>
         <div id="midiBadge" class="midi-badge hide-sm" aria-live="polite">
           <span class="midi-dot"></span><span id="midiText">MIDI 待命</span>
@@ -72,20 +72,20 @@
     <section class="sw-strip" aria-label="拇指琴控制列">
       <div id="keyBar" class="key-bar" role="group" aria-label="12 調切換"></div>
       <div id="modeSwitcher" class="segmented" role="group" aria-label="調式切換">
-        <button type="button" data-mode="major" class="active">大調</button>
-        <button type="button" data-mode="natural_minor">自然小調</button>
-        <button type="button" data-mode="harmonic_minor">和聲小調</button>
+        <button type="button" data-mode="major" class="active" data-chrome="kaModeMaj">大調</button>
+        <button type="button" data-mode="natural_minor" data-chrome="kaModeNat">自然小調</button>
+        <button type="button" data-mode="harmonic_minor" data-chrome="kaModeHar">和聲小調</button>
       </div>
       <span class="divider-v" aria-hidden="true"></span>
       <div id="materialGroup" class="segmented jade-seg" role="group" aria-label="琴體材質">
-        <button type="button" data-mat="mahogany" class="active">桃花心木</button>
-        <button type="button" data-mat="acacia">相思木</button>
-        <button type="button" data-mat="crystal">水晶</button>
-        <button type="button" data-mat="glaze">琉璃星晶</button>
-        <button type="button" data-mat="musicbox">八音盒</button>
+        <button type="button" data-mat="mahogany" class="active" data-chrome="kaMatMahog">桃花心木</button>
+        <button type="button" data-mat="acacia" data-chrome="kaMatAcacia">相思木</button>
+        <button type="button" data-mat="crystal" data-chrome="kaMatCrystal">水晶</button>
+        <button type="button" data-mat="glaze" data-chrome="kaMatGlaze">琉璃星晶</button>
+        <button type="button" data-mat="musicbox" data-chrome="kaMatBox">八音盒</button>
       </div>
-      <button id="waitModeBtn" class="btn" type="button">等待跟彈</button>
-      <button id="wahToggle" class="btn" type="button">顫音孔 Wah-Wah：關</button>
+      <button id="waitModeBtn" class="btn" type="button" data-chrome="kaWait">等待跟彈</button>
+      <button id="wahToggle" class="btn" type="button" data-chrome="kaWahOff">顫音孔 Wah-Wah：關</button>
       <span class="divider-v" aria-hidden="true"></span>
       <div class="ctrl-group">
         <button class="btn" type="button" data-drawer="scoreDrawer" data-chrome="drawerScore">簡譜編輯器</button>
@@ -98,15 +98,15 @@
       <div class="relic-wrap">
         <button id="relicToggleBtn" class="relic-btn" type="button" aria-label="展開典藏銘牌">
           <span class="relic-dot" aria-hidden="true"></span>
-          <span>星匣 21</span>
+          <span data-chrome="kaPlaqueBtn">星匣 21</span>
         </button>
         <div id="relicCard" class="relic-card" hidden>
           <span class="relic-kicker">Aetheria Conservatory · Relic III</span>
-          <strong>《星匣 21》</strong>
-          <p>空心木箱具亥姆霍茲音孔共振與明顯 Wah；實心水晶與天狼專屬「琉璃星晶」呈現清澈泛音光暈。可於設定內切換 A4 基準音、音律與傳統沙音共振環。</p>
+          <strong data-chrome="kaPlaqueTitle">《星匣 21》</strong>
+          <p data-chrome="kaPlaqueDesc">空心木箱具亥姆霍茲音孔共振與明顯 Wah；實心水晶與天狼專屬「琉璃星晶」呈現清澈泛音光暈。可於設定內切換 17/21 鍵、A4 基準音與沙音環。</p>
           <div class="relic-meta">
             <span id="skyMoodTag">☀ Aetheria</span>
-            <span>懸臂樑模態 · 聲紋環</span>
+            <span data-chrome="kaPlaqueMeta">懸臂樑模態 · 聲紋環</span>
           </div>
         </div>
       </div>
@@ -116,7 +116,7 @@
           <div id="scrubberTrack" class="scrubber-track" aria-label="播放進度條">
             <div id="scrubberFill" class="scrubber-fill"></div>
           </div>
-          <span id="waitPill" class="wait-pill">等待按下亮起琴鍵…</span>
+          <span id="waitPill" class="wait-pill" data-chrome="kaWaitPrompt">等待按下亮起琴鍵…</span>
         </div>
         <div class="stage-scroll">
           <div class="stage-inner">
@@ -178,8 +178,8 @@
       <div>
         <textarea id="scoreInput" class="score-textarea" spellcheck="false" aria-label="簡譜輸入框"></textarea>
         <div class="ctrl-group" style="margin-top:8px; flex-wrap:wrap;">
-          <button id="applyScoreBtn" class="btn gold-active" type="button">套用至 Roll</button>
-          <button id="copyScoreBtn" class="btn" type="button">複製樂譜</button>
+          <button id="applyScoreBtn" class="btn gold-active" type="button" data-chrome="kaApply">套用至 Roll</button>
+          <button id="copyScoreBtn" class="btn" type="button" data-chrome="kaCopy">複製樂譜</button>
           <button id="clearScoreBtn" class="btn" type="button" data-chrome="btnClear">清除</button>
           <span id="parseStatusReadout" class="ctrl-label" style="color:var(--jade);">就緒</span>
         </div>
@@ -206,15 +206,19 @@
     <div class="drawer-grid">
       <div class="sub-card">
         <h3>排列與琴鍵標記</h3>
+        <div id="tineCountSwitcher" class="segmented" style="margin-bottom:8px; flex-wrap:wrap;" role="group" aria-label="琴鍵數切換">
+          <button type="button" data-keys="21" class="active" data-chrome="kaKeys21">21 鍵</button>
+          <button type="button" data-keys="17" data-chrome="kaKeys17">17 鍵</button>
+        </div>
         <div id="layoutSwitcher" class="segmented" style="margin-bottom:8px; flex-wrap:wrap;">
-          <button type="button" data-layout="trad" class="active">傳統交錯 (V型)</button>
-          <button type="button" data-layout="piano">鋼琴排列</button>
+          <button type="button" data-layout="trad" class="active" data-chrome="kaLayoutTrad">傳統交錯 (V型)</button>
+          <button type="button" data-layout="piano" data-chrome="kaLayoutPiano">鋼琴排列</button>
         </div>
         <div id="labelSwitcher" class="segmented jade-seg" style="flex-wrap:wrap;">
-          <button type="button" data-label="both" class="active">雙顯</button>
-          <button type="button" data-label="jianpu">簡譜</button>
-          <button type="button" data-label="note">音名</button>
-          <button type="button" data-label="kbd">鍵位</button>
+          <button type="button" data-label="both" class="active" data-chrome="kaLblBoth">雙顯</button>
+          <button type="button" data-label="jianpu" data-chrome="kaLblJp">簡譜</button>
+          <button type="button" data-label="note" data-chrome="kaLblNote">音名</button>
+          <button type="button" data-label="kbd" data-chrome="kaLblKbd">鍵位</button>
         </div>
       </div>
 
@@ -226,7 +230,7 @@
             <option value="0" selected>標準 (最佳共振)</option>
             <option value="1">+1 八度 (清亮)</option>
           </select>
-          <button id="auditionScaleBtn" class="btn gold-active" type="button">試聽音階</button>
+          <button id="auditionScaleBtn" class="btn gold-active" type="button" data-chrome="kaAudition">試聽音階</button>
         </div>
         <div id="scaleNotesReadout" class="scale-notes-readout">C · D · E · F · G · A · B</div>
       </div>
@@ -244,15 +248,15 @@
           <span id="speedVal" class="val-readout">230</span>
         </div>
         <div class="ctrl-group" style="flex-wrap:wrap;">
-          <button id="loopBtn" class="btn" type="button">循環播放</button>
-          <button id="muteAutoBtn" class="btn" type="button">靜音跟彈</button>
+          <button id="loopBtn" class="btn" type="button" data-chrome="kaLoop">循環播放</button>
+          <button id="muteAutoBtn" class="btn" type="button" data-chrome="kaMuteAuto">靜音跟彈</button>
         </div>
       </div>
 
       <div class="sub-card">
         <h3>顫音孔 Wah-Wah、空間與沙音環</h3>
         <div class="ctrl-group" style="margin-bottom:6px;">
-          <span class="ctrl-label">Wah 頻率</span>
+          <span class="ctrl-label" data-chrome="lblWahHz">Wah 頻率</span>
           <input id="wahSpeed" type="range" min="1" max="10" step="0.5" value="3.5" />
           <span id="wahVal" class="val-readout">3.5Hz</span>
         </div>
@@ -262,7 +266,7 @@
           <span id="reverbVal" class="val-readout">38%</span>
         </div>
         <div class="ctrl-group" style="margin-bottom:8px;">
-          <span class="ctrl-label">沙音共振環</span>
+          <span class="ctrl-label" data-chrome="lblSizzle">沙音共振環</span>
           <input id="sizzleSlider" type="range" min="0" max="100" value="0" aria-label="傳統沙音共振環強度" />
           <span id="sizzleVal" class="val-readout">0%</span>
         </div>

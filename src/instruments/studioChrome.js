@@ -1,157 +1,19 @@
 /**
- * Shared Chrome Controller for SkyWolf Conservatory Single-Screen Instrument Studios.
- * - Syncs 5 languages via localStorage.getItem('skywolf-lang')
- * - Controls frosted-glass overlay drawers (zero page scroll!)
- * - Provides Fullscreen API toggle and Escape close
+ * Shared Chrome Controller for SkyWolf Conservatory Single-Screen Instrument Studios (P2).
+ * - Full 5-language sync via localStorage['skywolf-lang'] & STUDIO_I18N
+ * - Frosted-glass overlay drawers (zero page scroll!)
+ * - Aetheria Sky Clock tint + ambient dust motes + collapsible Relic Plaque
+ * - Built-in compact Metronome Halo (woodblock pulse + BPM popover)
+ * - Alt-hold / toggle Keyboard Shortcut Overlay bar
+ * - Safe localStorage preferences helpers
  */
 
 import { createSkyClock } from '../utils/skyClock.js';
+import { STUDIO_I18N } from './studioI18n.js';
 
 export const SUPPORTED_LANGS = ['zh-Hant', 'zh-Hans', 'en', 'ms', 'id'];
+export const CHROME_I18N = STUDIO_I18N;
 const LANG_KEY = 'skywolf-lang';
-
-export const CHROME_I18N = {
-  'zh-Hant': {
-    backHome: '← 天狼學院',
-    backHomeText: '天狼學院',
-    navDulcimer: '揚琴 402',
-    navSheng: '鳳凰笙',
-    navKalimba: '拇指琴',
-    fullscreen: '全螢幕',
-    exitFs: '退出全螢幕',
-    close: '關閉',
-    drawerSettings: '設定',
-    drawerPitchMap: '音域圖',
-    drawerEngine: '音色 / 取樣',
-    drawerScore: '簡譜編輯器',
-    drawerInfo: '演奏說明',
-    drawerPresets: '402 滾珠調性',
-    btnDemo: '▶ 示範',
-    btnRec: '● 錄音',
-    btnRecScore: '● 錄音轉譜',
-    btnPlayRec: '▶ 回放',
-    btnClear: '清除',
-    lblVol: '音量',
-    lblReverb: '空間',
-    lblVel: '力度',
-    lblSymp: '共鳴弦',
-    lblBreath: '氣息',
-    lblBpm: 'BPM',
-    lblSpeed: '速度',
-  },
-  'zh-Hans': {
-    backHome: '← 天狼学院',
-    backHomeText: '天狼学院',
-    navDulcimer: '扬琴 402',
-    navSheng: '凤凰笙',
-    navKalimba: '拇指琴',
-    fullscreen: '全屏',
-    exitFs: '退出全屏',
-    close: '关闭',
-    drawerSettings: '设置',
-    drawerPitchMap: '音域图',
-    drawerEngine: '音色 / 采样',
-    drawerScore: '简谱编辑器',
-    drawerInfo: '演奏说明',
-    drawerPresets: '402 滚珠调性',
-    btnDemo: '▶ 示范',
-    btnRec: '● 录音',
-    btnRecScore: '● 录音转谱',
-    btnPlayRec: '▶ 回放',
-    btnClear: '清除',
-    lblVol: '音量',
-    lblReverb: '空间',
-    lblVel: '力度',
-    lblSymp: '共鸣弦',
-    lblBreath: '气息',
-    lblBpm: 'BPM',
-    lblSpeed: '速度',
-  },
-  en: {
-    backHome: '← Academy',
-    backHomeText: 'Academy',
-    navDulcimer: 'Yangqin 402',
-    navSheng: 'Sheng',
-    navKalimba: 'Kalimba',
-    fullscreen: 'Fullscreen',
-    exitFs: 'Exit',
-    close: 'Close',
-    drawerSettings: 'Settings',
-    drawerPitchMap: 'Pitch Map',
-    drawerEngine: 'Engine / Samples',
-    drawerScore: 'Score Editor',
-    drawerInfo: 'Guide',
-    drawerPresets: '402 Keys',
-    btnDemo: '▶ Demo',
-    btnRec: '● Rec',
-    btnRecScore: '● Rec → Tab',
-    btnPlayRec: '▶ Play',
-    btnClear: 'Clear',
-    lblVol: 'Vol',
-    lblReverb: 'Space',
-    lblVel: 'Vel',
-    lblSymp: 'Symp',
-    lblBreath: 'Air',
-    lblBpm: 'BPM',
-    lblSpeed: 'Speed',
-  },
-  ms: {
-    backHome: '← Akademi',
-    backHomeText: 'Akademi',
-    navDulcimer: 'Yangqin 402',
-    navSheng: 'Sheng',
-    navKalimba: 'Kalimba',
-    fullscreen: 'Skrin Penuh',
-    exitFs: 'Keluar',
-    close: 'Tutup',
-    drawerSettings: 'Tetapan',
-    drawerPitchMap: 'Peta Nada',
-    drawerEngine: 'Enjin / Sampel',
-    drawerScore: 'Editor Skor',
-    drawerInfo: 'Panduan',
-    drawerPresets: 'Nada 402',
-    btnDemo: '▶ Demo',
-    btnRec: '● Rakam',
-    btnRecScore: '● Rakam → Tab',
-    btnPlayRec: '▶ Main',
-    btnClear: 'Padam',
-    lblVol: 'Vol',
-    lblReverb: 'Ruang',
-    lblVel: 'Daya',
-    lblSymp: 'Resonans',
-    lblBreath: 'Nafas',
-    lblBpm: 'BPM',
-    lblSpeed: 'Laju',
-  },
-  id: {
-    backHome: '← Akademi',
-    backHomeText: 'Akademi',
-    navDulcimer: 'Yangqin 402',
-    navSheng: 'Sheng',
-    navKalimba: 'Kalimba',
-    fullscreen: 'Layar Penuh',
-    exitFs: 'Keluar',
-    close: 'Tutup',
-    drawerSettings: 'Setelan',
-    drawerPitchMap: 'Peta Nada',
-    drawerEngine: 'Mesin / Sampel',
-    drawerScore: 'Editor Not',
-    drawerInfo: 'Panduan',
-    drawerPresets: 'Nada 402',
-    btnDemo: '▶ Demo',
-    btnRec: '● Rekam',
-    btnRecScore: '● Rekam → Tab',
-    btnPlayRec: '▶ Putar',
-    btnClear: 'Hapus',
-    lblVol: 'Vol',
-    lblReverb: 'Ruang',
-    lblVel: 'Tekanan',
-    lblSymp: 'Resonansi',
-    lblBreath: 'Napas',
-    lblBpm: 'BPM',
-    lblSpeed: 'Cepat',
-  },
-};
 
 export function getSavedLang() {
   try {
@@ -170,38 +32,209 @@ export function setSavedLang(lang) {
   return safe;
 }
 
-export function initStudioChrome({ onLangChange } = {}) {
+export function getChromeDict(lang = getSavedLang()) {
+  return STUDIO_I18N[lang] || STUDIO_I18N['zh-Hant'];
+}
+
+export function loadPrefs(storageKey, fallback = {}) {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) return { ...fallback };
+    const parsed = JSON.parse(raw);
+    return (parsed && typeof parsed === 'object') ? { ...fallback, ...parsed } : { ...fallback };
+  } catch {
+    return { ...fallback };
+  }
+}
+
+export function savePrefs(storageKey, patch) {
+  try {
+    const cur = loadPrefs(storageKey);
+    localStorage.setItem(storageKey, JSON.stringify({ ...cur, ...patch }));
+  } catch {}
+}
+
+export function initStudioChrome({ onLangChange, kbdHintKey } = {}) {
   let lang = getSavedLang();
   const langSelect = document.getElementById('langSelect');
   const fsBtn = document.getElementById('swFsBtn');
   const backdrop = document.getElementById('drawerBackdrop');
+  const stageFrame = document.querySelector('.stage-frame');
+
+  // Auto-inject sleek Metronome Halo inside footer (desktop/tablet)
+  let metroBtn = null;
+  let metroPop = null;
+  let metroCtx = null;
+  let metroTimer = null;
+  let metroOn = false;
+  let metroBeat = 0;
+  let metroBpm = loadPrefs('skywolf-metro-prefs', { bpm: 88 }).bpm || 88;
+  metroBpm = Math.max(40, Math.min(200, Number(metroBpm) || 88));
+
+  const footer = document.querySelector('.sw-footer');
+  if (footer && !document.getElementById('swMetroBtn')) {
+    const wrap = document.createElement('div');
+    wrap.className = 'metro-inline hide-sm';
+    wrap.innerHTML = `
+      <button id="swMetroBtn" class="btn metro-btn" type="button" title="Metronome" aria-label="節拍器">
+        <span class="metro-ring" aria-hidden="true"></span>
+        <span id="swMetroLbl">${metroBpm}</span>
+      </button>
+      <div id="swMetroPop" class="metro-pop" hidden>
+        <div class="ctrl-group">
+          <span class="ctrl-label" data-chrome="lblBpm">BPM</span>
+          <input id="swMetroRange" type="range" min="40" max="200" value="${metroBpm}" aria-label="Metronome BPM" />
+          <span id="swMetroVal" class="val-readout">${metroBpm}</span>
+        </div>
+        <button id="swMetroToggle" class="btn gold-active" type="button">▶</button>
+      </div>
+    `;
+    const lastGroup = footer.lastElementChild;
+    footer.insertBefore(wrap, lastGroup || null);
+    metroBtn = wrap.querySelector('#swMetroBtn');
+    metroPop = wrap.querySelector('#swMetroPop');
+    const range = wrap.querySelector('#swMetroRange');
+    const valEl = wrap.querySelector('#swMetroVal');
+    const lblEl = wrap.querySelector('#swMetroLbl');
+    const togEl = wrap.querySelector('#swMetroToggle');
+
+    const playTick = (accent) => {
+      try {
+        if (!metroCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          metroCtx = new AC();
+        }
+        if (metroCtx.state === 'suspended') metroCtx.resume();
+        const now = metroCtx.currentTime;
+        const osc = metroCtx.createOscillator();
+        const g = metroCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(accent ? 1180 : 860, now);
+        osc.frequency.exponentialRampToValueAtTime(accent ? 540 : 420, now + 0.028);
+        g.gain.setValueAtTime(accent ? 0.22 : 0.13, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+        osc.connect(g); g.connect(metroCtx.destination);
+        osc.start(now); osc.stop(now + 0.055);
+      } catch {}
+      metroBtn?.classList.remove('is-beat', 'is-accent');
+      void metroBtn?.offsetWidth;
+      metroBtn?.classList.add('is-beat');
+      if (accent) metroBtn?.classList.add('is-accent');
+    };
+
+    const setMetro = (on) => {
+      metroOn = on;
+      clearInterval(metroTimer);
+      metroBtn?.classList.toggle('is-running', on);
+      if (togEl) togEl.textContent = on ? '■' : '▶';
+      if (on) {
+        metroBeat = 0;
+        playTick(true);
+        metroTimer = window.setInterval(() => {
+          metroBeat = (metroBeat + 1) % 4;
+          playTick(metroBeat === 0);
+        }, Math.round(60000 / metroBpm));
+      }
+    };
+
+    metroBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = metroPop.hidden;
+      metroPop.hidden = !willOpen;
+    });
+    togEl?.addEventListener('click', () => setMetro(!metroOn));
+    range?.addEventListener('input', (e) => {
+      metroBpm = Number(e.target.value);
+      valEl.textContent = String(metroBpm);
+      lblEl.textContent = String(metroBpm);
+      savePrefs('skywolf-metro-prefs', { bpm: metroBpm });
+      if (metroOn) setMetro(true);
+    });
+    document.addEventListener('click', (e) => {
+      if (metroPop && !metroPop.hidden && !wrap.contains(e.target)) metroPop.hidden = true;
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && metroOn) setMetro(false);
+    });
+    window.addEventListener('pagehide', () => clearInterval(metroTimer));
+  }
+
+  // Auto-inject Keyboard Shortcut Hint Bar (Alt-hold or click toggle!)
+  let kbdBar = null;
+  if (stageFrame && kbdHintKey) {
+    kbdBar = document.createElement('div');
+    kbdBar.id = 'swKbdOverlay';
+    kbdBar.className = 'kbd-overlay';
+    kbdBar.hidden = true;
+    stageFrame.appendChild(kbdBar);
+
+    const topRight = document.querySelector('.sw-topbar-right');
+    if (topRight && !document.getElementById('swKbdBtn')) {
+      const kb = document.createElement('button');
+      kb.id = 'swKbdBtn';
+      kb.type = 'button';
+      kb.className = 'btn hide-md';
+      kb.textContent = '⌨';
+      kb.title = 'Keyboard shortcuts (Alt)';
+      kb.setAttribute('aria-label', '顯示鍵盤對照');
+      kb.addEventListener('click', () => {
+        const next = kbdBar.hidden;
+        kbdBar.hidden = !next;
+        kb.classList.toggle('gold-active', next);
+        stageFrame.classList.toggle('show-kbd', next);
+      });
+      topRight.insertBefore(kb, fsBtn || langSelect || null);
+    }
+
+    let altPinned = false;
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Alt' && !e.repeat && kbdBar.hidden) {
+        altPinned = true;
+        kbdBar.hidden = false;
+        stageFrame.classList.add('show-kbd');
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'Alt' && altPinned) {
+        altPinned = false;
+        if (!document.getElementById('swKbdBtn')?.classList.contains('gold-active')) {
+          kbdBar.hidden = true;
+          stageFrame.classList.remove('show-kbd');
+        }
+      }
+    });
+  }
 
   function applyChromeLang(next) {
     lang = setSavedLang(next);
-    const d = CHROME_I18N[lang] || CHROME_I18N['zh-Hant'];
+    const d = STUDIO_I18N[lang] || STUDIO_I18N['zh-Hant'];
     if (langSelect) langSelect.value = lang;
     document.querySelectorAll('[data-chrome]').forEach((el) => {
       const k = el.dataset.chrome;
       if (d[k]) el.textContent = d[k];
     });
-    if (fsBtn) {
-      fsBtn.title = document.fullscreenElement ? d.exitFs : d.fullscreen;
+    if (kbdBar && kbdHintKey && d[kbdHintKey]) {
+      kbdBar.textContent = d[kbdHintKey];
     }
+    if (fsBtn) fsBtn.title = document.fullscreenElement ? d.exitFs : d.fullscreen;
+    if (metroBtn) metroBtn.title = d.metroTitle;
     onLangChange?.(lang, d);
   }
 
   langSelect?.addEventListener('change', (e) => applyChromeLang(e.target.value));
 
-  // Fullscreen toggle
-  fsBtn?.addEventListener('click', () => {
+  // Fullscreen toggle (also wired for mobile landscape pills!)
+  const toggleFs = () => {
     if (!document.fullscreenElement) {
       document.documentElement.requestFullscreen?.().catch(() => {});
     } else {
       document.exitFullscreen?.().catch(() => {});
     }
-  });
+  };
+  fsBtn?.addEventListener('click', toggleFs);
+  document.querySelectorAll('[data-fs-toggle]').forEach((b) => b.addEventListener('click', toggleFs));
   document.addEventListener('fullscreenchange', () => {
-    const d = CHROME_I18N[lang] || CHROME_I18N['zh-Hant'];
+    const d = STUDIO_I18N[lang] || STUDIO_I18N['zh-Hant'];
     if (fsBtn) {
       fsBtn.textContent = document.fullscreenElement ? '⤫' : '⛶';
       fsBtn.title = document.fullscreenElement ? d.exitFs : d.fullscreen;
@@ -245,7 +278,6 @@ export function initStudioChrome({ onLangChange } = {}) {
       sky.tick();
       const s = sky.getState();
       const root = document.documentElement.style;
-      // Blend warm dawn/dusk amber, crisp day celadon, or deep night indigo softly behind stage
       const r = Math.round(18 + s.dawn * 78 + s.dusk * 88 + s.day * 22);
       const g = Math.round(46 + s.dawn * 46 + s.dusk * 24 + s.day * 54);
       const b = Math.round(72 + s.night * 22 + s.day * 42);
@@ -266,7 +298,6 @@ export function initStudioChrome({ onLangChange } = {}) {
   } catch {}
 
   // Lightweight Ambient Floating Dust Motes inside .stage-frame
-  const stageFrame = document.querySelector('.stage-frame');
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   if (stageFrame && !reduceMotion) {
     const dust = document.createElement('canvas');
@@ -275,8 +306,7 @@ export function initStudioChrome({ onLangChange } = {}) {
     stageFrame.prepend(dust);
     const dctx = dust.getContext('2d');
     const motes = Array.from({ length: 18 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
+      x: Math.random(), y: Math.random(),
       r: 0.7 + Math.random() * 1.35,
       vx: (Math.random() - 0.5) * 0.004,
       vy: -0.005 - Math.random() * 0.007,
@@ -314,7 +344,7 @@ export function initStudioChrome({ onLangChange } = {}) {
     requestAnimationFrame(drawDust);
   }
 
-  // Horizontal Strip Overflow Gradient Cues (better mobile discoverability)
+  // Horizontal Strip Overflow Gradient Cues
   const strip = document.querySelector('.sw-strip');
   if (strip) {
     const syncStripFade = () => {
@@ -328,7 +358,7 @@ export function initStudioChrome({ onLangChange } = {}) {
     setTimeout(syncStripFade, 80);
   }
 
-  // Collapsible Relic Plaque (星閣典藏銘牌)
+  // Collapsible Relic Plaque
   const plaqueBtn = document.getElementById('relicToggleBtn');
   const plaqueCard = document.getElementById('relicCard');
   if (plaqueBtn && plaqueCard) {
@@ -353,5 +383,5 @@ export function initStudioChrome({ onLangChange } = {}) {
   }
 
   applyChromeLang(lang);
-  return { getLang: () => lang, closeAllDrawers };
+  return { getLang: () => lang, getDict: () => STUDIO_I18N[lang] || STUDIO_I18N['zh-Hant'], closeAllDrawers };
 }

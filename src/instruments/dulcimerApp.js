@@ -1,6 +1,6 @@
 import './studioChrome.css';
 import './dulcimer.css';
-import { initStudioChrome, CHROME_I18N, getSavedLang } from './studioChrome.js';
+import { initStudioChrome, CHROME_I18N, getSavedLang, loadPrefs, savePrefs } from './studioChrome.js';
 import { createConcertIR, midiToFreqTemperament } from './acoustics.js';
 
 /* ============================================================================
@@ -1903,9 +1903,103 @@ function initUI() {
   // Drawers managed centrally by studioChrome.js
 }
 
+const YQ_PREFS_KEY = 'skywolf-dulcimer-prefs';
+
+function applyDulcimerPrefs() {
+  const p = loadPrefs(YQ_PREFS_KEY, {});
+  if (p.a4 && [440, 442, 432].includes(Number(p.a4))) {
+    state.a4 = Number(p.a4);
+    const el = document.getElementById('concertPitchSelect');
+    if (el) el.value = String(state.a4);
+  }
+  if (p.temperament && ['12tet', 'just', 'pythag'].includes(p.temperament)) {
+    state.temperament = p.temperament;
+    const el = document.getElementById('temperamentSelect');
+    if (el) el.value = p.temperament;
+  }
+  if (typeof p.volume === 'number') {
+    state.volume = Math.max(0, Math.min(1, p.volume));
+    const el = document.getElementById('volSlider');
+    const lbl = document.getElementById('volVal');
+    if (el) el.value = String(Math.round(state.volume * 100));
+    if (lbl) lbl.textContent = `${Math.round(state.volume * 100)}%`;
+  }
+  if (typeof p.sympathetic === 'number') {
+    state.sympathetic = Math.max(0, Math.min(1, p.sympathetic));
+    const el = document.getElementById('sympSlider');
+    const lbl = document.getElementById('sympVal');
+    if (el) el.value = String(Math.round(state.sympathetic * 100));
+    if (lbl) lbl.textContent = `${Math.round(state.sympathetic * 100)}%`;
+  }
+  if (p.reverb && ['dry', 'room', 'hall'].includes(p.reverb)) {
+    state.reverb = p.reverb;
+    const el = document.getElementById('reverbSelect');
+    if (el) el.value = p.reverb;
+  }
+  if (p.labelMode && ['note', 'fixed_jp', 'movable_jp', 'none'].includes(p.labelMode)) {
+    state.labelMode = p.labelMode;
+    document.querySelectorAll('#labelModeGroup button').forEach(b => b.classList.toggle('active', b.dataset.label === p.labelMode));
+  }
+  if (p.inst && ['yq', 'hd', 'exp'].includes(p.inst)) {
+    state.inst = p.inst;
+    document.querySelectorAll('#instSwitcher button').forEach(b => b.classList.toggle('active', b.dataset.inst === p.inst));
+    document.getElementById('presetBar').style.display = p.inst === 'yq' ? 'flex' : 'none';
+  }
+}
+
+function wireDulcimerPrefsAndDeck() {
+  const persist = () => savePrefs(YQ_PREFS_KEY, {
+    a4: state.a4, temperament: state.temperament, volume: state.volume,
+    sympathetic: state.sympathetic, reverb: state.reverb, labelMode: state.labelMode, inst: state.inst
+  });
+  ['concertPitchSelect', 'temperamentSelect', 'reverbSelect', 'volSlider', 'sympSlider'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', persist);
+  });
+  document.querySelectorAll('#instSwitcher button, #labelModeGroup button').forEach(b => {
+    b.addEventListener('click', () => setTimeout(persist, 20));
+  });
+
+  // Portrait Mobile Touch Performance Deck
+  const dampPad = document.getElementById('yqDeckDamp');
+  const rollPad = document.getElementById('yqDeckRoll');
+  const csPad = document.getElementById('yqDeckChanshu');
+  dampPad?.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); dampPad.classList.add('is-held'); audio.dampAll();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+    dampPad?.addEventListener(ev, () => dampPad.classList.remove('is-held'));
+  });
+  const bindHoldFlag = (el, key, syncId) => {
+    if (!el) return;
+    let prev = false;
+    el.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); prev = state[key]; state[key] = true; el.classList.add('is-held');
+      document.getElementById(syncId)?.classList.add('gold-active');
+    });
+    const rel = () => {
+      if (!el.classList.contains('is-held')) return;
+      el.classList.remove('is-held'); state[key] = prev;
+      document.getElementById(syncId)?.classList.toggle('gold-active', prev);
+    };
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => el.addEventListener(ev, rel));
+  };
+  bindHoldFlag(rollPad, 'rollOn', 'rollToggle');
+  bindHoldFlag(csPad, 'chanshuOn', 'chanshuToggle');
+}
+
 function bootDulcimer() {
-  initStudioChrome();
   initUI();
+  applyDulcimerPrefs();
+  wireDulcimerPrefsAndDeck();
+  initStudioChrome({
+    kbdHintKey: 'yqKbdHint',
+    onLangChange: (_lang, d) => {
+      const db = document.getElementById('demoBtn');
+      if (db) db.textContent = state.demoPlaying ? d.btnStopDemo : d.btnDemo;
+      const mt = document.getElementById('midiText');
+      if (mt && !document.getElementById('midiBadge')?.classList.contains('connected')) mt.textContent = d.midiIdle;
+    }
+  });
   renderBoard();
   renderPitchMap();
   startScopeLoop();

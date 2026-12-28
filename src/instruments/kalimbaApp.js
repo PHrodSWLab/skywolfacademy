@@ -1,6 +1,6 @@
 import './studioChrome.css';
 import './kalimba.css';
-import { initStudioChrome } from './studioChrome.js';
+import { initStudioChrome, CHROME_I18N, getSavedLang, loadPrefs, savePrefs } from './studioChrome.js';
 import { createConcertIR, midiToFreqTemperament } from './acoustics.js';
 
 /* ============================================================================
@@ -65,6 +65,11 @@ const LAYOUT_SLOTS = {
   // Piano Linear: 0(4.) far left -> 20(3'') far right
   piano: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
 };
+const LAYOUT_SLOTS_17 = {
+  // Authentic 17-key C-tuned V-shape: center (8)=4(1), alternating up to 3'' (left) & 2'' (right)
+  trad:  [20, 18, 16, 14, 12, 10, 8, 6, 4, 5, 7, 9, 11, 13, 15, 17, 19],
+  piano: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+};
 
 // 21-Key Computer Keyboard Mapping (Z-M, A-J, Q-U)
 const KBD_CODES = [
@@ -102,6 +107,7 @@ const state = {
   mode: 'major',        // 'major' | 'natural_minor' | 'harmonic_minor'
   octaveShift: 0,       // -1 | 0 | 1
   layout: 'trad',       // 'trad' | 'piano'
+  tineCount: 21,        // 21 | 17
   labelMode: 'both',    // 'both' | 'jianpu' | 'note' | 'kbd'
   material: 'mahogany', // 'mahogany' | 'acacia' | 'crystal' | 'glaze' | 'musicbox'
   a4: 442,
@@ -188,7 +194,7 @@ function recomputeScaleTable() {
   });
 
   // Update Live Scale Strip
-  const lowNote = state.tines[0].note;
+  const lowNote = state.tines[state.tineCount === 17 ? 4 : 0].note;
   const highNote = state.tines[20].note;
   document.getElementById('scaleTitlePill').textContent = `${displayKeyLabel} ${modeObj.name} · ${lowNote}–${highNote}`;
   const sevenNotes = state.tines.slice(4, 11).map(t => t.pcName).join(' · ');
@@ -428,14 +434,24 @@ const audio = {
    ============================================================================ */
 const tinesGrid = document.getElementById('tinesGrid');
 
+function getActiveSlots() {
+  return (state.tineCount === 17 ? LAYOUT_SLOTS_17 : LAYOUT_SLOTS)[state.layout];
+}
+
+function mapIdxForActiveKeys(idx) {
+  return (state.tineCount === 17 && idx < 4) ? idx + 7 : idx;
+}
+
 function getSlotForIdx(idx) {
-  return LAYOUT_SLOTS[state.layout].indexOf(idx);
+  return getActiveSlots().indexOf(mapIdxForActiveKeys(idx));
 }
 
 function getTineHeightPx(idx) {
-  const norm = (20 - idx) / 20;
+  const minIdx = state.tineCount === 17 ? 4 : 0;
+  const span = Math.max(1, 20 - minIdx);
+  const norm = Math.max(0, Math.min(1, (20 - idx) / span));
   const bodyH = kalimbaBody?.clientHeight || 260;
-  const avail = Math.max(140, bodyH - 36); // minus bridge bar (15px) & bottom clearance
+  const avail = Math.max(140, bodyH - 36);
   const maxH = Math.min(220, Math.round(avail * 0.94));
   const minH = Math.max(66, Math.round(maxH * 0.48));
   return Math.round(minH + norm * (maxH - minH));
@@ -449,12 +465,13 @@ function syncTineHeights() {
 }
 
 function getLaneColor(slot, idx) {
+  const slots = getActiveSlots();
+  const mid = Math.floor(slots.length / 2);
   if (state.layout === 'trad') {
-    if (slot < 10) return '#e5b775';  // Left thumb: warm amber-gold
-    if (slot === 10) return '#fae0ad'; // Center lowest tine
-    return '#8fd7c2';                  // Right thumb: cool mint-teal
+    if (slot < mid) return '#e5b775';
+    if (slot === mid) return '#fae0ad';
+    return '#8fd7c2';
   }
-  // Piano layout: subtle octave tint
   if (idx < 4) return '#f29b88';
   if (idx < 11) return '#e5b775';
   if (idx < 18) return '#8fd7c2';
@@ -462,7 +479,8 @@ function getLaneColor(slot, idx) {
 }
 
 function renderTines() {
-  const slots = LAYOUT_SLOTS[state.layout];
+  const slots = getActiveSlots();
+  tinesGrid.style.gridTemplateColumns = `repeat(${slots.length}, minmax(0, 1fr))`;
   tinesGrid.innerHTML = '';
 
   slots.forEach((idx, slot) => {
@@ -643,9 +661,10 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.repeat || heldKbd.has(e.code)) return;
   const slot = KBD_CODES.indexOf(e.code);
-  if (slot !== -1) {
+  const slots = getActiveSlots();
+  if (slot !== -1 && slot < slots.length) {
     heldKbd.add(e.code);
-    pluckIdx(LAYOUT_SLOTS[state.layout][slot]);
+    pluckIdx(slots[slot]);
   }
 });
 
@@ -837,7 +856,7 @@ function resizeRollCanvas() {
 
 function spawnHitParticles(slot, color) {
   const rect = rollCanvas.parentElement.getBoundingClientRect();
-  const colW = (rect.width - getPadX() * 2) / 21;
+  const colW = (rect.width - getPadX() * 2) / getActiveSlots().length;
   const cx = getPadX() + (slot + 0.5) * colW;
   const cy = rect.height - 6;
   state.ripples.push({ x: cx, y: cy, r: 6, life: 1.0, color });
@@ -914,12 +933,13 @@ function renderRollLoop(nowMs) {
   if (w <= 0 || h <= 0) return;
 
   rollCtx.clearRect(0, 0, w, h);
-  const colW = (w - getPadX() * 2) / 21;
+  const slots = getActiveSlots();
+  const count = slots.length;
+  const colW = (w - getPadX() * 2) / count;
   const hitY = h - 6;
-  const slots = LAYOUT_SLOTS[state.layout];
 
-  // 1. 21 Lane Guides (with golden highlight on Tonic lanes)
-  for (let s = 0; s < 21; s++) {
+  // 1. Lane Guides (with golden highlight on Tonic lanes)
+  for (let s = 0; s < count; s++) {
     const x = getPadX() + s * colW;
     const tine = state.tines[slots[s]];
     if (tine && tine.isTonic) {
@@ -952,7 +972,8 @@ function renderRollLoop(nowMs) {
 
   // 3. Falling Note Pills
   state.events.forEach(ev => {
-    const slot = getSlotForIdx(ev.idx);
+    const mappedIdx = mapIdxForActiveKeys(ev.idx);
+    const slot = slots.indexOf(mappedIdx);
     if (slot === -1) return;
     const yBot = hitY - (ev.timeSec - state.playTimeSec) * state.fallSpeed;
     const noteH = Math.max(20, ev.durSec * state.fallSpeed - 4);
@@ -961,8 +982,8 @@ function renderRollLoop(nowMs) {
 
     const x = getPadX() + slot * colW + 3;
     const nw = Math.max(8, colW - 6);
-    const col = getLaneColor(slot, ev.idx);
-    const tine = state.tines[ev.idx];
+    const col = getLaneColor(slot, mappedIdx);
+    const tine = state.tines[mappedIdx];
 
     rollCtx.save();
     rollCtx.fillStyle = col;
@@ -1050,9 +1071,10 @@ function roundRect(ctx, x, y, w, h, r) {
 
 rollCanvas.addEventListener('pointerdown', (e) => {
   const rect = rollCanvas.getBoundingClientRect();
-  const colW = (rect.width - getPadX() * 2) / 21;
+  const slots = getActiveSlots();
+  const colW = (rect.width - getPadX() * 2) / slots.length;
   const slot = Math.floor((e.clientX - rect.left - getPadX()) / colW);
-  if (slot >= 0 && slot < 21) pluckIdx(LAYOUT_SLOTS[state.layout][slot]);
+  if (slot >= 0 && slot < slots.length) pluckIdx(slots[slot]);
 });
 
 const scrubberTrack = document.getElementById('scrubberTrack');
@@ -1410,11 +1432,90 @@ function initUI() {
   });
 }
 
+const KA_PREFS_KEY = 'skywolf-kalimba-prefs';
+
+function applyKalimbaPrefs() {
+  const p = loadPrefs(KA_PREFS_KEY, {});
+  if (p.tineCount === 17 || p.tineCount === 21) {
+    state.tineCount = p.tineCount;
+    document.querySelectorAll('#tineCountSwitcher button').forEach(b => b.classList.toggle('active', Number(b.dataset.keys) === state.tineCount));
+    renderTines();
+  }
+  if (p.layout === 'trad' || p.layout === 'piano') {
+    state.layout = p.layout;
+    document.querySelectorAll('#layoutSwitcher button').forEach(b => b.classList.toggle('active', b.dataset.layout === p.layout));
+    renderTines();
+  }
+  if (p.material && ['mahogany', 'acacia', 'crystal', 'glaze', 'musicbox'].includes(p.material)) {
+    setMaterial(p.material);
+  }
+  if (p.a4 && [440, 442, 432].includes(Number(p.a4))) {
+    state.a4 = Number(p.a4);
+    const el = document.getElementById('pitchRefSelect');
+    if (el) el.value = String(state.a4);
+  }
+  if (p.temperament && ['12tet', 'just', 'pythag'].includes(p.temperament)) {
+    state.temperament = p.temperament;
+    const el = document.getElementById('temperamentSelect');
+    if (el) el.value = p.temperament;
+  }
+  if (typeof p.sizzle === 'number') {
+    state.sizzle = Math.max(0, Math.min(1, p.sizzle));
+    const el = document.getElementById('sizzleSlider');
+    const lbl = document.getElementById('sizzleVal');
+    if (el) el.value = String(Math.round(state.sizzle * 100));
+    if (lbl) lbl.textContent = `${Math.round(state.sizzle * 100)}%`;
+  }
+  if (typeof p.volume === 'number') {
+    state.volume = Math.max(0, Math.min(1, p.volume));
+    const el = document.getElementById('volSlider');
+    const lbl = document.getElementById('volVal');
+    if (el) el.value = String(Math.round(state.volume * 100));
+    if (lbl) lbl.textContent = `${Math.round(state.volume * 100)}%`;
+  }
+}
+
+function wireKalimbaPrefsAndKeys() {
+  const persist = () => savePrefs(KA_PREFS_KEY, {
+    tineCount: state.tineCount, layout: state.layout, material: state.material,
+    a4: state.a4, temperament: state.temperament, sizzle: state.sizzle, volume: state.volume
+  });
+  document.querySelectorAll('#tineCountSwitcher button').forEach(b => {
+    b.addEventListener('click', () => {
+      state.tineCount = Number(b.dataset.keys) === 17 ? 17 : 21;
+      document.querySelectorAll('#tineCountSwitcher button').forEach(x => x.classList.toggle('active', x === b));
+      renderTines();
+      syncTineHeights();
+      persist();
+      showToast(state.tineCount === 17 ? '已切換為標準 17 鍵（低音自動八度折疊）' : '已切換為完整 21 鍵');
+      recomputeScaleTable();
+    });
+  });
+  ['pitchRefSelect', 'temperamentSelect', 'sizzleSlider', 'volSlider'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', persist);
+  });
+  document.querySelectorAll('#materialGroup button, #layoutSwitcher button').forEach(b => {
+    b.addEventListener('click', () => setTimeout(persist, 20));
+  });
+}
+
 window.addEventListener('resize', () => { resizeRollCanvas(); syncTineHeights(); });
 function bootKalimba() {
-  initStudioChrome();
   initUI();
   loadDemo('breeze');
+  applyKalimbaPrefs();
+  wireKalimbaPrefsAndKeys();
+  initStudioChrome({
+    kbdHintKey: 'kaKbdHint',
+    onLangChange: (_lang, d) => {
+      const pb = document.getElementById('playBtn');
+      if (pb) pb.textContent = state.isPlaying ? d.kaPause : d.kaPlay;
+      const wt = document.getElementById('wahToggle');
+      if (wt) wt.textContent = state.wahOn ? d.kaWahOn : d.kaWahOff;
+      const mt = document.getElementById('midiText');
+      if (mt && !document.getElementById('midiBadge')?.classList.contains('connected')) mt.textContent = d.midiIdle;
+    }
+  });
   resizeRollCanvas();
   syncTineHeights();
   if (typeof ResizeObserver !== 'undefined') {
@@ -1424,8 +1525,9 @@ function bootKalimba() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && state.isPlaying) {
       state.isPlaying = false;
+      const d = CHROME_I18N[getSavedLang()] || CHROME_I18N['zh-Hant'];
       const pb = document.getElementById('playBtn');
-      if (pb) pb.textContent = '▶ 播放 Roll';
+      if (pb) pb.textContent = d.kaPlay;
     }
   });
   window.addEventListener('pagehide', () => { state.isPlaying = false; });

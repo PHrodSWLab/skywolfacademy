@@ -1,6 +1,6 @@
 import './studioChrome.css';
 import './sheng.css';
-import { initStudioChrome, CHROME_I18N, getSavedLang } from './studioChrome.js';
+import { initStudioChrome, CHROME_I18N, getSavedLang, loadPrefs, savePrefs } from './studioChrome.js';
 import { createConcertIR, midiToFreqTemperament } from './acoustics.js';
 
 /* ============================================================================
@@ -1513,9 +1513,105 @@ function initUI() {
   // Info & Settings drawers managed centrally by studioChrome.js
 }
 
+const SH_PREFS_KEY = 'skywolf-sheng-prefs';
+
+function applyShengPrefs() {
+  const p = loadPrefs(SH_PREFS_KEY, {});
+  if (p.a4 && [440, 442].includes(Number(p.a4))) {
+    state.a4 = Number(p.a4);
+    const el = document.getElementById('pitchRefSelect');
+    if (el) el.value = String(state.a4);
+  }
+  if (p.temperament && ['auto', '12tet', 'just', 'pythag'].includes(p.temperament)) {
+    state.temperament = p.temperament;
+    const el = document.getElementById('temperamentSelect');
+    if (el) el.value = p.temperament;
+  }
+  if (p.reverb && ['room', 'hall', 'temple'].includes(p.reverb)) {
+    state.reverb = p.reverb;
+    const el = document.getElementById('reverbSelect');
+    if (el) el.value = p.reverb;
+  }
+  if (typeof p.volume === 'number') {
+    state.volume = Math.max(0, Math.min(1, p.volume));
+    const el = document.getElementById('volSlider');
+    const lbl = document.getElementById('volVal');
+    if (el) el.value = String(Math.round(state.volume * 100));
+    if (lbl) lbl.textContent = `${Math.round(state.volume * 100)}%`;
+  }
+  if (typeof p.breathPressure === 'number') {
+    state.breathPressure = Math.max(0.15, Math.min(1, p.breathPressure));
+    const el = document.getElementById('breathSlider');
+    const lbl = document.getElementById('breathVal');
+    if (el) el.value = String(Math.round(state.breathPressure * 100));
+    if (lbl) lbl.textContent = `${Math.round(state.breathPressure * 100)}%`;
+  }
+  if (p.model && ['round21', 'keyed36', 'sho17'].includes(p.model)) {
+    state.model = p.model;
+    document.querySelectorAll('#modelSwitcher button').forEach(b => b.classList.toggle('active', b.dataset.model === p.model));
+  }
+  if (p.labelMode && ['note', 'fixed_jp', 'movable_jp', 'none'].includes(p.labelMode)) {
+    state.labelMode = p.labelMode;
+    document.querySelectorAll('#labelModeGroup button').forEach(b => b.classList.toggle('active', b.dataset.label === p.labelMode));
+  }
+}
+
+function wireShengPrefsAndDeck() {
+  const persist = () => savePrefs(SH_PREFS_KEY, {
+    a4: state.a4, temperament: state.temperament, reverb: state.reverb,
+    volume: state.volume, breathPressure: state.breathPressure, model: state.model, labelMode: state.labelMode
+  });
+  ['pitchRefSelect', 'temperamentSelect', 'reverbSelect', 'volSlider', 'breathSlider'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', persist);
+  });
+  document.querySelectorAll('#modelSwitcher button, #labelModeGroup button').forEach(b => {
+    b.addEventListener('click', () => setTimeout(persist, 20));
+  });
+
+  // Portrait Mobile Breath Deck
+  const blowPad = document.getElementById('shDeckBlow');
+  const flipBtn = document.getElementById('shDeckFlip');
+  const latchDeck = document.getElementById('shDeckLatch');
+  if (blowPad) {
+    blowPad.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      if (state.airMode !== 'manual') setAirMode('manual');
+      state.manualBlowing = true;
+      blowPad.classList.add('is-held');
+      syncAllSoundingVoices();
+    });
+    const rel = () => {
+      state.manualBlowing = false;
+      blowPad.classList.remove('is-held');
+      syncAllSoundingVoices();
+    };
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => blowPad.addEventListener(ev, rel));
+  }
+  flipBtn?.addEventListener('click', () => {
+    const nextDir = state.breathDir === 'blow' ? 'draw' : 'blow';
+    document.querySelector(`#breathDirGroup button[data-dir="${nextDir}"]`)?.click();
+  });
+  latchDeck?.addEventListener('click', () => {
+    document.getElementById('latchToggle')?.click();
+    latchDeck.classList.toggle('is-held', state.latchOn);
+  });
+}
+
 function bootSheng() {
-  initStudioChrome();
   initUI();
+  applyShengPrefs();
+  wireShengPrefsAndDeck();
+  initStudioChrome({
+    kbdHintKey: 'shKbdHint',
+    onLangChange: (_lang, d) => {
+      const db = document.getElementById('demoBtn');
+      if (db) db.textContent = state.demoPlaying ? d.btnStopDemo : d.btnDemo;
+      const lb = document.getElementById('latchToggle');
+      if (lb) lb.textContent = state.latchOn ? d.shLatchOn : d.shLatchOff;
+      const mt = document.getElementById('midiText');
+      if (mt && !document.getElementById('midiBadge')?.classList.contains('connected')) mt.textContent = d.midiIdle;
+    }
+  });
   renderSheng();
   startMonitorLoop();
   document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllPipes(); });

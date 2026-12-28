@@ -69,22 +69,22 @@
     <!-- Row 2: Single-Line Tactile Control Strip -->
     <section class="sw-strip" aria-label="鳳凰笙控制列">
       <div id="modelSwitcher" class="segmented" role="group" aria-label="笙型切換">
-        <button type="button" data-model="round21" class="active">21 簧圓笙</button>
-        <button type="button" data-model="keyed36">36 簧方笙</button>
-        <button type="button" data-model="sho17">雅樂 17 管</button>
+        <button type="button" data-model="round21" class="active" data-chrome="shMod21">21 簧圓笙</button>
+        <button type="button" data-model="keyed36" data-chrome="shMod36">36 簧方笙</button>
+        <button type="button" data-model="sho17" data-chrome="shMod17">雅樂 17 管</button>
       </div>
       <span class="divider-v" aria-hidden="true"></span>
       <div id="airModeGroup" class="segmented jade-seg" role="group" aria-label="送氣模式">
-        <button type="button" data-air="auto" class="active">自動送氣</button>
-        <button type="button" data-air="manual">擬真運氣</button>
+        <button type="button" data-air="auto" class="active" data-chrome="shAirAuto">自動送氣</button>
+        <button type="button" data-air="manual" data-chrome="shAirManual">擬真運氣</button>
       </div>
-      <button id="breathPadBtn" class="breath-pad" type="button" style="display:none;">長按吹氣 (Space)</button>
+      <button id="breathPadBtn" class="breath-pad" type="button" style="display:none;" data-chrome="shBreathPad">長按吹氣 (Space)</button>
       <div id="breathDirGroup" class="segmented" role="group" aria-label="呼吸氣流">
-        <button type="button" data-dir="blow" class="active">呼</button>
-        <button type="button" data-dir="draw">吸</button>
+        <button type="button" data-dir="blow" class="active" data-chrome="shBlow">呼</button>
+        <button type="button" data-dir="draw" data-chrome="shDraw">吸</button>
       </div>
-      <button id="latchToggle" class="btn" type="button">按孔鎖定：關</button>
-      <button id="releaseAllBtn" class="btn vermilion-active" type="button">放開全孔</button>
+      <button id="latchToggle" class="btn" type="button" data-chrome="shLatchOff">按孔鎖定：關</button>
+      <button id="releaseAllBtn" class="btn vermilion-active" type="button" data-chrome="shReleaseAll">放開全孔</button>
       <span class="divider-v" aria-hidden="true"></span>
       <select id="harmonySelect" class="ctrl-select" aria-label="和音配置">
         <option value="solo">單音 (Solo)</option>
@@ -94,10 +94,10 @@
         <option value="golden3">金聲三音</option>
       </select>
       <div id="articGroup" class="segmented" role="group" aria-label="吹奏技巧">
-        <button type="button" data-artic="plain" class="active">平吹</button>
-        <button type="button" data-artic="flutter">花舌</button>
-        <button type="button" data-artic="vibrato">氣震</button>
-        <button type="button" data-artic="tongue">吐音</button>
+        <button type="button" data-artic="plain" class="active" data-chrome="shArtPlain">平吹</button>
+        <button type="button" data-artic="flutter" data-chrome="shArtFlutter">花舌</button>
+        <button type="button" data-artic="vibrato" data-chrome="shArtVib">氣震</button>
+        <button type="button" data-artic="tongue" data-chrome="shArtTongue">吐音</button>
       </div>
       <input id="tongueSpeed" type="range" min="4" max="16" value="8" style="display:none;" aria-label="吐音速度" />
       <span id="tongueVal" class="val-readout" style="display:none;">8/s</span>
@@ -116,15 +116,15 @@
       <div class="relic-wrap">
         <button id="relicToggleBtn" class="relic-btn" type="button" aria-label="展開典藏銘牌">
           <span class="relic-dot" aria-hidden="true"></span>
-          <span>翡翠鳳鳴笙</span>
+          <span data-chrome="shPlaqueBtn">翡翠鳳鳴笙</span>
         </button>
         <div id="relicCard" class="relic-card" hidden>
           <span class="relic-kicker">Aetheria Conservatory · Relic II</span>
-          <strong>《翡翠鳳鳴笙》</strong>
-          <p>三種形制擁有獨立聲學模型：圓笙竹管溫潤、方笙擴音管亮澤、雅樂 17 管 Shō 自動切換五度古律與綿長呼吸起振，合竹按下即繪共鳴星線。</p>
+          <strong data-chrome="shPlaqueTitle">《翡翠鳳鳴笙》</strong>
+          <p data-chrome="shPlaqueDesc">三種形制擁有獨立聲學模型：圓笙竹管溫潤、方笙擴音管亮澤、雅樂 17 管 Shō 自動切換五度古律與綿長呼吸起振，合竹按下即繪共鳴星線。</p>
           <div class="relic-meta">
             <span id="skyMoodTag">☀ Aetheria</span>
-            <span>自由簧慣性 · 氣壓漂移</span>
+            <span data-chrome="shPlaqueMeta">自由簧慣性 · 氣壓漂移</span>
           </div>
         </div>
       </div>
@@ -133,6 +133,17 @@
       </div>
       <!-- Floating Compact Sho-17 Aitake Cluster Bar -->
       <div id="shoClusterBar" class="cluster-bar" aria-label="雅樂笙合竹和弦按鍵"></div>
+      <!-- Portrait Mobile Breath Deck -->
+      <div id="shengMobileDeck" class="mobile-deck" aria-label="手機運氣演奏墊">
+        <button type="button" class="landscape-tip-btn" data-fs-toggle data-chrome="landscapeTip">建議橫握全螢幕演奏</button>
+        <div class="deck-row two-col">
+          <button id="shDeckBlow" type="button" class="deck-pad jade" data-chrome="shDeckBlow">長按送氣</button>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <button id="shDeckFlip" type="button" class="deck-pad" data-chrome="shDeckFlip">呼 ↔ 吸</button>
+            <button id="shDeckLatch" type="button" class="deck-pad" data-chrome="shDeckLatch">鎖定</button>
+          </div>
+        </div>
+      </div>
     </main>
 
     <!-- Row 4: Compact Studio Footer Console -->

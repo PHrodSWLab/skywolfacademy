@@ -132,3 +132,8 @@
   .stage-frame:has(#shoClusterBar.visible) .stage-scroll { padding-bottom: 68px; }
   .stage-hint-badge { display: none; }
 }
+
+@media (max-width: 720px) and (orientation: portrait) {
+  #shoClusterBar.visible { bottom: 102px; }
+  .stage-frame:has(#shoClusterBar.visible) .stage-scroll { padding-bottom: 168px; }
+}

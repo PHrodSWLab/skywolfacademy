@@ -357,6 +357,8 @@ button, select { cursor: pointer; }
 
 /* Row 4: Compact Studio Footer Console */
 .sw-footer {
+  position: relative;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -366,7 +368,7 @@ button, select { cursor: pointer; }
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   min-width: 0;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .sw-footer-group {
@@ -718,7 +720,7 @@ input[type="range"] {
 /* Toast Notification */
 .toast-wrap {
   position: fixed;
-  top: 56px;
+  top: 108px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 120;
@@ -779,4 +781,151 @@ input[type="range"] {
   .sw-footer::-webkit-scrollbar { display: none; }
   .note-main { max-width: 95px; font-size: 11px; }
   .studio-drawer { bottom: 60px; padding: 12px; max-height: 74dvh; }
+}
+
+/* ==========================================================================
+   P2: Built-in Metronome Halo, Keyboard Overlay & Portrait Mobile Deck
+   ========================================================================== */
+.metro-inline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.metro-btn {
+  gap: 6px;
+  font-family: var(--font-mono);
+  min-width: 58px;
+}
+
+.metro-ring {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  transition: transform 0.08s ease, background 0.1s ease, box-shadow 0.1s ease;
+}
+
+.metro-btn.is-running .metro-ring {
+  background: var(--jade);
+  box-shadow: 0 0 6px var(--jade);
+}
+
+.metro-btn.is-beat .metro-ring {
+  transform: scale(1.45);
+  background: var(--gold-bright);
+  box-shadow: 0 0 12px var(--gold-bright);
+}
+
+.metro-btn.is-accent .metro-ring {
+  background: var(--jade);
+  box-shadow: 0 0 14px var(--jade);
+}
+
+.metro-pop {
+  position: absolute;
+  bottom: 44px;
+  right: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gold);
+  background: rgba(7, 22, 34, 0.96);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+}
+
+.kbd-overlay {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(137, 223, 214, 0.48);
+  background: rgba(6, 19, 30, 0.9);
+  backdrop-filter: blur(10px);
+  color: #dcfffb;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* Portrait Mobile Touch Performance Deck (uses empty lower space below 2:1 SVGs!) */
+.mobile-deck {
+  display: none;
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .mobile-deck {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .deck-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .deck-row.two-col {
+    grid-template-columns: 1.5fr 1fr;
+  }
+
+  .deck-pad {
+    min-height: 48px;
+    border-radius: 10px;
+    border: 1px solid rgba(226, 192, 130, 0.42);
+    background: linear-gradient(180deg, rgba(17, 45, 64, 0.92), rgba(7, 22, 34, 0.96));
+    color: var(--gold-bright);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    touch-action: none;
+  }
+
+  .deck-pad.jade {
+    border-color: rgba(137, 223, 214, 0.56);
+    background: linear-gradient(180deg, rgba(24, 68, 72, 0.92), rgba(7, 28, 36, 0.96));
+    color: #dcfffb;
+  }
+
+  .deck-pad.is-held,
+  .deck-pad:active {
+    transform: scale(0.97);
+    border-color: var(--gold-bright);
+    background: linear-gradient(180deg, rgba(226, 192, 130, 0.36), rgba(158, 123, 71, 0.28));
+  }
+
+  .landscape-tip-btn {
+    align-self: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(6, 19, 30, 0.72);
+    color: var(--text-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+
+  .stage-frame:has(.mobile-deck) .stage-scroll {
+    padding-bottom: 126px;
+  }
 }
