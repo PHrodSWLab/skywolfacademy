@@ -1,0 +1,30 @@
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig({
+  base: './',
+  build: {
+    target: 'es2020',
+    assetsInlineLimit: 4096,
+    cssCodeSplit: true,
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        encyclopedia: resolve(__dirname, 'encyclopedia.html'),
+        repertoire: resolve(__dirname, 'repertoire.html'),
+        intonation: resolve(__dirname, 'intonation.html'),
+      },
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three')) return 'three-vendor';
+          if (id.includes('node_modules/smplr')) return 'audio-vendor';
+          if (id.includes('node_modules/gsap') || id.includes('node_modules/animejs')) return 'motion-vendor';
+          return undefined;
+        },
+      },
+    },
+  },
+});

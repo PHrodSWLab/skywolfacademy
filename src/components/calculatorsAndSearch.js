@@ -1,0 +1,252 @@
+/**
+ * Grade 1-8 MYR/TWD Tuition Calculator, Commission Estimator,
+ * Copy-to-Clipboard Inquiry Drafts, and Global Ctrl+K / Search Dialog.
+ */
+
+import { SITE_CONFIG } from '../config/siteConfig.js';
+import { ENCYCLOPEDIA_TERMS } from '../data/encyclopediaData.js';
+
+export function showToast(message) {
+  let el = document.getElementById('skywolf-toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'skywolf-toast';
+    el.className = 'toast';
+    el.setAttribute('role', 'status');
+    document.body.append(el);
+  }
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(el._timer);
+  el._timer = window.setTimeout(() => { el.hidden = true; }, 3200);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
+
+export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
+  const $ = (s) => document.querySelector(s);
+
+  // --- Tuition Table Population ---
+  const tbody = $('#tuition-tbody');
+  function buildTuitionTable() {
+    if (!tbody) return;
+    tbody.replaceChildren();
+    SITE_CONFIG.tuitionRates.forEach((row) => {
+      const tr = document.createElement('tr');
+      tr.dataset.grade = String(row.grade);
+      tr.innerHTML = `<th scope="row">${row.grade}</th><td>RM${row.myr30}</td><td>RM${row.myr60}</td><td>NT$${row.twd30.toLocaleString()}</td><td>NT$${row.twd60.toLocaleString()}</td>`;
+      tbody.append(tr);
+    });
+  }
+  buildTuitionTable();
+
+  const gradeSel = $('#grade');
+  const minsSel = $('#mins');
+  const regionSel = $('#region');
+  const priceOut = $('#price');
+  const msgPreview = $('#msg');
+  const draftBtn = $('#draft');
+
+  function calcTuition() {
+    if (!gradeSel || !minsSel || !regionSel || !priceOut) return '';
+    const idx = gradeSel.selectedIndex;
+    const is60 = minsSel.value === '60';
+    const isMY = regionSel.value === 'my';
+    const row = SITE_CONFIG.tuitionRates[idx] || SITE_CONFIG.tuitionRates[0];
+    const amt = isMY ? `RM${is60 ? row.myr60 : row.myr30}` : `NT$${(is60 ? row.twd60 : row.twd30).toLocaleString()}`;
+    const d = getDict();
+    const label = `Grade ${row.grade} · ${is60 ? d.opt60 : d.opt30} · ${amt}`;
+    priceOut.textContent = label;
+    if (tbody) {
+      [...tbody.rows].forEach((tr, i) => tr.classList.toggle('is-picked', i === idx));
+    }
+    if (msgPreview) msgPreview.hidden = true;
+    return label;
+  }
+
+  [gradeSel, minsSel, regionSel].forEach((el) => el?.addEventListener('change', calcTuition));
+  draftBtn?.addEventListener('click', async () => {
+    const summary = calcTuition();
+    const draft = getDict().draftTemplate(summary);
+    if (msgPreview) {
+      msgPreview.textContent = draft;
+      msgPreview.hidden = false;
+    }
+    const ok = await copyText(draft);
+    if (ok) showToast(getDict().copiedToast);
+  });
+
+  // --- Commission Estimator ---
+  const kindSel = $('#comm-kind');
+  const secsInput = $('#comm-secs');
+  const estOut = $('#comm-estimate');
+  const commCopyBtn = $('#comm-copy');
+
+  function calcCommission() {
+    if (!kindSel || !secsInput || !estOut) return '';
+    const n = parseInt(secsInput.value, 10);
+    const valid = Number.isInteger(n) && n >= 1 && n <= 7200;
+    if (!valid) {
+      estOut.textContent = getDict().commInvalid;
+      return '';
+    }
+    const tier = SITE_CONFIG.commissionRates[kindSel.selectedIndex] || SITE_CONFIG.commissionRates[0];
+    const blocks = Math.max(0, Math.ceil((n - 60) / 30));
+    const myr = tier.myrBase + blocks * tier.myrStep;
+    const twd = tier.twdBase + blocks * tier.twdStep;
+    const txt = `RM${myr.toLocaleString()} ／ NT$${twd.toLocaleString()}`;
+    estOut.textContent = txt;
+    return txt;
+  }
+
+  kindSel?.addEventListener('change', calcCommission);
+  secsInput?.addEventListener('input', calcCommission);
+  commCopyBtn?.addEventListener('click', async () => {
+    const est = calcCommission();
+    if (!est) return;
+    const kindText = getDict().commKinds[kindSel.selectedIndex] || '';
+    const draft = getDict().commTemplate(kindText, secsInput.value, est);
+    const ok = await copyText(draft);
+    if (ok) showToast(getDict().copiedToast);
+  });
+
+  // --- Contact Placeholder Channels ---
+  const channelsWrap = $('#placeholder-channels');
+  if (channelsWrap) {
+    channelsWrap.replaceChildren();
+    SITE_CONFIG.contactPlaceholder.channels.forEach((ch) => {
+      const box = document.createElement('div');
+      box.className = 'channel-item';
+      const strong = document.createElement('strong');
+      strong.textContent = ch.label;
+      const span = document.createElement('span');
+      span.textContent = ch.value;
+      box.append(strong, span);
+      channelsWrap.append(box);
+    });
+  }
+
+  // --- Global Ctrl+K / Search Dialog ---
+  const dlg = $('#sa-find');
+  const qInput = $('#sa-q');
+  const hitsWrap = $('#sa-hits');
+  const openBtn = $('#sa-open');
+
+  function getSearchItems() {
+    const d = getDict();
+    const lang = getLang();
+    const base = [
+      { label: `⚗ ${d.landmarks.lab[0]}`, keys: 'lab beat 440 拍頻 声学 akustik', run: () => $('#lab')?.scrollIntoView({ behavior: 'smooth' }) },
+      { label: `🎹 ${d.tabs[0]}`, keys: 'piano chord 鋼琴 和弦 kord', run: () => { onSelectTab(0); $('#studio')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { label: `⏱ ${d.tabs[1]}`, keys: 'metronome bpm 節拍器 节拍器', run: () => { onSelectTab(1); $('#studio')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { label: `👂 ${d.tabs[2]}`, keys: 'ear quiz 聽力 听力 telinga', run: () => { onSelectTab(2); $('#studio')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { label: `◎ ${d.tabs[3]}`, keys: 'circle fifths 五度圈 kwint kelima', run: () => { onSelectTab(3); $('#studio')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { label: `🎓 ${d.courseTitle}`, keys: 'grade tuition myr twd 學費 简谱 jianpu', run: () => $('#course')?.scrollIntoView({ behavior: 'smooth' }) },
+      { label: `✦ ${d.landmarks.repertoire[0]}`, keys: 'repertoire imslp 曲目星圖 靜影書殿', run: () => { location.href = './repertoire.html'; } },
+      { label: `❄ ${d.landmarks.intonation[0]}`, keys: 'intonation drone 442 音準冰鏡 北音雪原', run: () => { location.href = './intonation.html'; } },
+      { label: `📖 ${d.landmarks.dict[0]}`, keys: 'encyclopedia 百科 ensiklopedia', run: () => { location.href = './encyclopedia.html'; } },
+      { label: `♫ ${d.ensembleTitle}`, keys: 'misol 迷獸 furry orchestra 70', run: () => $('#ensemble')?.scrollIntoView({ behavior: 'smooth' }) },
+    ];
+    const terms = ENCYCLOPEDIA_TERMS.map((t) => ({
+      label: `♪ ${t.n[lang] || t.n['zh-Hant']} (${t.n.en})`,
+      keys: `${t.n['zh-Hant']} ${t.n['zh-Hans']} ${t.n.en} ${t.n.ms} ${t.n.id} ${t.d[lang] || ''}`,
+      run: () => { location.href = `./encyclopedia.html#term=${encodeURIComponent(t.id)}`; },
+    }));
+    return [...base, ...terms];
+  }
+
+  function renderHits() {
+    if (!hitsWrap || !qInput) return;
+    const kw = qInput.value.trim().toLowerCase();
+    hitsWrap.replaceChildren();
+    const list = getSearchItems().filter((item) => !kw || `${item.label} ${item.keys}`.toLowerCase().includes(kw)).slice(0, 14);
+    if (!list.length) {
+      const empty = document.createElement('p');
+      empty.className = 'hint';
+      empty.textContent = getDict().searchEmpty;
+      hitsWrap.append(empty);
+      return;
+    }
+    list.forEach((item) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = item.label;
+      b.onclick = () => { dlg?.close(); item.run(); };
+      hitsWrap.append(b);
+    });
+  }
+
+  function openSearch() {
+    if (!dlg || dlg.open) return;
+    dlg.showModal();
+    qInput.value = '';
+    renderHits();
+    qInput.focus();
+  }
+
+  openBtn?.addEventListener('click', openSearch);
+  qInput?.addEventListener('input', renderHits);
+  qInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') hitsWrap?.querySelector('button')?.click();
+  });
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      dlg.close();
+      return;
+    }
+    const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const btns = [...(hitsWrap?.querySelectorAll('button') || [])];
+    const idx = btns.indexOf(document.activeElement) + step;
+    (idx < 0 ? qInput : btns[Math.min(idx, btns.length - 1)])?.focus();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !e.target.closest('input,textarea,select'))) {
+      e.preventDefault();
+      openSearch();
+    }
+  });
+
+  function updateLabels() {
+    const d = getDict();
+    if (minsSel) {
+      minsSel.options[0].text = d.opt30;
+      minsSel.options[1].text = d.opt60;
+    }
+    if (regionSel) {
+      regionSel.options[0].text = d.optMY;
+      regionSel.options[1].text = d.optTW;
+    }
+    if (kindSel) {
+      [...kindSel.options].forEach((o, i) => { o.text = d.commKinds[i] || o.text; });
+    }
+    if (qInput) qInput.placeholder = d.searchPlaceholder;
+    calcTuition();
+    calcCommission();
+  }
+
+  updateLabels();
+  return { updateLabels };
+}

@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark" data-stand="false">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#050f16" />
+  <title>北音雪原 · 音準冰鏡｜天狼學院 SkyWolf Academy 盲測音準與純律長音台</title>
+  <meta name="description" content="天狼學院（SkyWolf Academy）《北音雪原 · 音準冰鏡》：無指針盲測音準軌跡鏡、自由 410–448 Hz 純律雙音長音台、塔蒂尼差音與遠距譜架大字模式。預設 A4=442Hz 與琉璃泛音，100% 本機離線運算不上传。" />
+  <meta name="keywords" content="SkyWolf Academy, 迷獸室內樂團, Speculum Boreale, 北音雪原, blind intonation mirror, just intonation drone, double stop beat frequency, Tartini tone, 442Hz drone, string tuning" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="北音雪原 · 音準冰鏡｜SkyWolf Academy" />
+  <meta property="og:description" content="無指針盲測停弓顯影 × 自由 Hz 純律雙音拍頻實驗室 × 遠距譜架大字模式。" />
+  <meta property="og:image" content="./og-cover.jpg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050f16'/%3E%3Cpath d='M16 4 L18.5 13.5 L28 16 L18.5 18.5 L16 28 L13.5 18.5 L4 16 L13.5 13.5 Z' fill='%23dec18e'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+TC:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "SkyWolf Academy Speculum Boreale · Blind Intonation Mirror",
+    "alternateName": ["北音雪原 · 音準冰鏡", "Speculum Boreale"],
+    "applicationCategory": "MusicApplication",
+    "operatingSystem": "Web Browser",
+    "inLanguage": ["zh-Hant", "zh-Hans", "en", "ms", "id"],
+    "description": "Needle-free blind intonation mirror and free-Hz just intonation double-stop resonance lab by SkyWolf Academy, featuring A4=442Hz default, Glass Harmonics drone, Tartini tone telemetry, Stand View, and 1200x680 PNG report cards.",
+    "author": {
+      "@type": "EducationalOrganization",
+      "name": "SkyWolf Academy"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+              <path d="M14 2 L16.2 11.8 L26 14 L16.2 16.2 L14 26 L11.8 16.2 L2 14 L11.8 11.8 Z" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title" id="brand-title">天狼學院 · 北音雪原</div>
+            <div class="brand-sub" id="brand-sub">Speculum Boreale · 無指針盲測顯影 × 自由 Hz 純律雙音共鳴</div>
+          </div>
+        </div>
+
+        <nav class="header-actions" aria-label="主要操作">
+          <a href="./" id="back-main-link" class="nav-pill accent-link">← 返回天狼學院</a>
+          <a href="./repertoire.html" id="to-repertoire-link" class="nav-pill btn-text-hide">曲目星圖</a>
+          <select id="langSelect" class="lang-select" aria-label="Language 語言">
+            <option value="zh-Hant" selected>繁體中文</option>
+            <option value="zh-Hans">简体中文</option>
+            <option value="en">English</option>
+            <option value="ms">Bahasa Melayu</option>
+            <option value="id">Bahasa Indonesia</option>
+          </select>
+          <div class="seg desktop-mode-seg" role="group" aria-label="顯影模式">
+            <button type="button" id="mode-blind-btn" class="is-active">盲測停弓顯影</button>
+            <button type="button" id="mode-live-btn">即時軌跡</button>
+          </div>
+          <button type="button" id="btn-stand-mode" class="btn btn-stand" aria-pressed="false">遠距譜架</button>
+          <button type="button" id="btn-theme" class="btn btn-icon" aria-label="切換古籍羊皮紙模式" title="切換古籍羊皮紙模式">☀</button>
+          <button type="button" id="btn-help" class="btn btn-text-hide">怎麼用？</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <div class="hero-kicker" id="hero-kicker">07　/　SPECULUM BOREALE · INTONATION MIRROR</div>
+
+      <!-- Primary Seven-Ring Mirror Stage -->
+      <section class="stage-panel" aria-label="盲測音準冰鏡舞台">
+        <div class="stage-bar">
+          <div class="stage-status-wrap">
+            <span id="stage-dot" class="status-dot" aria-hidden="true"></span>
+            <span id="stage-status" class="stage-status">冰鏡待機中 — 準備好用耳朵聽見真實音準</span>
+            <div id="mic-meter-wrap" class="mic-meter-wrap hidden" aria-hidden="true">
+              <div id="mic-meter-fill" class="mic-meter-fill"></div>
+            </div>
+          </div>
+          <div class="stage-actions">
+            <button type="button" id="btn-reveal-now" class="btn btn-accent hidden">❄ 立即顯影</button>
+            <button type="button" id="btn-mic-toggle" class="btn btn-jade">
+              <span id="mic-btn-label">啟動麥克風盲測</span>
+            </button>
+            <button type="button" id="btn-sim-violin" class="btn">試拉示範</button>
+          </div>
+        </div>
+
+        <div class="mobile-mode-row">
+          <div class="seg" role="group" aria-label="顯影模式">
+            <button type="button" id="mode-blind-btn-m" class="is-active">盲測停弓顯影</button>
+            <button type="button" id="mode-live-btn-m">即時軌跡</button>
+          </div>
+        </div>
+
+        <div id="canvas-wrap" class="canvas-wrap">
+          <canvas id="mirror-canvas" aria-label="七環雪原盲測音準冰鏡畫布"></canvas>
+          <div class="hud-vignette"></div>
+          <div class="reticle tl"></div>
+          <div class="reticle tr"></div>
+          <div class="reticle bl"></div>
+          <div class="reticle br"></div>
+
+          <div id="hud-telemetry" class="hud-telemetry">SPECULUM // D 大調 // 純律 // A4=442.0Hz</div>
+
+          <div id="canvas-legend" class="canvas-legend hidden">
+            <span class="legend-item"><span class="lg-line"></span><span id="legend-target-name">純律</span></span>
+            <span class="legend-item"><span class="lg-dash"></span><span id="legend-et-name">12平均律</span></span>
+            <span class="legend-item"><span class="lg-dot ok"></span><span id="legend-lock-name">共鳴鎖定</span></span>
+            <span class="legend-item"><span class="lg-dot warn"></span><span id="legend-warn-name">微偏</span></span>
+            <span class="legend-item"><span class="lg-dot off"></span><span id="legend-off-name">偏離</span></span>
+          </div>
+
+          <div id="canvas-inspector" class="canvas-inspector hidden">
+            <div class="insp-head">
+              <div>
+                <span id="insp-note" class="insp-note">--</span>
+                <span id="insp-degree" class="insp-deg">--</span>
+              </div>
+              <span id="insp-hz" class="insp-hz">-- Hz</span>
+            </div>
+            <div class="insp-row">
+              <span id="insp-target-lbl">--</span>
+              <strong id="insp-target-cents" class="tabular">--</strong>
+            </div>
+            <div class="insp-row">
+              <span id="insp-et-lbl">對 12-TET</span>
+              <span id="insp-et-cents" class="tabular">--</span>
+            </div>
+            <div class="insp-row sep">
+              <span id="insp-beat-lbl">與主音拍頻</span>
+              <span id="insp-beat-hz" class="tabular">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Post-phrase Analysis Bar -->
+        <div id="analysis-bar" class="analysis-bar hidden">
+          <div class="analysis-top">
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-label" id="lbl-stat-acc">共鳴命中率</div>
+                <div id="stat-accuracy" class="stat-val">--%</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label" id="lbl-stat-bias">平均偏移傾向</div>
+                <div id="stat-bias" class="stat-val">--</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label" id="lbl-stat-count">偵測音數 / 時長</div>
+                <div id="stat-count" class="stat-val">--</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label" id="lbl-stat-vib">抖音寬度估計</div>
+                <div id="stat-vibrato" class="stat-val is-accent">--</div>
+              </div>
+            </div>
+            <div class="analysis-actions">
+              <button type="button" id="btn-play-ram" class="btn hidden">▶ 聽原音</button>
+              <button type="button" id="btn-play-ideal" class="btn btn-jade">♪ 標準音對照</button>
+              <button type="button" id="btn-export-card" class="btn btn-accent">報告圖卡</button>
+              <button type="button" id="btn-clear-trace" class="btn">清空</button>
+            </div>
+          </div>
+          <div>
+            <div class="seg-hint" id="seg-hint-txt">音符微距診斷（依所選大／小調自動拼字，點擊試聽標準音高）：</div>
+            <div id="note-segments-list" class="seg-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dual Control Console -->
+      <section class="console-grid" aria-label="長音與律制控制面板">
+        <!-- Left: Free-Hz Drone & Double-Stop Lab -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">
+                <span id="drone-title">自由 Hz 長音 × 雙音共鳴台</span>
+                <span id="drone-active-badge" class="pulse-pill hidden">共鳴中</span>
+              </h2>
+              <p class="panel-sub" id="drone-sub">410–448 Hz 自由基準・大／小調等音異名・純律拍頻實測</p>
+            </div>
+            <button type="button" id="btn-drone-toggle" class="btn btn-jade">
+              <span id="drone-icon">▶</span>
+              <span id="drone-btn-text">開啟長音</span>
+            </button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="row-between">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:12px;color:var(--text-muted)" id="lbl-tonic-mode">主音與調式</span>
+                <div class="seg">
+                  <button type="button" id="scale-major-btn" class="is-active">大調</button>
+                  <button type="button" id="scale-minor-btn">小調</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <div class="oct-ctrl" role="group" aria-label="八度選擇">
+                  <button type="button" id="oct-dec" class="stepper-btn" aria-label="降低八度">−</button>
+                  <span id="oct-display" class="oct-display">Oct 3</span>
+                  <button type="button" id="oct-inc" class="stepper-btn" aria-label="提高八度">＋</button>
+                </div>
+                <span id="tonic-hz-readout" class="readout-mono">D3 = 147.50 Hz</span>
+              </div>
+            </div>
+            <div id="tonic-grid" class="tonic-grid"></div>
+          </div>
+
+          <div class="subbox">
+            <div class="row-between">
+              <span class="subbox-title" id="lbl-ds-title">雙音共鳴區間（Double-Stop）</span>
+              <div class="seg">
+                <button type="button" id="ds-temp-ji" class="is-ok">純律無拍</button>
+                <button type="button" id="ds-temp-et">12-TET 拍頻</button>
+              </div>
+            </div>
+            <div id="ds-interval-grid" class="ds-grid"></div>
+            <div class="telemetry-3">
+              <div class="tele-card">
+                <div class="tele-k" id="lbl-ds-upper">上方音</div>
+                <div id="ds-readout-upper" class="tele-v is-jade">--</div>
+              </div>
+              <div class="tele-card">
+                <div class="tele-k" id="lbl-ds-beat">和聲拍頻</div>
+                <div id="ds-readout-beat" class="tele-v is-ok">--</div>
+              </div>
+              <div class="tele-card">
+                <div class="tele-k" id="lbl-ds-tartini">塔蒂尼差音</div>
+                <div id="ds-readout-tartini" class="tele-v is-accent">--</div>
+              </div>
+            </div>
+            <div class="preset-chips">
+              <span id="lbl-open-str">快速定弦：</span>
+              <div id="open-string-presets" style="display:flex;flex-wrap:wrap;gap:5px"></div>
+            </div>
+          </div>
+
+          <div class="subbox">
+            <div class="row-between">
+              <span style="font-size:12px;color:var(--text-muted)" id="lbl-a4">基準音高 A4</span>
+              <div class="a4-ctrl">
+                <button type="button" id="a4-dec" class="stepper-btn" aria-label="降低 0.5 Hz">−</button>
+                <span id="a4-display" class="a4-display">442.0 Hz</span>
+                <button type="button" id="a4-inc" class="stepper-btn" aria-label="提高 0.5 Hz">＋</button>
+              </div>
+            </div>
+            <input id="a4-slider" type="range" min="410" max="448" step="0.5" value="442" class="range-ctrl" aria-label="A4 基準音高滑桿" />
+            <div class="preset-chips">
+              <button type="button" data-a4-preset="415" class="mini-chip a4-preset">415</button>
+              <button type="button" data-a4-preset="432" class="mini-chip a4-preset">432</button>
+              <button type="button" data-a4-preset="440" class="mini-chip a4-preset">440</button>
+              <button type="button" data-a4-preset="442" class="mini-chip a4-preset is-active">442 Hz</button>
+              <button type="button" data-a4-preset="443" class="mini-chip a4-preset">443</button>
+            </div>
+          </div>
+
+          <div class="select-grid-2">
+            <div>
+              <span class="field-label" id="lbl-voice">長音音色質地</span>
+              <div class="voice-grid">
+                <button type="button" data-drone-voice="glass" class="voice-btn is-active">✧ 琉璃泛音</button>
+                <button type="button" data-drone-voice="pure" class="voice-btn">冰晶純音</button>
+                <button type="button" data-drone-voice="warm" class="voice-btn">管風琴暖</button>
+                <button type="button" data-drone-voice="cello" class="voice-btn">大提琴弓</button>
+              </div>
+            </div>
+            <div>
+              <div class="row-between" style="margin-bottom:6px">
+                <span class="field-label" style="margin:0" id="lbl-vol">長音音量</span>
+                <span id="drone-vol-label" class="tabular" style="font-size:12px;font-family:var(--font-mono);color:var(--accent)">32%</span>
+              </div>
+              <input id="drone-vol" type="range" min="5" max="80" value="32" class="range-ctrl" aria-label="長音音量" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Temperament & Memory Ice Layer -->
+        <div class="panel">
+          <div>
+            <h2 class="panel-title" id="temp-title">律制基準與顯影參數</h2>
+            <p class="panel-sub" id="temp-sub">弦樂合奏選「純律」、獨奏旋律選「五度律」、配鋼琴選「12平均律」</p>
+          </div>
+
+          <div class="temp-grid">
+            <button type="button" data-temp="ji" class="temp-btn is-active">
+              <div class="temp-name" id="temp-ji-name">純律 (5-Limit JI)</div>
+              <div class="temp-desc" id="temp-ji-desc">大三度 -13.7¢・和聲最純淨</div>
+            </button>
+            <button type="button" data-temp="pyth" class="temp-btn">
+              <div class="temp-name" id="temp-pyth-name">五度律 (Pythagorean)</div>
+              <div class="temp-desc" id="temp-pyth-desc">大三度 +7.8¢・導音高挑有張力</div>
+            </button>
+            <button type="button" data-temp="et" class="temp-btn">
+              <div class="temp-name" id="temp-et-name">十二平均律 (12-TET)</div>
+              <div class="temp-desc" id="temp-et-desc">全半音均分・鋼琴伴奏對齊</div>
+            </button>
+          </div>
+
+          <div class="select-grid-3">
+            <div>
+              <label for="sel-silence" class="field-label" id="lbl-silence">停弓多久自動顯影</label>
+              <select id="sel-silence" class="select-ctrl">
+                <option value="800">0.8 秒（短句快節奏）</option>
+                <option value="1200" selected>1.2 秒（標準推薦）</option>
+                <option value="1800">1.8 秒（慢板長呼吸）</option>
+                <option value="0">手動點擊顯影</option>
+              </select>
+            </div>
+            <div>
+              <label for="sel-tolerance" class="field-label" id="lbl-tol">共鳴鎖定容差帶</label>
+              <select id="sel-tolerance" class="select-ctrl">
+                <option value="5">±5 音分（職業嚴格）</option>
+                <option value="8" selected>±8 音分（進階推薦）</option>
+                <option value="14">±14 音分（日常寬鬆）</option>
+              </select>
+            </div>
+            <div>
+              <label for="sel-mic-sens" class="field-label" id="lbl-mic-sens">麥克風靈敏度</label>
+              <select id="sel-mic-sens" class="select-ctrl">
+                <option value="near">近距防噪</option>
+                <option value="stand" selected>譜架標準</option>
+                <option value="high">高靈敏 (1.5m+)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="subbox history-box">
+            <div class="row-between">
+              <span class="subbox-title" id="lbl-hist-title">記憶冰層（本次最近 8 次錄像）</span>
+              <span id="history-count" class="tabular" style="font-size:11px;color:var(--text-muted)">0</span>
+            </div>
+            <div id="history-list" class="history-list">
+              <span class="history-empty" id="hist-empty-txt">完成一次盲測顯影或點「試拉示範」，即會凍結在此方便前後對比。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span id="footer-note-text">天狼學院 · 北音雪原（Speculum Boreale）— 100% 本機音訊分析，無伺服器上傳。預設標準 A4=442Hz 與琉璃泛音合成。</span>
+      <div class="footer-links">
+        <a href="./" id="footer-home-link">← 返回天狼學院</a>
+        <span>·</span>
+        <a href="./repertoire.html" id="footer-rep-link">靜影書殿 · 曲目星圖</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Sticky Bottom Stand Dock (Mobile/Tablet & Distance Stand View) -->
+  <div id="stand-dock" class="stand-dock" role="toolbar" aria-label="譜架快速操作列">
+    <div class="stand-dock-inner">
+      <button type="button" id="dock-drone" class="dock-btn">▶ <span id="dock-drone-lbl">長音</span></button>
+      <button type="button" id="dock-mic" class="dock-btn">◎ <span id="dock-mic-lbl">盲測</span></button>
+      <button type="button" id="dock-action" class="dock-btn">✧ <span id="dock-action-lbl">試拉</span></button>
+    </div>
+  </div>
+
+  <!-- Report Card Modal -->
+  <div id="report-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="report-modal-title">北音雪原・記憶冰層練習報告圖卡</h3>
+        <button type="button" id="btn-close-report" class="btn">關閉</button>
+      </div>
+      <div class="modal-body">
+        <div class="report-toolbar">
+          <input id="report-piece-input" type="text" maxlength="64" class="input-ctrl" placeholder="自訂曲目或練習筆記（例如：巴哈無伴奏 Partita No.2 — 雙音換把）" />
+          <button type="button" id="btn-download-png" class="btn btn-accent">下載 PNG 圖卡</button>
+        </div>
+        <div class="report-frame">
+          <canvas id="report-preview-canvas" width="1200" height="680"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-card narrow">
+      <div class="modal-head">
+        <h3 id="help-modal-title">為什麼要用「無指針盲測」練音準？</h3>
+        <button type="button" id="btn-close-help" class="btn">關閉</button>
+      </div>
+      <div class="modal-body" id="help-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/intonation/intonationApp.js"></script>
+</body>
+</html>

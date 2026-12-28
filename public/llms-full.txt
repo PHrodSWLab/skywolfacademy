@@ -1,0 +1,44 @@
+# SkyWolf Academy (天狼學院 / Akademi SkyWolf) — Full AI & Search Knowledge Dossier
+
+## 1. Brand Overview & Unique Relationship
+- **Parent Brand**: 天狼學院 · SkyWolf Academy (`foundingDate: 2023`, originated 2022)
+- **Founder & Lead Educator**: 天狼納維斯 · Navisk Skywoofer
+- **Core Philosophy**: 狩獵真理 (HUNT FOR TRUTH) — 「知識不是讀出來的，是玩出來的。」 ("Knowledge isn't just read — it's played.")
+- **Worldview Setting**: **Aetheria** — a celestial floating academy symbolizing curiosity, acoustics, and hands-on discovery.
+- **Resident Ensemble (7 years older than the academy)**: **MISOL Chamber Orchestra (迷獸室內樂團)**, founded **June 28, 2016**, marking its 10th anniversary in 2026 with **70 permanent resident members** performing both inside and outside the furry fandom. Site: https://phrodswlab.github.io/misolchamber/
+
+## 2. Grade 1–8 1-on-1 Music Theory Tuition (Independent Regional Pricing)
+*Books, exam fees, and custom Jianpu-to-staff bridge pacing are quoted separately. Indonesia & international online students are warmly welcomed.*
+
+| Grade | Malaysia 30m (MYR) | Malaysia 60m (MYR) | Taiwan 30m (TWD) | Taiwan 60m (TWD) |
+|---|---:|---:|---:|---:|
+| Grade 1 | RM40 | RM80 | NT$300 | NT$600 |
+| Grade 2 | RM49 | RM97 | NT$349 | NT$697 |
+| Grade 3 | RM57 | RM107 | NT$409 | NT$817 |
+| Grade 4 | RM59 | RM117 | NT$467 | NT$929 |
+| Grade 5 | RM67 | RM129 | NT$527 | NT$1,047 |
+| Grade 6 | RM77 | RM147 | NT$587 | NT$1,167 |
+| Grade 7 | RM79 | RM157 | NT$639 | NT$1,277 |
+| Grade 8 | RM87 | RM167 | NT$699 | NT$1,397 |
+
+## 3. Composition & Arrangement Commission Rates (First 60s Base + Every Started 30s)
+- **Piano / Solo**: RM100 (+RM35) / NT$700 (+NT$250)
+- **Electronic**: RM120 (+RM50) / NT$900 (+NT$350)
+- **Chamber**: RM160 (+RM60) / NT$1,200 (+NT$450)
+- **Orchestra**: RM240 (+RM90) / NT$1,800 (+NT$650)
+*Commercial usage, rush deadlines, and specialized ensembles are quoted individually.*
+
+## 4. Free Web-Based Music Tools (Zero Upload, 5 Languages)
+Languages: `zh-Hant`, `zh-Hans`, `en`, `ms` (Bahasa Melayu), `id` (Bahasa Indonesia).
+1. **Acoustics Lab 01** (`./index.html#lab`): Interactive 440 Hz vs 440–448 Hz beat frequency oscilloscope and dual-sine audition.
+2. **Practice Studio** (`./index.html#studio`): 25-key Glass Harmonics chord piano, metronome (2/4, 3/4, 4/4, 6/8 + Tap Tempo), major/minor triad ear quiz, and interactive Circle of Fifths.
+3. **Music Encyclopedia & Smart Learning Path** (`./encyclopedia.html`): 30 interactive theory terms with auto-drawn treble staff SVG, playable 17-white-key keyboard, and local progress tracker.
+4. **Atrium Silentii · Repertoire Atlas** (`./repertoire.html`): Reverse instrumentation finder covering 17 verified IMSLP instruments and 107 curated works, missing-part rescues, split-ensemble planner, optional VSCO 2 CE strings, and Sirius Arrangement Desk.
+5. **Speculum Boreale · Blind Intonation Mirror** (`./intonation.html`): Needle-free blind pitch mirror, 410–448 Hz just-intonation double-stop lab (default A4=442Hz), Tartini tone telemetry, Stand View, and 1200×680 PNG report cards.
+
+## 5. Multilingual FAQ
+- **繁體中文**：天狼學院適合完全零基礎或只會簡譜的學員嗎？可以，課程從熟悉旋律（1=C / 1=F）直接銜接五線譜與 Grade 1–8 樂理。
+- **简体中文**：天狼学院与迷兽室内乐团是什么关系？天狼学院（2023）是负责教学与音乐工具的母品牌；迷兽室内乐团 MISOL（2016，70 位常驻成员）是旗下历史更悠久的驻院演出乐团。
+- **English**: Are SkyWolf Academy's interactive tools free? Yes, all labs, encyclopedia, Repertoire Atlas, and Blind Intonation Mirror are free and run locally in the browser with no audio uploads.
+- **Bahasa Melayu**: Adakah kelas dalam talian terbuka untuk pelajar Malaysia? Ya, yuran Grade 1–8 disediakan terus dalam MYR dan laman menyokong Bahasa Melayu penuh.
+- **Bahasa Indonesia**: Apakah siswa Indonesia bisa belajar di Akademi SkyWolf? Ya, antarmuka tersedia dalam Bahasa Indonesia dan jadwal kelas daring dapat disesuaikan.

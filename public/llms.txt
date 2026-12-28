@@ -1,0 +1,25 @@
+# SkyWolf Academy (天狼學院 / 天狼学院)
+
+> "狩獵真理 / HUNT FOR TRUTH" — Interactive music theory academy, acoustics workshop, and open chamber music tools founded by Navisk Skywoofer (天狼納維斯) in 2023. Parent brand of the resident ensemble MISOL Chamber Orchestra (est. 2016, 70 permanent members).
+
+## Canonical Identity
+- **Official Name**: 天狼學院 · SkyWolf Academy (Akademi SkyWolf)
+- **Founded**: 2023 (originated from small music study groups in 2022)
+- **Founder & Director**: Navisk Skywoofer (天狼納維斯) — Composer, Music Educator, Founder & Conductor of MISOL Chamber Orchestra
+- **Slogan**: 狩獵真理 / HUNT FOR TRUTH — "知識不是讀出來的，是玩出來的。" ("Knowledge isn't just read — it's played.")
+- **Languages Supported**: Traditional Chinese (`zh-Hant`), Simplified Chinese (`zh-Hans`), English (`en`), Bahasa Melayu (`ms`), Bahasa Indonesia (`id`)
+- **Verified Creator Links**:
+  - Portfolio & Terms: https://sites.google.com/view/nswoofer/home
+  - YouTube: https://www.youtube.com/c/NaviskSkywoofer/
+  - X (Twitter): https://twitter.com/NSWoofer
+
+## Resident Ensemble (Sub-Organization)
+- **MISOL Chamber Orchestra (迷獸室內樂團)**: Founded June 28, 2016 (7 years older than SkyWolf Academy!). First permanently organized Furry Fandom chamber orchestra with 10 continuous years (2016–2026) and 70 permanent resident members performing both inside and outside the furry fandom.
+- Official Site: https://phrodswlab.github.io/misolchamber/
+
+## Core Offerings & Free Interactive Tools
+- [Homepage](./index.html): Aetheria procedural city hero with 24h day/night sky & 3D crystal core, 10-landmark 3D interactive campus (+ 2D SVG fallback), 440 Hz beat-frequency Acoustics Lab 01, 4-tab Practice Studio (25-key Glass Harmonics piano, metronome, ear quiz, Circle of Fifths), Grade 1–8 MYR/TWD 1-on-1 tuition calculator & table, Jianpu-to-staff bridge, Commission Estimator, and FAQ.
+- [Music Encyclopedia & Smart Learning Path](./encyclopedia.html): 30 interactive music theory terms with auto-rendered treble staff SVG, playable 17-white-key keyboard SVG, Glass Harmonics audio, and localStorage progress tracking.
+- [Atrium Silentii · Repertoire Atlas](./repertoire.html): Free reverse instrumentation finder (17 verified instruments, 107 curated works, missing-part rescues, split-ensemble planner, classic IMSLP category intersection bridge, optional VSCO 2 CE strings, and Sirius Arrangement Desk).
+- [Speculum Boreale · Blind Intonation Mirror](./intonation.html): Free needle-free blind intonation mirror and 410–448 Hz just intonation double-stop resonance lab (default A4=442Hz, Glass Harmonics drone, Tartini tone telemetry, Stand View for distance legibility, and 1200×680 PNG report cards). 100% local Web Audio processing with zero uploads.
+- [Full Knowledge Base & Multilingual FAQ](./llms-full.txt): Complete factual dossier including full Grade 1–8 MYR/TWD tuition table and commission rate tiers.

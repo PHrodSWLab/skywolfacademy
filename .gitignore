@@ -1,0 +1,17 @@
+# Dependencies & build output
+node_modules/
+dist/
+dist-ssr/
+
+# Local / OS / editor noise
+.DS_Store
+*.log
+*.local
+.env
+.env.*
+.vscode/
+.idea/
+
+# Test artifacts
+test-results/
+playwright-report/

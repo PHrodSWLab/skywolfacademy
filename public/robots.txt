@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# Relative sitemap & AI knowledge base (custom domain pending)
+Sitemap: ./sitemap.xml
+# LLMs: ./llms.txt and ./llms-full.txt

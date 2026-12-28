@@ -1,0 +1,21 @@
+{
+  "name": "天狼學院 SkyWolf Academy",
+  "short_name": "SkyWolf",
+  "description": "互動樂理、聲學實驗、音樂百科、曲目星圖與盲測音準冰鏡。",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#071622",
+  "theme_color": "#071622",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

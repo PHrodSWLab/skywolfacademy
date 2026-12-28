@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#071622" />
+  <title>天狼學院 SkyWolf Academy｜互動樂理、聲學實驗、曲目星圖與音準冰鏡</title>
+  <meta name="description" content="天狼學院（SkyWolf Academy）由天狼納維斯（Navisk Skywoofer）創立於 2023 年。提供 Grade 1–8 一對一樂理課程（馬來西亞 MYR／台灣 TWD）、簡譜銜接五線譜、互動聲學實驗、免費曲目星圖與盲測音準冰鏡。旗下駐院樂團為創立於 2016 年之迷獸室內樂團 MISOL。" />
+  <meta name="keywords" content="天狼學院, SkyWolf Academy, Navisk Skywoofer, 天狼納維斯, 一對一樂理, Grade 1-8 music theory, 簡譜轉五線譜, Jianpu to staff notation, teori muzik Malaysia, teori musik Indonesia, beat frequency lab, repertoire finder, blind intonation mirror, MISOL Chamber Orchestra, 迷獸室內樂團" />
+  <link rel="alternate" type="text/plain" href="./llms.txt" title="SkyWolf Academy AI / LLM Knowledge Base" />
+  <link rel="alternate" type="text/plain" href="./llms-full.txt" title="SkyWolf Academy Full AI Dossier" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:locale:alternate" content="zh_CN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="ms_MY" />
+  <meta property="og:locale:alternate" content="id_ID" />
+  <meta property="og:title" content="天狼學院 SkyWolf Academy｜狩獵真理 · HUNT FOR TRUTH" />
+  <meta property="og:description" content="互動樂理、五度圈、琉璃泛音鋼琴、440Hz 拍頻聲學實驗室、免費曲目星圖與盲測音準冰鏡，以及 Grade 1–8 一對一課程。" />
+  <meta property="og:image" content="./og-cover.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="天狼學院 SkyWolf Academy" />
+  <meta name="twitter:description" content="知識不是讀出來的，是玩出來的。走進 Aetheria，用耳朵驗證你的猜想。" />
+  <meta name="twitter:image" content="./og-cover.jpg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23071622'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23e2c082' stroke-width='1.5'/%3E%3Cpath d='M16 6 L21 16 L16 26 L11 16 Z' fill='%2389dfd6'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+TC:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "EducationalOrganization",
+        "@id": "#academy",
+        "name": "天狼學院",
+        "alternateName": ["SkyWolf Academy", "Akademi SkyWolf", "天狼学院"],
+        "foundingDate": "2023",
+        "slogan": "狩獵真理 / HUNT FOR TRUTH",
+        "description": "Music theory academy and interactive acoustics workshop founded by Navisk Skywoofer in 2023 (originating from 2022 study groups). Offers Grade 1-8 1-on-1 music theory lessons (MYR/TWD), Jianpu-to-staff bridge lessons, interactive encyclopedia, Repertoire Atlas, and Blind Intonation Mirror.",
+        "founder": { "@id": "#teacher" },
+        "subOrganization": { "@id": "#misol" },
+        "inLanguage": ["zh-Hant", "zh-Hans", "en", "ms", "id"],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Grade 1-8 1-on-1 Music Theory Lessons",
+          "itemListElement": [
+            { "@type": "Offer", "name": "Grade 1 (30m/60m)", "priceCurrency": "MYR", "price": "40" },
+            { "@type": "Offer", "name": "Grade 8 (30m/60m)", "priceCurrency": "MYR", "price": "87" },
+            { "@type": "Offer", "name": "Grade 1 (30m/60m)", "priceCurrency": "TWD", "price": "300" },
+            { "@type": "Offer", "name": "Grade 8 (30m/60m)", "priceCurrency": "TWD", "price": "699" }
+          ]
+        }
+      },
+      {
+        "@type": "Person",
+        "@id": "#teacher",
+        "name": "天狼納維斯",
+        "alternateName": "Navisk Skywoofer",
+        "jobTitle": "Composer, Music Educator, Founder & Conductor",
+        "url": "https://sites.google.com/view/nswoofer/home",
+        "sameAs": [
+          "https://www.youtube.com/c/NaviskSkywoofer/",
+          "https://twitter.com/NSWoofer"
+        ]
+      },
+      {
+        "@type": ["MusicGroup", "PerformingGroup"],
+        "@id": "#misol",
+        "name": "MISOL Chamber Orchestra",
+        "alternateName": ["迷獸室內樂團", "迷兽室内乐团", "Furry Chamber Orchestra", "Furry Orchestra"],
+        "foundingDate": "2016-06-28",
+        "url": "https://phrodswlab.github.io/misolchamber/",
+        "parentOrganization": { "@id": "#academy" },
+        "numberOfEmployees": { "@type": "QuantitativeValue", "value": 70, "unitText": "permanent resident members" },
+        "description": "The world's first permanently organized Furry Fandom chamber orchestra operating continuously for 10 years (2016-2026) with 70 permanent resident members performing inside and outside the fandom."
+      },
+      {
+        "@type": "Course",
+        "name": "1-on-1 Music Theory Lessons (Grade 1–8)",
+        "description": "Personalized music theory, sight-reading, Jianpu-to-staff bridge, rhythm, and harmony instruction in MYR and TWD.",
+        "provider": { "@id": "#academy" },
+        "inLanguage": ["zh-Hant", "zh-Hans", "en", "ms", "id"]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How are SkyWolf Academy and MISOL Chamber Orchestra related?",
+            "acceptedAnswer": { "@type": "Answer", "text": "SkyWolf Academy (founded 2023) is the parent music education and interactive tools brand. MISOL Chamber Orchestra (founded June 28, 2016 with 70 permanent resident members) is its older resident performance ensemble." }
+          },
+          {
+            "@type": "Question",
+            "name": "Are the Repertoire Atlas and Blind Intonation Mirror free to use?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes, both tools are completely free. Microphone pitch analysis runs 100% locally in the browser with no audio uploaded." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can Jianpu (numbered notation) readers transition to staff notation?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. SkyWolf Academy specializes in bridging numbered notation (1=C, 1=F) directly into staff notation and Grade 1–8 music theory." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="1.3" opacity="0.85" />
+            <path d="M14 3.5 L18.2 14 L14 24.5 L9.8 14 Z" fill="#89dfd6" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong class="brand-title" data-i18n="brandTitle">天狼學院</strong>
+          <small class="brand-sub" data-i18n="brandSub">SKYWOLF ACADEMY</small>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="主要導覽">
+        <a href="#lab" data-i18n="navExplore">探索</a>
+        <a href="#campus" data-i18n="navCampus">校園</a>
+        <a href="#studio" data-i18n="navStudio">練習室</a>
+        <a href="./encyclopedia.html" data-i18n="navEncyclopedia">百科</a>
+        <a href="./repertoire.html" data-i18n="navRepertoire">曲目星圖</a>
+        <a href="./intonation.html" data-i18n="navIntonation">音準冰鏡</a>
+        <a href="#course" data-i18n="navCourse">一對一課程</a>
+      </nav>
+
+      <div class="header-controls">
+        <button type="button" id="sa-open" class="ctrl-btn hide-xs" data-i18n="navSearch" aria-label="搜尋">⌕ 搜尋</button>
+        <select id="langSelect" class="ctrl-select" aria-label="Language 語言">
+          <option value="zh-Hant" selected>繁體中文</option>
+          <option value="zh-Hans">简体中文</option>
+          <option value="en">English</option>
+          <option value="ms">Bahasa Melayu</option>
+          <option value="id">Bahasa Indonesia</option>
+        </select>
+        <select id="mode" class="ctrl-select hide-xs" aria-label="場景效能">
+          <option value="auto" data-i18n="modeAuto">自動</option>
+          <option value="high" data-i18n="modeHigh">完整動效</option>
+          <option value="low" data-i18n="modeLow">輕量靜態</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Hero -->
+    <div id="hero" class="hero">
+      <canvas id="city" aria-hidden="true"></canvas>
+      <div class="hero-veil" aria-hidden="true"></div>
+      <canvas id="sa-sky" aria-hidden="true"></canvas>
+      <button type="button" id="orb" aria-label="轉動琉璃核心並演奏和弦"></button>
+
+      <label class="hero-time" for="sa-time-range">
+        <span data-i18n="heroTimeLabel">時刻</span>
+        <input id="sa-time-range" type="range" min="0" max="24" step="0.1" aria-label="Aetheria 晝夜時刻" />
+        <span id="sa-time-name">晨曦</span>
+      </label>
+
+      <div class="hero-copy" id="copy">
+        <span class="kicker" data-i18n="heroKicker">天狼學院　/　樂理教學與互動聲學工坊</span>
+        <h1 data-i18n="heroTitle">狩獵真理</h1>
+        <em class="hero-sub-en" data-i18n="heroSubEn">HUNT FOR TRUTH</em>
+        <p data-i18n="heroLead">兩個聲音，能讓你聽見第三種節奏嗎？
+走進 Aetheria，用耳朵驗證你的猜想。</p>
+        <div class="hero-actions">
+          <a href="#lab" class="btn btn-primary" id="start" data-i18n="heroCta">開始探索 ↓</a>
+          <a href="#guide" class="btn-link" data-i18n="heroGuide">第一次來？</a>
+        </div>
+      </div>
+
+      <div class="hero-caption" id="caption">AETHERIA　✧　晨曦</div>
+    </div>
+
+    <!-- Quick Access Ribbon -->
+    <div class="wrap">
+      <div class="quick-ribbon">
+        <span class="kicker" data-i18n="quickLabel">快速入口</span>
+        <a href="#keyboard" data-i18n="quickPiano">鋼琴與和弦</a>
+        <a href="#metronome" data-i18n="quickMetro">節拍器</a>
+        <a href="#fifths" data-i18n="quickFifths">五度圈</a>
+        <a href="#ear" data-i18n="quickEar">聽力測驗</a>
+        <a href="./repertoire.html" class="is-accent" data-i18n="quickRep">曲目星圖 ↗</a>
+        <a href="./intonation.html" class="is-accent" data-i18n="quickInt">音準冰鏡 ↗</a>
+      </div>
+    </div>
+
+    <!-- 2. 10-Landmark 3D Interactive Campus -->
+    <section class="section-block" id="campus" style="border-top:none; padding-top:46px;">
+      <div class="wrap">
+        <div class="campus-panel">
+          <span class="kicker" data-i18n="campusKicker">AETHERIA CAMPUS　/　十座建築</span>
+          <h2 style="font-size:clamp(28px,3.2vw,42px); margin-top:8px;" data-i18n="campusTitle">天狼校園</h2>
+          <p class="section-lead" data-i18n="campusLead">拖曳旋轉浮空群島，點擊任一建築前往對應的課程、實驗或駐院樂團。</p>
+          <div id="sa-campus-stage">
+            <div id="sa-mapbox" hidden>
+              <svg id="sa-map" viewBox="0 0 900 570" role="group" aria-label="天狼校園建築地圖"></svg>
+            </div>
+          </div>
+          <p id="sa-info" aria-live="polite" data-i18n="campusHintDefault">移到或點擊建築，看看裡面有什麼。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Acoustics Lab 01 -->
+    <section class="section-block" id="lab">
+      <div class="wrap duo">
+        <div>
+          <span class="kicker" data-i18n="labKicker">AETHERIA　/　聲學實驗 01</span>
+          <h2 style="font-size:clamp(26px,3vw,40px); margin:10px 0 14px;" data-i18n="labTitle">兩個長音，怎麼有了心跳？</h2>
+          <p class="section-lead" data-i18n="labLead">先聽 440 Hz，再加入 442 Hz。兩個聲波時而互相加強，時而抵消。你聽見的忽大忽小，叫做「拍頻」。</p>
+          <div class="row-flex" style="margin-top:22px;">
+            <button type="button" id="single" class="btn" data-i18n="labSingle">只聽 440 Hz</button>
+            <button type="button" id="both" class="btn btn-primary" data-i18n="labBoth">▶ 加入第二個音</button>
+            <button type="button" id="silence" class="btn" data-i18n="labStop">停止</button>
+          </div>
+          <p class="hint" id="labstate" role="status" data-i18n="labStateIdle">先調低音量。每次試聽 6 秒，播放中也能即時拖曳滑桿改變拍頻。</p>
+        </div>
+
+        <div id="scope">
+          <div class="row-between">
+            <small class="kicker" data-i18n="labScopeTitle">兩音合成振幅包絡 ／ 1 秒</small>
+            <strong id="rate">2 Hz 拍頻</strong>
+          </div>
+          <svg viewBox="0 0 500 138" role="img" aria-label="兩正弦波合成振幅包絡">
+            <defs>
+              <pattern id="scopeGrid" width="25" height="23" patternUnits="userSpaceOnUse">
+                <path d="M25 0H0V23" stroke="#89dfd6" stroke-opacity="0.18" fill="none" />
+              </pattern>
+            </defs>
+            <rect width="500" height="138" fill="url(#scopeGrid)" />
+            <path id="envelope" stroke="#89dfd6" fill="rgba(137,223,214,0.2)" stroke-width="2" />
+            <path d="M0 69H500" stroke="rgba(245,239,225,0.35)" />
+          </svg>
+          <label for="hz" class="row-between" style="font-size:13.5px;">
+            <span data-i18n="labSecondTone">第二個音</span>
+            <span id="freq" style="font-family:var(--font-mono);color:var(--brass-bright);">442 Hz</span>
+          </label>
+          <input id="hz" type="range" min="440" max="448" value="442" step="0.5" />
+          <div class="row-between">
+            <small class="hint" style="margin:0;" data-i18n="labSameTone">440 Hz 同音</small>
+            <small class="hint" style="margin:0;">448 Hz</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. First-Visit Guide -->
+    <section class="section-block" id="guide" style="padding:44px 0;">
+      <div class="wrap">
+        <span class="kicker" data-i18n="guideKicker">START HERE　/　初次訪客</span>
+        <h2 style="font-size:clamp(24px,2.8vw,36px); margin:8px 0 18px;" data-i18n="guideTitle">你想先弄懂什麼？</h2>
+        <div class="guide-list">
+          <a href="#third"><strong data-g-q="0">為什麼同一個和弦，改一個音就變了？</strong><span data-g-a="0">和弦入門與試聽 ↗</span></a>
+          <a href="#fifths"><strong data-g-q="1">怎麼知道一個調有哪些和弦？</strong><span data-g-a="1">轉動五度圈 ↗</span></a>
+          <a href="#metronome"><strong data-g-q="2">三拍子跟六拍子怎麼數？</strong><span data-g-a="2">重音與節拍 ↗</span></a>
+          <a href="#course"><strong data-g-q="3">會簡譜，怎麼跨到五線譜？</strong><span data-g-a="3">識譜與一對一教學 ↗</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 4-Tab Practice Studio -->
+    <section class="section-block" id="studio">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <span class="kicker" data-i18n="studioKicker">PRACTICE STUDIO　/　琉璃泛音引擎</span>
+            <h2 data-i18n="studioTitle">音樂練習室</h2>
+          </div>
+          <div class="tab-bar" id="tabs" role="tablist">
+            <button type="button" role="tab">鋼琴與和弦</button>
+            <button type="button" role="tab">節拍器</button>
+            <button type="button" role="tab">聽力測驗</button>
+            <button type="button" role="tab">五度圈</button>
+          </div>
+        </div>
+
+        <div id="explain" class="explain-box" hidden></div>
+
+        <!-- Tab 0: Piano & Chords -->
+        <div class="studio-panel" data-studio-panel="0">
+          <div class="row-between">
+            <div class="row-flex">
+              <select id="root" class="ctrl-select" aria-label="根音"></select>
+              <select id="quality" class="ctrl-select" aria-label="和弦種類">
+                <option>大三和弦</option>
+                <option>小三和弦</option>
+                <option>減三和弦</option>
+                <option>增三和弦</option>
+                <option>屬七和弦</option>
+              </select>
+              <strong id="status" class="chord-readout">C · E · G</strong>
+            </div>
+            <div class="row-flex">
+              <button type="button" id="arp" class="btn" data-i18n="btnArp">分解和弦</button>
+              <button type="button" id="block" class="btn btn-primary" data-i18n="btnBlock">▶ 合奏</button>
+            </div>
+          </div>
+          <div id="keys"></div>
+          <div class="row-between">
+            <span class="hint" style="margin:0;" data-i18n="pianoHint">青色為和弦音，點任一琴鍵可單獨試聽琉璃泛音。</span>
+            <span id="heard" class="hint" style="margin:0;font-family:var(--font-mono);color:var(--celadon);" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <!-- Tab 1: Metronome -->
+        <div class="studio-panel" data-studio-panel="1" hidden>
+          <div class="row-flex" style="align-items:center;">
+            <output id="bpm-output" class="metro-bpm">80</output>
+            <span class="kicker">BPM</span>
+            <button type="button" id="minus" class="btn">−</button>
+            <input id="bpm-range" type="range" min="30" max="240" value="80" aria-label="BPM" style="flex:1;min-width:140px;accent-color:var(--brass);" />
+            <button type="button" id="plus" class="btn">＋</button>
+            <select id="meter" class="ctrl-select" aria-label="拍號">
+              <option value="2/4">2/4</option>
+              <option value="3/4">3/4</option>
+              <option value="4/4" selected>4/4</option>
+              <option value="6/8">6/8</option>
+            </select>
+            <button type="button" id="tap" class="btn" data-i18n="btnTap">點按測速</button>
+            <button type="button" id="run" class="btn btn-primary" data-i18n="btnStart">開始</button>
+          </div>
+          <div class="dots"></div>
+          <div id="unit" class="hint"></div>
+        </div>
+
+        <!-- Tab 2: Ear Quiz -->
+        <div class="studio-panel" data-studio-panel="2" hidden>
+          <div class="row-between">
+            <h3 style="font-size:26px;" data-i18n="earTitle">聽辨大小三和弦</h3>
+            <strong id="points" class="chord-readout">答對 0 / 0</strong>
+          </div>
+          <p class="section-lead" data-i18n="earLead">先聽和弦，再選擇種類。每題可以重聽，只有第一次作答會計分。</p>
+          <div class="row-flex" style="margin:18px 0;">
+            <button type="button" id="ask" class="btn btn-primary" data-i18n="earAsk">▶ 出題</button>
+            <button type="button" id="again" class="btn" disabled data-i18n="earReplay">重聽</button>
+          </div>
+          <div id="answer" class="row-flex">
+            <button type="button" class="btn btn-celadon" disabled>大三和弦</button>
+            <button type="button" class="btn btn-celadon" disabled>小三和弦</button>
+          </div>
+          <div id="feedback" role="status" style="margin-top:14px;color:var(--brass-bright);font-weight:500;"></div>
+        </div>
+
+        <!-- Tab 3: Circle of Fifths -->
+        <div class="studio-panel" data-studio-panel="3" hidden>
+          <div class="duo" style="align-items:center;">
+            <div id="dial"><div id="centre"></div></div>
+            <div>
+              <span class="kicker">CIRCLE OF FIFTHS</span>
+              <h3 id="tonic" style="font-size:26px;margin:8px 0 12px;"></h3>
+              <p class="section-lead" data-i18n="circleDesc">從 C 大調順時針走一步到 G 大調多一個升記號；逆時針到 F 大調多一個降記號。點選七個順階三和弦聽聽張力。</p>
+              <p id="scale" class="scale-strip" style="margin:14px 0;"></p>
+              <div class="row-flex" id="diatonic" style="gap:8px;"></div>
+              <p class="hint" id="nowChord" aria-live="polite" style="margin:14px 0;"></p>
+              <button type="button" id="cadence" class="btn btn-primary" data-i18n="circleCadence">▶ 比較屬和弦與主和弦（V → I）</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 3 Mini-Lessons + Harmony Deep Dive -->
+    <section class="section-block" id="lessons">
+      <div class="wrap">
+        <span class="kicker" data-i18n="lessonsKicker">MINI LESSONS　/　三分鐘上手</span>
+        <h2 style="font-size:clamp(26px,3vw,40px);margin-top:8px;" data-i18n="lessonsTitle">音樂小課</h2>
+        <p class="section-lead" data-i18n="lessonsLead">每課只弄懂一件事，按下後會直接連動練習室示範。</p>
+        <div class="grid-3" style="margin-top:22px;">
+          <button type="button" class="lesson-card" data-lesson="0">
+            <span class="kicker" data-lc="0-0">01　和聲</span>
+            <strong data-lc="0-1">找到和弦的三音</strong>
+            <span class="hall-cta" data-lc="0-2">試聽 C 與 Cm ↗</span>
+          </button>
+          <button type="button" class="lesson-card" data-lesson="1">
+            <span class="kicker" data-lc="1-0">02　節奏</span>
+            <strong data-lc="1-1">找出三拍子的重拍</strong>
+            <span class="hall-cta" data-lc="1-2">跟著節拍器拍手 ↗</span>
+          </button>
+          <button type="button" class="lesson-card" data-lesson="2">
+            <span class="kicker" data-lc="2-0">03　聽力</span>
+            <strong data-lc="2-1">換個根音，還聽得出來嗎？</strong>
+            <span class="hall-cta" data-lc="2-2">挑戰大小三和弦 ↗</span>
+          </button>
+        </div>
+
+        <div class="duo" id="third" style="margin-top:46px;padding-top:38px;border-top:1px solid var(--line);">
+          <div>
+            <span class="kicker" data-i18n="thirdKicker">01　/　HARMONY</span>
+            <h3 style="font-size:clamp(24px,2.6vw,34px);margin:8px 0 14px;" data-i18n="thirdTitle">大三和弦與小三和弦差在哪裡？</h3>
+            <p class="section-lead" data-i18n="thirdLead">固定根音和五音，把大三和弦的三音降低半音，就得到同根音的小三和弦。以 C 為根音，C、E、G 變成 C、E♭、G。從 C 到三音的距離，由四個半音縮短為三個。</p>
+            <div class="row-flex" style="margin-top:18px;">
+              <button type="button" id="demoC" class="btn" data-i18n="thirdDemoC">▶ C 大三和弦</button>
+              <button type="button" id="demoCm" class="btn" data-i18n="thirdDemoCm">▶ C 小三和弦</button>
+            </div>
+          </div>
+          <div class="panel-card">
+            <h3 data-i18n="thirdTryTitle">試著把規則搬到 F 上</h3>
+            <p class="section-lead" style="margin-top:0;" data-i18n="thirdTryLead">F 大三和弦由 F、A、C 組成。如果只能移動一個音，哪一個音要移去哪裡？</p>
+            <details style="margin-top:14px;">
+              <summary style="cursor:pointer;color:var(--brass);" data-i18n="thirdTrySummary">對答案，再用鋼琴驗證</summary>
+              <p class="hint" style="margin:10px 0 12px;color:var(--text-muted);" data-i18n="thirdTryAns">將 A 降為 A♭，保留 F 與 C。先唱出 A 到 A♭ 的變化，再回到琴鍵比較。</p>
+              <button type="button" id="demoF" class="btn btn-celadon" data-i18n="thirdDemoF">▶ 比較 F 和 Fm</button>
+            </details>
+            <p class="hint" style="margin-top:18px;white-space:pre-line;" data-i18n="thirdCredit">課程講師 ／ 天狼納維斯 · 天狼學院
+示範採用琉璃泛音即時合成。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Three Dedicated Flagship Tool Halls -->
+    <section class="section-block" id="tools">
+      <div class="wrap">
+        <span class="kicker" data-i18n="toolsShowcaseKicker">FLAGSHIP TOOLS　/　學院實驗與典藏工具</span>
+        <h2 style="font-size:clamp(26px,3vw,42px);margin-top:8px;" data-i18n="toolsShowcaseTitle">三座跨頁互動殿堂</h2>
+        <p class="section-lead" data-i18n="toolsShowcaseLead">除了首頁實驗室，我們把最常被排練與教學使用的工具獨立成三大殿堂，與 5 語系即時同步。</p>
+        <div class="grid-3" id="tool-cards" style="margin-top:24px;"></div>
+      </div>
+    </section>
+
+    <!-- 8. Grade 1-8 1-on-1 Music Theory & Tuition Calculator -->
+    <section class="section-block" id="course">
+      <div class="wrap duo">
+        <div>
+          <span class="kicker" data-i18n="courseKicker">02　/　PRIVATE LESSONS</span>
+          <h2 style="font-size:clamp(28px,3.2vw,42px);margin:10px 0 14px;" data-i18n="courseTitle">一對一樂理課程</h2>
+          <p class="section-lead" data-i18n="courseLead">天狼納維斯為兒童、青少年與成人提供 Grade 1–8 樂理教學。你可以帶著考級目標來，也可以只為了解決讀譜、節奏或和聲上的困難。</p>
+
+          <h3 style="font-size:22px;margin:28px 0 8px;color:var(--parchment);" data-i18n="bridgeTitle">會讀簡譜，想開始看五線譜？</h3>
+          <p class="section-lead" style="margin-top:0;" data-i18n="bridgeLead">從熟悉的旋律開始。以 1=C 為例，先把 1、3、5 對到 C、E、G，再換成 1=F，看看同一組數字怎麼變成 F、A、C。接著把每個音放進五線譜。</p>
+          <div class="row-flex" style="margin-top:14px;">
+            <button type="button" id="bridgeC" class="btn btn-celadon" data-i18n="bridgeBtnC">▶ 聽 1=C（C–E–G）</button>
+            <button type="button" id="bridgeF" class="btn btn-celadon" data-i18n="bridgeBtnF">▶ 聽 1=F（F–A–C）</button>
+          </div>
+
+          <h3 style="font-size:22px;margin:30px 0 6px;color:var(--parchment);" data-i18n="calcTitle">試算單堂費用</h3>
+          <div class="calc-grid">
+            <label class="calc-field">
+              <span data-i18n="lblGrade">級別</span>
+              <select id="grade">
+                <option value="1">Grade 1</option>
+                <option value="2">Grade 2</option>
+                <option value="3">Grade 3</option>
+                <option value="4">Grade 4</option>
+                <option value="5">Grade 5</option>
+                <option value="6">Grade 6</option>
+                <option value="7">Grade 7</option>
+                <option value="8">Grade 8</option>
+              </select>
+            </label>
+            <label class="calc-field">
+              <span data-i18n="lblMins">時長</span>
+              <select id="mins">
+                <option value="30">30 分鐘</option>
+                <option value="60">60 分鐘</option>
+              </select>
+            </label>
+            <label class="calc-field">
+              <span data-i18n="lblRegion">地區</span>
+              <select id="region">
+                <option value="my">馬來西亞 (MYR)</option>
+                <option value="tw">台灣 (TWD)</option>
+              </select>
+            </label>
+          </div>
+          <output id="price" class="calc-output" aria-live="polite"></output>
+          <button type="button" id="draft" class="btn btn-primary" data-i18n="btnCopyDraft">複製詢課訊息草稿</button>
+          <p id="msg" class="draft-preview" hidden></p>
+
+          <!-- Placeholder Contact Channels -->
+          <div class="placeholder-panel" id="contact-placeholder">
+            <div class="placeholder-head">
+              <strong style="color:var(--parchment);" data-i18n="placeholderTitle">聯絡與報名管道（Placeholder 預留）</strong>
+              <span class="placeholder-badge" data-i18n="placeholderBadge">即將開放</span>
+            </div>
+            <p class="hint" style="margin:0;" data-i18n="placeholderDesc">目前正在整合學院正式網域與統一客服入口。下方為預留欄位，啟用後將可一鍵聯繫報名；現階段可先使用「複製詢課草稿」保存內容，或前往老師的公開社群。</p>
+            <div class="channel-list" id="placeholder-channels"></div>
+            <a href="https://twitter.com/NSWoofer" target="_blank" rel="noopener noreferrer" class="btn-link" data-i18n="placeholderX">前往老師的 X 帳號 ↗</a>
+          </div>
+        </div>
+
+        <div class="parchment-sheet">
+          <h3 data-i18n="tableTitle">Grade 1–8 每堂學費</h3>
+          <table>
+            <thead>
+              <tr>
+                <th rowspan="2" data-i18n="thGrade">級別</th>
+                <th colspan="2" data-i18n="thMY">馬來西亞 · MYR</th>
+                <th colspan="2" data-i18n="thTW">台灣 · TWD</th>
+              </tr>
+              <tr>
+                <th data-i18n="th30">30 分</th>
+                <th data-i18n="th60">60 分</th>
+                <th data-i18n="th30">30 分</th>
+                <th data-i18n="th60">60 分</th>
+              </tr>
+            </thead>
+            <tbody id="tuition-tbody"></tbody>
+          </table>
+          <p style="margin:14px 0 6px;" data-i18n="tableNote">兩地採獨立定價，教材及考試報名費另計。簡譜銜接課的時長與費用請另洽老師。</p>
+          <small data-i18n="tableSource">依天狼納維斯個人網站價目整理 · 印尼與國際學員歡迎另洽</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Resident Ensemble Prestige Section (MISOL Chamber Orchestra) -->
+    <section class="section-block" id="ensemble">
+      <div class="wrap">
+        <div class="ensemble-card">
+          <span class="kicker" data-i18n="ensembleKicker">RESIDENT ENSEMBLE　/　駐院樂團實績</span>
+          <h2 style="font-size:clamp(26px,3.2vw,42px);margin:10px 0 14px;" data-i18n="ensembleTitle">迷獸室內樂團 · MISOL Chamber Orchestra</h2>
+          <p class="section-lead" style="max-width:68ch;" data-i18n="ensembleLead">有趣的是，天狼學院（2023 年創立）其實比它的駐院樂團「年輕了七歲」。迷獸室內樂團創立於 2016 年 6 月 28 日，是全球第一個擁有完整常設組織、連續運作十年的 Furry Fandom 室內樂團，擁有 70 位常駐成員，跨足獸迷圈內與圈外舞台。</p>
+          <div class="stat-row" id="ensemble-stats"></div>
+          <div class="row-between">
+            <p class="hint" style="max-width:56ch;margin:0;" data-i18n="ensembleNote">天狼學院負責教學、聲學實驗與音樂工具研發；迷獸室內樂團則專注跨界演出與原創音樂會。雙品牌獨立運作、彼此滋養。</p>
+            <a href="https://phrodswlab.github.io/misolchamber/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="ensembleCta">造訪迷獸室內樂團官網 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Founder & Commission Estimator -->
+    <section class="section-block" id="director">
+      <div class="wrap duo">
+        <div>
+          <span class="kicker" data-i18n="directorKicker">03　/　NAVISK SKYWOOFER</span>
+          <h2 style="font-size:clamp(28px,3vw,42px);margin:10px 0 14px;" data-i18n="directorTitle">天狼納維斯</h2>
+          <p class="section-lead" data-i18n="directorLead">作曲家、音樂教育者、迷獸室內樂團創辦人暨指揮。課堂上，我喜歡先改動一個音，請學生說說自己聽見了什麼。等耳朵有了答案，再一起找出譜面上的原因。</p>
+          <div class="row-flex" style="margin-top:20px;gap:22px;">
+            <a href="https://sites.google.com/view/nswoofer/home" target="_blank" rel="noopener noreferrer" class="btn-link" data-i18n="directorSite">個人作品與委託條款 ↗</a>
+            <a href="https://www.youtube.com/c/NaviskSkywoofer/" target="_blank" rel="noopener noreferrer" class="btn-link" data-i18n="directorYt">YouTube 影音 ↗</a>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3 data-i18n="originTitle">天狼學院從哪裡開始？</h3>
+          <p class="section-lead" style="margin-top:0;font-size:15px;" data-i18n="originLead">2022 年，幾個人聚在一起上音樂課。2023 年，天狼學院正式成立。第一次公開講座來了比預期更多的人，今天我們把能親手試的小實驗、百科與排練工具全部搬到了線上。</p>
+          <p class="quote-proof" data-i18n="originQuote">狩獵真理
+「知識不是讀出來的，是玩出來的。」</p>
+          <details style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line);">
+            <summary style="cursor:pointer;color:var(--brass);font-weight:500;" data-i18n="commSummary">創作工坊 ／ 音樂委託估價</summary>
+            <p class="hint" style="margin:10px 0 12px;" data-i18n="commLead">60 秒內，鋼琴或獨奏 RM100／NT$700 起、電子音樂 RM120／NT$900 起、室內樂 RM160／NT$1,200 起、管弦樂 RM240／NT$1,800 起。</p>
+            <div class="calc-grid">
+              <label class="calc-field">
+                <span data-i18n="commLblKind">編制</span>
+                <select id="comm-kind">
+                  <option>鋼琴或獨奏</option>
+                  <option>電子音樂</option>
+                  <option>室內樂</option>
+                  <option>管弦樂</option>
+                </select>
+              </label>
+              <label class="calc-field">
+                <span data-i18n="commLblSecs">總秒數</span>
+                <input id="comm-secs" type="number" min="1" max="7200" value="60" />
+              </label>
+            </div>
+            <output id="comm-estimate" class="calc-output"></output>
+            <button type="button" id="comm-copy" class="btn btn-celadon" data-i18n="commCopyBtn">複製委託需求草稿</button>
+            <p class="hint" data-i18n="commNote">試算假設超出 60 秒後每開始 30 秒計一段。商用、急件與特殊編制另議，實際費用由創作者確認。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. FAQ -->
+    <section class="section-block" id="faq">
+      <div class="wrap" style="max-width:860px;">
+        <span class="kicker" data-i18n="faqKicker">FAQ　/　常見問題</span>
+        <h2 style="font-size:clamp(26px,3vw,40px);margin:8px 0 22px;" data-i18n="faqTitle">上課與工具常見問題</h2>
+        <div class="faq-list" id="faq-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span data-i18n="footerBrand">天狼學院 · SkyWolf Academy</span>
+      <div class="footer-links">
+        <a href="./encyclopedia.html" data-i18n="navEncyclopedia">百科</a>
+        <a href="./repertoire.html" data-i18n="navRepertoire">曲目星圖</a>
+        <a href="./intonation.html" data-i18n="navIntonation">音準冰鏡</a>
+        <a href="https://phrodswlab.github.io/misolchamber/" target="_blank" rel="noopener noreferrer">MISOL ↗</a>
+        <a href="./llms.txt">llms.txt</a>
+        <a href="#top" data-i18n="footerBackTop">回到頂部 ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="sa-find" aria-label="全站搜尋">
+    <input id="sa-q" type="search" placeholder="搜尋知識、課程、工具與 30 則百科…" autocomplete="off" />
+    <div id="sa-hits"></div>
+  </dialog>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

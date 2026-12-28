@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#050f16" />
+  <title>靜影書殿 · 曲目星圖｜天狼學院 SkyWolf Academy 反向曲目檢索</title>
+  <meta name="description" content="天狼學院（SkyWolf Academy）《靜影書殿》反向曲目檢索工具：勾選到場樂器、時長與公版／授權譜需求，即時計算可演清單、缺聲部頂替、拆組輪演，並直通經典版 IMSLP 與免費 MusicXML/MIDI。" />
+  <meta name="keywords" content="SkyWolf Academy, 迷獸室內樂團, Atrium Silentii, 靜影書殿, repertoire finder, reverse instrumentation finder, chamber music instrumentation, IMSLP classic, furry orchestra" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="靜影書殿 · 曲目星圖｜SkyWolf Academy" />
+  <meta property="og:description" content="勾選今晚到場的樂器與時長，立即算出可演曲目、缺聲部頂替與拆組輪演，直通經典版 IMSLP。" />
+  <meta property="og:image" content="./og-cover.jpg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050f16'/%3E%3Cpath d='M16 4 L18.5 13.5 L28 16 L18.5 18.5 L16 28 L13.5 18.5 L4 16 L13.5 13.5 Z' fill='%23dec18e'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+TC:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "SkyWolf Academy Atrium Silentii · Repertoire Atlas",
+    "alternateName": ["靜影書殿 · 曲目星圖", "SkyWolf Repertoire Finder"],
+    "applicationCategory": "MusicApplication",
+    "operatingSystem": "Web Browser",
+    "inLanguage": ["zh-Hant", "zh-Hans", "en", "ms", "id"],
+    "description": "Reverse instrumentation repertoire finder by SkyWolf Academy with missing-part rescue suggestions, split-ensemble planning, Circle of Fifths chord audition (Glass Harp & VSCO 2 CE strings), and direct IMSLP classic category intersection links.",
+    "author": {
+      "@type": "EducationalOrganization",
+      "name": "SkyWolf Academy"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- 頂部單列導覽 -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+              <path d="M14 2 L16.2 11.8 L26 14 L16.2 16.2 L14 26 L11.8 16.2 L2 14 L11.8 11.8 Z" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">天狼學院 · 靜影書殿</div>
+            <div class="brand-sub">Atrium Silentii · 反向曲目搜尋・缺人頂替・IMSLP 經典直通</div>
+          </div>
+        </div>
+
+        <nav class="header-actions" aria-label="主要操作">
+          <a href="./" id="back-main-link" class="back-home-link">← 返回天狼學院</a>
+          <a href="./intonation.html" id="to-intonation-link" class="back-home-link btn-text-hide">音準冰鏡</a>
+          <select id="langSelect" class="lang-select" aria-label="Language 語言">
+            <option value="zh-Hant" selected>繁體中文</option>
+            <option value="zh-Hans">简体中文</option>
+            <option value="en">English</option>
+            <option value="ms">Bahasa Melayu</option>
+            <option value="id">Bahasa Indonesia</option>
+          </select>
+          <button type="button" id="btn-open-setlist" class="btn btn-sage btn-sm">
+            <span>排練單</span>
+            <span id="setlist-badge" class="badge-count">0</span>
+          </button>
+          <button type="button" id="btn-open-guide" class="btn btn-sm btn-text-hide">譜源指南</button>
+          <button type="button" id="btn-open-settings" class="btn btn-sm btn-text-hide">規則與曲庫</button>
+          <button type="button" id="btn-theme" class="btn btn-sm btn-icon" aria-label="切換古籍羊皮紙模式" title="切換古籍羊皮紙模式">☀</button>
+          <button type="button" id="btn-reset" class="btn btn-ghost btn-sm btn-text-hide">重設</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- 1. Hero & Quick Scenarios -->
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-kicker">06　/　ATRIUM SILENTII · REPERTOIRE ATLAS</div>
+        <h1 id="hero-heading">今晚的靜影書殿，能奏響什麼？</h1>
+        <p class="hero-lead">勾選今天到場的樂器、時長與公版／授權譜需求，立即配對可演曲目、缺聲部頂替方案與拆組輪演，並直通經典版 IMSLP 與免費 MusicXML／MIDI。</p>
+        <div id="scenario-row" class="scenario-row" aria-label="快速情境預設"></div>
+      </section>
+
+      <!-- 2. 核心反向編制勾選器 -->
+      <section class="panel panel-pad" aria-label="到場樂器勾選器">
+        <div class="checklist-head">
+          <div class="checklist-title-wrap">
+            <span class="section-label">第一步：今天來了誰？</span>
+            <span class="section-hint">點樂器累加人數；切「≈ 可缺/頂替」代表「沒這個也沒關係」</span>
+          </div>
+          <div class="seg" role="group" aria-label="點選樂器模式">
+            <button type="button" id="tap-inc" class="active-inc">＋ 到場人數</button>
+            <button type="button" id="tap-opt">≈ 可缺/頂替</button>
+            <button type="button" id="tap-exc">✕ 硬排除</button>
+          </div>
+        </div>
+
+        <div class="chip-row" role="group" aria-label="樂器家族分類">
+          <button type="button" data-family="all" class="chip fam-btn is-active">全部</button>
+          <button type="button" data-family="弦樂" class="chip fam-btn">弦樂</button>
+          <button type="button" data-family="管樂" class="chip fam-btn">管樂</button>
+          <button type="button" data-family="鍵盤與撥弦" class="chip fam-btn">鍵盤撥弦</button>
+          <button type="button" data-family="民俗延伸" class="chip fam-btn">民俗延伸</button>
+        </div>
+
+        <div id="instrument-tile-grid" class="inst-grid"></div>
+
+        <!-- 第二步：時間 / 版權 / 難度 / 缺員容許 -->
+        <div class="constraint-bar">
+          <div class="field-block">
+            <label for="quick-dur" class="field-label">時間長短</label>
+            <select id="quick-dur" class="select-ctrl">
+              <option value="0">不限時長</option>
+              <option value="5">≤ 5 分鐘（安可/暖身）</option>
+              <option value="10">≤ 10 分鐘（短曲）</option>
+              <option value="15">≤ 15 分鐘</option>
+              <option value="25">≤ 25 分鐘</option>
+              <option value="40">≤ 40 分鐘</option>
+            </select>
+          </div>
+          <div class="field-block">
+            <label for="quick-lic" class="field-label">版權與譜源</label>
+            <select id="quick-lic" class="select-ctrl">
+              <option value="all">不限（公版 + 授權）</option>
+              <option value="pd">全球公版 (自由影印演出)</option>
+              <option value="free">含區域公版 (注意年限)</option>
+              <option value="xml">免費 XML/MIDI 可重編</option>
+              <option value="licensed">授權／租譜／購買</option>
+            </select>
+          </div>
+          <div class="field-block">
+            <label for="quick-diff" class="field-label">難度分級</label>
+            <select id="quick-diff" class="select-ctrl">
+              <option value="all">不限難度</option>
+              <option value="1">初階社團 / 混編友善</option>
+              <option value="2">中階愛樂</option>
+              <option value="3">進階專業</option>
+            </select>
+          </div>
+          <div class="field-block">
+            <label for="quick-missing" class="field-label">缺員與頂替</label>
+            <select id="quick-missing" class="select-ctrl">
+              <option value="0">0 缺口（可頂替）</option>
+              <option value="1" selected>最多缺 1 聲部</option>
+              <option value="2">最多缺 2 聲部</option>
+              <option value="3">最多缺 3 聲部</option>
+              <option value="exact">嚴格只看原編制</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 智慧自然語言輔助搜尋 -->
+        <div class="smart-bar-wrap">
+          <div class="smart-bar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="smart-query-input" type="search" autocomplete="off" aria-label="智慧關鍵字輸入" placeholder="也可以直接輸入（按 / 聚焦）：1支長笛、1把愛爾蘭哨笛、1架豎琴、2把小提琴、1把大提琴（沒中提琴沒關係）" />
+            <button type="button" id="btn-clear-query" class="clear-x hidden" aria-label="清除輸入">×</button>
+          </div>
+          <div id="stage-summary-dock" class="summary-dock hidden" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- 3. 進階視覺工具面板（置於結果清單上方，篩選後直接往下看結果） -->
+      <section class="panel studio-panel" aria-label="進階視覺工具與 IMSLP 分類樹">
+        <div class="studio-tabs-bar">
+          <div class="studio-tabs-scroll" role="tablist" aria-label="進階工具分頁">
+            <button type="button" role="tab" data-studio-tab="wheel" aria-selected="true" class="studio-tab is-active">
+              <span>五度圈與試聽</span>
+              <span id="tab-badge-key" class="tab-badge hidden"></span>
+            </button>
+            <button type="button" role="tab" data-studio-tab="sub" aria-selected="false" class="studio-tab">
+              <span>缺人救火矩陣</span>
+            </button>
+            <button type="button" role="tab" data-studio-tab="era" aria-selected="false" class="studio-tab">
+              <span>時期與規模</span>
+              <span id="tab-badge-era" class="tab-badge hidden"></span>
+            </button>
+            <button type="button" role="tab" data-studio-tab="origin" aria-selected="false" class="studio-tab">
+              <span>國籍與曲種</span>
+              <span id="tab-badge-origin" class="tab-badge hidden"></span>
+            </button>
+            <button type="button" role="tab" data-studio-tab="imslp_all" aria-selected="false" class="studio-tab">
+              <span>IMSLP 883 分類</span>
+              <span id="tab-badge-all" class="tab-badge hidden"></span>
+            </button>
+          </div>
+          <button type="button" id="btn-toggle-studio" class="btn btn-sm">
+            <span id="studio-toggle-label">展開五度圈・救火矩陣・IMSLP 883 分類</span>
+          </button>
+        </div>
+
+        <div id="studio-body" class="studio-body hidden">
+          <!-- 五度圈 + 琉璃 / VSCO 2 CE 試聽 -->
+          <div id="pane-wheel">
+            <div class="wheel-layout">
+              <svg id="circle-of-fifths-svg" viewBox="0 0 320 320" class="wheel-svg" role="img" aria-label="互動式五度圈"></svg>
+              <div style="display:flex;flex-direction:column;gap:12px">
+                <div>
+                  <div id="wheel-title-txt" style="font-size:14px;font-weight:700">點選星盤色塊篩選調性並試聽和弦色彩</div>
+                  <div id="wheel-sub-txt" style="font-size:12px;color:var(--text-muted);margin-top:2px">外圈大調、內圈關係小調；支援標準 A=442Hz、現代 A=440Hz 與巴洛克 A=415Hz。</div>
+                </div>
+                <div class="wheel-presets">
+                  <button type="button" data-kg="minor" class="preset-card kg-card"><div class="p-title">全部小調</div><div class="p-sub">深沉、戲劇張力</div></button>
+                  <button type="button" data-kg="major" class="preset-card kg-card"><div class="p-title">全部大調</div><div class="p-sub">明亮、舒展輕快</div></button>
+                  <button type="button" data-kg="dark" class="preset-card kg-card"><div class="p-title">暗色小調</div><div class="p-sub">Fm / F#m / Dm / Em</div></button>
+                  <button type="button" data-kg="whistle" class="preset-card kg-card"><div class="p-title">D 哨笛友善</div><div class="p-sub">D / G / A / Bm / Em</div></button>
+                </div>
+                <div class="timbre-row">
+                  <div class="seg" role="group" aria-label="試聽音色">
+                    <button type="button" id="timbre-glass" class="active-accent">✧ 琉璃泛音</button>
+                    <button type="button" id="timbre-vsco">♪ VSCO 2 CE 弦樂</button>
+                  </div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+                  <div class="seg" role="group" aria-label="基準音高">
+                    <button type="button" id="pitch-442" class="active-accent">A=442Hz</button>
+                    <button type="button" id="pitch-440">A=440Hz</button>
+                    <button type="button" id="pitch-415">415Hz</button>
+                  </div>
+                  <button type="button" id="btn-clear-key" class="btn btn-sm">清除調性</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 缺人救火矩陣 -->
+          <div id="pane-sub" class="hidden">
+            <div style="font-size:13.5px;font-weight:700;margin-bottom:4px">今晚哪種樂器臨時請假了？點一下看最佳補位方案</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">依音域重疊度、移調難易度與實務演出慣例排序（含官方替代版本）。</div>
+            <div id="sub-inst-chips" class="chip-row"></div>
+            <div id="sub-matrix-grid" class="sub-matrix-grid"></div>
+          </div>
+
+          <!-- 時期與規模 -->
+          <div id="pane-era" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+            <div>
+              <div class="field-label" style="margin-bottom:8px">音樂時期（IMSLP 完整 9 時期，全數皆有精選曲目）</div>
+              <div id="era-card-grid" class="era-grid"></div>
+            </div>
+            <div>
+              <div class="field-label" style="margin-bottom:8px">原編制人數</div>
+              <div id="size-card-grid" class="size-grid"></div>
+            </div>
+          </div>
+
+          <!-- 國籍與曲種 -->
+          <div id="pane-origin" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+            <div>
+              <div class="field-label" style="margin-bottom:8px">常用作曲家國籍 / 地區（與全分類庫雙向同步）</div>
+              <div id="country-card-grid" class="country-grid"></div>
+            </div>
+            <div>
+              <div class="field-label" style="margin-bottom:8px">音樂體裁 / 曲種</div>
+              <div id="genre-card-grid" class="genre-grid"></div>
+            </div>
+          </div>
+
+          <!-- IMSLP 全分類樹 -->
+          <div id="pane-imslp_all" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
+              <div id="imslp-tree-tabs" class="chip-row">
+                <button type="button" data-cat-tree="meta" class="chip cat-tree-btn is-info">版權與隱藏標籤</button>
+                <button type="button" data-cat-tree="archive" class="chip cat-tree-btn">館藏與數位打譜</button>
+                <button type="button" data-cat-tree="feat" class="chip cat-tree-btn">樂器 (198)</button>
+                <button type="button" data-cat-tree="worktype" class="chip cat-tree-btn">曲種 (341)</button>
+                <button type="button" data-cat-tree="special" class="chip cat-tree-btn">編制與特殊 (27)</button>
+                <button type="button" data-cat-tree="lang" class="chip cat-tree-btn">語言 (112)</button>
+                <button type="button" data-cat-tree="nation" class="chip cat-tree-btn">國籍/性別 (131)</button>
+                <button type="button" data-cat-tree="period" class="chip cat-tree-btn">時期 (9)</button>
+              </div>
+              <div class="seg">
+                <button type="button" id="cat-mode-inc" class="active-info">∩ 納入交集</button>
+                <button type="button" id="cat-mode-exc">− 原生排除</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+              <input id="imslp-cat-filter" type="search" autocomplete="off" class="input-ctrl" style="flex:1;min-width:220px" placeholder="過濾 883 個官方分類（如 sibley, wima, mutopia, holograph, missing, zheng, female...）" />
+              <span id="imslp-cat-count" style="font-size:11.5px;color:var(--text-muted)"></span>
+            </div>
+            <div id="imslp-all-grid" class="imslp-cat-wrap clamped"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 統一 IMSLP 經典版直通車（精簡常駐＋可展開進階選項） -->
+      <section class="bridge-panel" aria-label="IMSLP 經典版即時交集直通車">
+        <div class="bridge-top">
+          <div style="min-width:0;flex:1">
+            <div class="bridge-title">
+              <span>IMSLP 全站 26.5 萬+ 經典版交集直通</span>
+              <span id="imslp-ex-note" class="s-chip exc hidden" style="font-size:11px;padding:2px 8px">已套用原生 -Category 排除</span>
+            </div>
+            <div id="imslp-cat-pills" class="bridge-pills"></div>
+            <div id="imslp-nation-warn" class="hidden" style="margin-top:6px;font-size:11.5px;color:var(--warn)">提示：IMSLP 的國籍屬於「人物分類」，無法與樂器交集寫在同一條網址；請點右方「該國作曲家 ↗」或「Google 搜」。</div>
+          </div>
+          <div class="bridge-actions">
+            <a id="imslp-intersect-link" href="https://imslp.org/wiki/Category:Scores" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">直看經典曲目表 ↗</a>
+            <a id="imslp-exact-link" href="https://imslp.org/wiki/Category:Scores" target="_blank" rel="noopener noreferrer" class="btn btn-sage btn-sm hidden">原編制直達 ↗</a>
+            <a id="imslp-walker-link" href="https://imslp.org/wiki/Special:CategoryWalker/Scores/" target="_blank" rel="noopener noreferrer" class="btn btn-info btn-sm">CategoryWalker ↗</a>
+            <a id="imslp-relaxed-link" href="https://imslp.org/wiki/Category:Scores" target="_blank" rel="noopener noreferrer" class="btn btn-sm hidden">放寬一階</a>
+            <a id="imslp-country-link" href="https://imslp.org/wiki/Category:People_by_nationality" target="_blank" rel="noopener noreferrer" class="btn btn-sm hidden">該國作曲家 ↗</a>
+            <a id="imslp-google-link" href="https://www.google.com/search?q=site:imslp.org/wiki" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Google 搜</a>
+            <button type="button" id="btn-toggle-bridge" class="btn btn-sm" aria-expanded="false" aria-controls="bridge-extra">原典・分譜・網址 ▾</button>
+          </div>
+        </div>
+
+        <div id="bridge-extra" class="bridge-extra hidden">
+          <div class="chip-row">
+            <select id="imslp-pd-select" aria-label="IMSLP 公版過濾" class="select-ctrl" style="width:auto;min-height:30px;font-size:12px">
+              <option value="none">IMSLP 公版過濾：不限</option>
+              <option value="global">全球安全公版 (排除美歐非PD)</option>
+              <option value="us">美國公版 (PD-US)</option>
+              <option value="eu">歐盟 70 年公版 (PD-EU)</option>
+            </select>
+            <button type="button" data-quick-icat="Manuscripts" class="chip quick-icat-btn">手稿</button>
+            <button type="button" data-quick-icat="Urtext" class="chip quick-icat-btn">原典版</button>
+            <button type="button" data-quick-icat="Pages_with_First_Editions" class="chip quick-icat-btn">初版</button>
+            <button type="button" data-quick-icat="Pages_with_parts" class="chip quick-icat-btn">附分譜</button>
+            <button type="button" data-quick-icat="WIMA_files" class="chip quick-icat-btn">WIMA打譜</button>
+            <button type="button" data-quick-icat="Pages_with_Mutopia_scores" class="chip quick-icat-btn">Mutopia打譜</button>
+            <button type="button" data-quick-icat="Pages_with_arrangements" class="chip quick-icat-btn">附改編</button>
+            <button type="button" data-quick-icat="Recordings" class="chip quick-icat-btn">附錄音</button>
+            <a id="imslp-mutopia-link" href="https://www.mutopiaproject.org/" target="_blank" rel="noopener noreferrer" class="chip is-sage">Mutopia 免費 MIDI/Ly ↗</a>
+            <a id="imslp-openscore-link" href="https://musescore.com/openscore" target="_blank" rel="noopener noreferrer" class="chip is-sage">OpenScore 免費 XML ↗</a>
+          </div>
+
+          <div class="syntax-bar">
+            <code id="imslp-syntax-bar">https://imslp.org/wiki/Category:Scores</code>
+            <button type="button" id="btn-copy-imslp" class="btn btn-sm">複製網址</button>
+          </div>
+
+          <div class="clara-tip">
+            <strong>手機避開 clara.imslp.org 卡頓小抄：</strong>以上連結全部指向 <code>imslp.org/wiki/</code> 與 <code>index.php</code> 經典架構。若手機仍被強制導向 Clara 介面並要求登入，請在手機瀏覽器選單開啟「<strong>電腦版網站</strong>」或長按連結「<strong>在新分頁開啟</strong>」即可回到可瀏覽分類的舊版介面並使用免費下載。
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 拆組輪演建議 & 配對結果清單 -->
+      <section id="split-plan-panel" class="split-panel hidden" aria-live="polite"></section>
+
+      <section id="results-section" aria-label="推薦曲目清單" style="display:flex;flex-direction:column;gap:14px">
+        <div class="results-header">
+          <div>
+            <h2 class="results-title">
+              <span>今晚可演清單</span>
+              <span id="status-pill" class="status-pill">載入中</span>
+            </h2>
+            <div class="results-sub">含缺聲部救火建議、官方替代、移調／民俗調性防呆、琉璃／VSCO 和弦試聽與免費 XML/MIDI 來源</div>
+          </div>
+          <div class="results-controls">
+            <button type="button" id="btn-quick-print" class="btn btn-sm">列印清單</button>
+            <select id="f-sort" aria-label="排序方式" class="select-ctrl" style="width:auto;min-height:32px">
+              <option value="score">排序：匹配度優先</option>
+              <option value="dur_asc">排序：時長（短到長）</option>
+              <option value="diff_asc">排序：難度（易到難）</option>
+              <option value="year_asc">排序：年代（舊到新）</option>
+              <option value="year_desc">排序：年代（新到舊）</option>
+              <option value="composer">排序：作曲家 A–Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="fallback-banner" class="banner hidden"></div>
+        <div id="results-area" class="results-grid"></div>
+        <div id="results-more-bar" class="results-more-bar hidden"></div>
+
+        <!-- Option A: 天狼星編曲委託室 · Sirius Arrangement Desk -->
+        <section id="sirius-wish-panel" class="sirius-panel" aria-labelledby="sirius-title">
+          <div class="sirius-head">
+            <div>
+              <div id="sirius-kicker" class="sirius-kicker">✦ SIRIUS ARRANGEMENT DESK</div>
+              <h3 id="sirius-title" class="sirius-title">找不到這個編制的譜？向天狼星許願編曲</h3>
+              <p id="sirius-lead" class="sirius-lead">我們自動帶入您剛才選擇的樂器編制。選擇合適的評估或客製檔位後，一鍵複製委託草稿送交天狼星編曲團隊（不預扣款、透明公開時程）。</p>
+            </div>
+            <div id="sirius-inst-summary" class="sirius-inst-pill">目前編制：未指定樂器</div>
+          </div>
+
+          <div id="sirius-tiers-grid" class="sirius-tiers-grid" role="radiogroup" aria-label="編曲委託檔位"></div>
+
+          <div class="sirius-form-row">
+            <input id="sirius-wish-input" type="text" maxlength="160" class="input-ctrl" placeholder="想改編的曲名、風格、長度或調性備註（例如：想把久石讓改編成 2 把長笛＋大提琴，約 4 分鐘）" />
+            <div class="sirius-actions">
+              <button type="button" id="btn-copy-sirius-wish" class="btn btn-primary btn-sm">複製編曲許願草稿</button>
+              <a href="./#director" id="btn-sirius-contact" class="btn btn-sm">前往天狼學院聯絡區 ↗</a>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span id="footer-note-text">天狼學院 · 靜影書殿（Atrium Silentii）— 離線友善反向曲目檢索・版權狀態僅供排練參考，公開演出請以當地著作權法與原出版品為準。</span>
+      <div style="margin-top:8px">
+        <a href="./">返回天狼學院</a> ·
+        <a href="./encyclopedia.html">音樂百科</a> ·
+        <a href="./intonation.html" id="footer-intonation-link">北音雪原 · 音準冰鏡</a> ·
+        <a href="https://imslp.org/wiki/Category:Scores" target="_blank" rel="noopener noreferrer">IMSLP</a> ·
+        <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener noreferrer">Mutopia Project</a> ·
+        <a href="https://www.cpdl.org/" target="_blank" rel="noopener noreferrer">CPDL</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 遮罩 -->
+  <div id="overlay" class="backdrop hidden"></div>
+
+  <!-- 排練單 Drawer -->
+  <aside id="setlist-drawer" class="drawer" aria-label="排練與音樂會曲單" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>排練／音樂會曲單</h2>
+      <button type="button" id="btn-close-setlist" class="btn btn-sm">關閉</button>
+    </div>
+    <div id="setlist-body" class="drawer-body"></div>
+    <div class="drawer-foot">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" id="btn-copy-tinycert" class="btn btn-tinycert btn-sm">複製《迷你獸樂會》提案草稿</button>
+        <button type="button" id="btn-copy-md" class="btn btn-sage btn-sm">複製 Markdown</button>
+        <button type="button" id="btn-print-setlist" class="btn btn-sm">列印 / PDF</button>
+      </div>
+      <button type="button" id="btn-clear-setlist" class="btn btn-danger btn-sm">清空</button>
+    </div>
+  </aside>
+
+  <!-- 進階設定 / 自訂曲庫 / 譜源指南 Drawer -->
+  <aside id="settings-drawer" class="drawer" aria-label="規則、自訂曲庫與譜源指南" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>規則、曲庫與譜源指南</h2>
+      <button type="button" id="btn-close-settings" class="btn btn-sm">關閉</button>
+    </div>
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" data-drawer-tab="rules" class="chip is-active">配對規則與匯出</button>
+      <button type="button" data-drawer-tab="custom" class="chip">自訂曲庫</button>
+      <button type="button" data-drawer-tab="guide" class="chip">Clara / XML / 租譜指南</button>
+    </div>
+    <div class="drawer-body">
+      <!-- Rules Tab -->
+      <div id="dtab-rules" style="display:flex;flex-direction:column;gap:12px">
+        <div class="d-card">
+          <h3>配對演算法規則</h3>
+          <div class="form-grid-2">
+            <div class="field-block">
+              <label for="f-match-mode" class="field-label">配對模式</label>
+              <select id="f-match-mode" class="select-ctrl">
+                <option value="flex">彈性含樂器頂替</option>
+                <option value="exact">只看嚴格原編制</option>
+              </select>
+            </div>
+            <div class="field-block">
+              <label for="f-missing" class="field-label">容許硬缺口</label>
+              <select id="f-missing" class="select-ctrl">
+                <option value="0">0 人（全覆蓋）</option>
+                <option value="1" selected>最多缺 1 聲部</option>
+                <option value="2">最多缺 2 聲部</option>
+                <option value="3">最多缺 3 聲部</option>
+              </select>
+            </div>
+          </div>
+          <label class="check-row"><input type="checkbox" id="f-no-transpose" /><span>排除移調樂器（單簧管、法國號）</span></label>
+          <label class="check-row"><input type="checkbox" id="f-official-alt" /><span>只看附官方替代聲部的作品</span></label>
+          <label class="check-row"><input type="checkbox" id="f-soft-fallback" checked /><span>零命中時自動顯示近似推薦</span></label>
+        </div>
+
+        <div class="d-card">
+          <h3>分享與資料備份</h3>
+          <p>所有狀態皆寫入網址 Hash，可一鍵丟給團員群組；自訂曲庫支援 JSON 匯出／匯入。</p>
+          <div style="display:flex;flex-wrap:wrap;gap:7px">
+            <button type="button" id="btn-share" class="btn btn-info btn-sm">複製條件網址</button>
+            <button type="button" id="btn-export-all" class="btn btn-sage btn-sm">匯出曲庫 JSON</button>
+            <label class="btn btn-sm" style="cursor:pointer">
+              匯入 JSON
+              <input type="file" id="input-import-json" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Tab -->
+      <div id="dtab-custom" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+        <form id="custom-work-form" class="d-card">
+          <h3>新增自訂／社團譜庫曲目</h3>
+          <div class="form-grid-2">
+            <input id="cw-title" class="input-ctrl" required placeholder="曲名 *" />
+            <input id="cw-composer" class="input-ctrl" required placeholder="作曲家 / 編曲者 *" />
+          </div>
+          <div class="form-grid-3">
+            <select id="cw-era" class="select-ctrl">
+              <option value="Ancient">古代</option><option value="Medieval">中世紀</option><option value="Renaissance">文藝復興</option><option value="Baroque">巴洛克</option><option value="Classical">古典</option><option value="Romantic">浪漫</option><option value="Early20th">20世紀初</option><option value="Modern" selected>現代/原創</option><option value="Carnatic">卡納提克</option>
+            </select>
+            <select id="cw-key" class="select-ctrl"></select>
+            <input id="cw-dur" class="input-ctrl" type="number" min="1" max="180" value="5" placeholder="分鐘" />
+          </div>
+          <div class="form-grid-2">
+            <select id="cw-country" class="select-ctrl"></select>
+            <select id="cw-genre" class="select-ctrl"></select>
+          </div>
+          <div class="form-grid-2">
+            <select id="cw-lic" class="select-ctrl">
+              <option value="pd">全球公版 (PD)</option>
+              <option value="regional">區域公版／注意年限</option>
+              <option value="cc">創用 CC 開放</option>
+              <option value="licensed">授權／租譜／購買</option>
+            </select>
+            <select id="cw-diff" class="select-ctrl">
+              <option value="1">初階社團</option>
+              <option value="2" selected>中階愛樂</option>
+              <option value="3">進階專業</option>
+            </select>
+          </div>
+          <label class="check-row"><input type="checkbox" id="cw-xml" /><span>已有可自由編曲的 MusicXML / MIDI 檔</span></label>
+          <div>
+            <div class="field-label" style="margin-bottom:6px">編制人數（至少選 1 種）*</div>
+            <div id="form-part-picker" class="form-part-grid"></div>
+          </div>
+          <input id="cw-pub" class="input-ctrl" placeholder="出版社 / 譜庫備註（選填）" />
+          <input id="cw-url" class="input-ctrl" type="url" placeholder="樂譜連結（選填 https://...）" />
+          <input id="cw-note" class="input-ctrl" placeholder="簡短排練備註（選填）" />
+          <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start">加入本地曲庫</button>
+        </form>
+
+        <div class="d-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 style="margin:0">已儲存的自訂曲目</h3>
+            <span id="custom-count-label" style="font-size:12px;color:var(--text-muted)">0 首</span>
+          </div>
+          <div id="custom-works-list" style="display:flex;flex-direction:column;gap:7px"></div>
+        </div>
+      </div>
+
+      <!-- Escape Guide Tab -->
+      <div id="dtab-guide" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+        <div class="d-card">
+          <h3>1. 避開 clara.imslp.org 手機卡頓與登入牆</h3>
+          <ul>
+            <li>本工具的所有 IMSLP 按鈕皆直連 <code>imslp.org/wiki/</code> 與 <code>index.php?title=Category:...&amp;intersect=...</code> 經典頁面，並已修正真實 <code>For_...</code> 樂器排序（如豎琴與吉他位於弦樂前、低音管在法國號前）。</li>
+            <li>若手機仍自動轉址至 <code>clara.imslp.org</code>，可在瀏覽器選單勾選「<strong>切換為電腦版網站</strong>」或長按連結「<strong>在新分頁開啟</strong>」返回舊版 Wiki。</li>
+            <li>若看到 <code>Pages_with_missing_scores</code>，可在本頁分類樹點「− 原生排除」直接避開缺譜空頁。</li>
+          </ul>
+        </div>
+
+        <div class="d-card">
+          <h3>2. 繞過 MuseScore 付費牆：免費可重編 XML / MIDI / LilyPond</h3>
+          <ul>
+            <li><a href="https://musescore.com/openscore" target="_blank" rel="noopener noreferrer">OpenScore (CC0 公版數位化)</a>：大量弦樂四重奏、歌曲與交響曲，可直接合法重編與匯出。</li>
+            <li><a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener noreferrer">Mutopia Project</a>：免費 PDF、MIDI 與 LilyPond 原始碼（可轉 MusicXML）。</li>
+            <li><a href="https://www.cpdl.org/" target="_blank" rel="noopener noreferrer">CPDL 合唱公版譜庫</a>：4 萬+ 合唱與聲樂作品，常附 MIDI / Finale / MusicXML / Sibelius 檔。</li>
+            <li><a href="https://www.musicxml.com/music-in-musicxml/" target="_blank" rel="noopener noreferrer">MusicXML 官方開放資源目錄</a>：收錄古樂、民謠、莫札特奏鳴曲等學術級開放 XML。</li>
+          </ul>
+        </div>
+
+        <div class="d-card">
+          <h3>3. David Daniels 式版權與租譜速查（常見授權出版社）</h3>
+          <p>決定曲目後，若標示「區域公版」或「授權／需購租譜」，請先確認以下 3 件事：<strong>作曲家逝世年限</strong>、<strong>編曲/校訂版權（Urtext 版面權通常為 25–50 年）</strong>、<strong>演出分譜來源</strong>。</p>
+          <ul>
+            <li><a href="https://www.boosey.com/" target="_blank" rel="noopener noreferrer">Boosey &amp; Hawkes</a>：巴爾托克、史特拉汶斯基、柯普蘭、布瑞頓等大型租譜主力。</li>
+            <li><a href="https://www.schott-music.com/" target="_blank" rel="noopener noreferrer">Schott Music</a>：武滿徹、亨德密特、李蓋蒂等現代室內樂與管弦。</li>
+            <li><a href="https://www.wisemusicclassical.com/" target="_blank" rel="noopener noreferrer">Wise Music Classical</a>（整合 G. Schirmer / Chester / Novello / Alphonse Leduc）：Barber、Poulenc、Ibert、Arnold。</li>
+            <li><a href="https://www.baerenreiter.com/" target="_blank" rel="noopener noreferrer">Bärenreiter 騎熊士</a> &amp; <a href="https://www.breitkopf.com/" target="_blank" rel="noopener noreferrer">Breitkopf &amp; Härtel</a>：權威原典版與租譜分譜。</li>
+            <li><a href="https://www.henry-lemoine.com/" target="_blank" rel="noopener noreferrer">Editions Henry Lemoine</a>：Piazzolla 探戈系列與法國長笛/吉他室內樂。</li>
+            <li><a href="https://daniels-orchestral.com/" target="_blank" rel="noopener noreferrer">Daniels’ Orchestral Music Online</a>：管弦樂團總譜編制與時長標準索引。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 列印專用區 & Toast -->
+  <div id="print-sheet" class="print-sheet"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/repertoire/repertoireApp.js"></script>
+</body>
+</html>
