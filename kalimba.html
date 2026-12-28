@@ -47,6 +47,7 @@
       </div>
       <div class="sw-topbar-right">
         <select id="demoSelect" class="ctrl-select hide-md" aria-label="示範曲目">
+          <option value="glaze_nocturne">琉璃七環夜曲 (F 自然小調 · 星晶)</option>
           <option value="breeze">微風迴廊 (C 大調)</option>
           <option value="moonlight">月夜微光 (A 自然小調)</option>
           <option value="starbox">星辰八音盒 (G 大調)</option>
@@ -116,6 +117,7 @@
           <div id="scrubberTrack" class="scrubber-track" aria-label="播放進度條">
             <div id="scrubberFill" class="scrubber-fill"></div>
           </div>
+          <span id="kaStatsPill" class="time-readout" style="color:var(--jade);" hidden></span>
           <span id="waitPill" class="wait-pill" data-chrome="kaWaitPrompt">等待按下亮起琴鍵…</span>
         </div>
         <div class="stage-scroll">
@@ -180,6 +182,9 @@
         <div class="ctrl-group" style="margin-top:8px; flex-wrap:wrap;">
           <button id="applyScoreBtn" class="btn gold-active" type="button" data-chrome="kaApply">套用至 Roll</button>
           <button id="copyScoreBtn" class="btn" type="button" data-chrome="kaCopy">複製樂譜</button>
+          <button id="exportTxtBtn" class="btn" type="button" data-chrome="btnExportTxt">匯出 .txt</button>
+          <label class="btn" for="importTxtInput" style="cursor:pointer; display:inline-flex; align-items:center;" data-chrome="btnImportTxt">匯入 .txt</label>
+          <input id="importTxtInput" type="file" accept=".txt,text/plain" hidden />
           <button id="clearScoreBtn" class="btn" type="button" data-chrome="btnClear">清除</button>
           <span id="parseStatusReadout" class="ctrl-label" style="color:var(--jade);">就緒</span>
         </div>
@@ -281,6 +286,20 @@
             <option value="just">純律 (Just)</option>
             <option value="pythag">三分損益／五度律</option>
           </select>
+        </div>
+        <p class="ctrl-label" style="margin:8px 0 0; opacity:0.85;">Web MIDI：支援 <code>CC64</code> 延音踏板模擬顫音孔 Wah-Wah 及 MIDI Out 輸出。</p>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-chrome="shareCardTitle">分享、報告與生態互連</h3>
+        <div class="ctrl-group" style="flex-wrap:wrap; margin-bottom:10px;">
+          <button id="kaShareBtn" class="btn gold-active" type="button" data-chrome="btnShareUrl">複製分享連結</button>
+          <button id="kaCardBtn" class="btn jade-active" type="button" data-chrome="btnExportCard">匯出練習圖卡 PNG</button>
+        </div>
+        <div class="ctrl-group" style="flex-wrap:wrap;">
+          <a class="btn" href="./intonation.html" data-chrome="ecoIntonation">音準冰鏡（校音）</a>
+          <a class="btn" href="./repertoire.html" data-chrome="ecoRepertoire">曲目星圖（重奏）</a>
+          <a class="btn" href="./encyclopedia.html" data-chrome="ecoEncyclopedia">音樂百科（樂理）</a>
         </div>
       </div>
     </div>

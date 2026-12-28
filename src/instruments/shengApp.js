@@ -2,6 +2,7 @@ import './studioChrome.css';
 import './sheng.css';
 import { initStudioChrome, CHROME_I18N, getSavedLang, loadPrefs, savePrefs } from './studioChrome.js';
 import { createConcertIR, midiToFreqTemperament } from './acoustics.js';
+import { copyShareUrl, decodeShareHash, exportPracticeCardPng, sendMidiOutNote } from './studioShare.js';
 
 /* ============================================================================
    WolfSheng Studio · v1.0 | 天狼虛擬笙工作室
@@ -133,6 +134,7 @@ const state = {
   soundingVoices: new Map(),
   // Active tongue interval timers
   tongueTimer: null,
+  notesPlayed: 0,
   // Sho cluster active id
   activeClusterId: null,
   // Recording
@@ -421,6 +423,8 @@ const audio = {
     osc2.start(now);
     chiffSrc.start(now);
     lfo.start(now);
+    state.notesPlayed++;
+    sendMidiOutNote(window.__swShMidi, midi, Math.round(pressure * 115), true, 0);
 
     this.voices.set(midi, {
       osc, osc2, chiffSrc, lfo, envGain, modGain, lfoGainAmp, lfoGainPitch, pipeFilter, freq, brightMult
@@ -826,7 +830,7 @@ function renderShoStarlines() {
   const star = document.getElementById('shengStarLayer');
   if (!star) return;
   star.innerHTML = '';
-  if (state.model !== 'sho17' || !state.activeClusterId) return;
+  if (state.model !== 'sho17' || !shouldAirFlow()) return;
   const active = Array.from(state.sealedPipes)
     .map(pid => state.pipeMap.get(pid))
     .filter(p => p && !p.mute)
@@ -947,6 +951,7 @@ function syncAllSoundingVoices() {
     el.classList.toggle('harmony-sounding', Boolean(info && info.isHarmony));
     if (info && !info.isHarmony) activeNames.push(midiToName(p.midi, useFlat));
   });
+  renderShoStarlines();
 
   // Update readout
   const readout = document.getElementById('lastNoteDisplay');
@@ -1089,6 +1094,7 @@ window.addEventListener('keyup', (e) => {
 // Web MIDI API
 if (navigator.requestMIDIAccess) {
   navigator.requestMIDIAccess().then(midiAccess => {
+    window.__swShMidi = midiAccess;
     const bind = () => {
       let cnt = 0;
       midiAccess.inputs.forEach(inp => {
@@ -1097,26 +1103,35 @@ if (navigator.requestMIDIAccess) {
           const [st, d1, d2] = msg.data;
           const cmd = st & 0xf0;
           if (cmd === 0x90 && d2 > 0) {
+            state.notesPlayed++;
             const p = state.pipes.find(x => !x.mute && x.midi === d1);
             if (p) { state.sealedPipes.add(p.id); syncAllSoundingVoices(); }
             else audio.startVoice(d1, 0, d2 / 127);
+            sendMidiOutNote(window.__swShMidi, d1, d2, true, 0);
           } else if (cmd === 0x80 || (cmd === 0x90 && d2 === 0)) {
             const p = state.pipes.find(x => !x.mute && x.midi === d1);
             if (p) { state.sealedPipes.delete(p.id); syncAllSoundingVoices(); }
             else audio.stopVoice(d1);
+            sendMidiOutNote(window.__swShMidi, d1, 0, false, 0);
           } else if (cmd === 0xb0 && (d1 === 2 || d1 === 1)) {
-            // CC2 Breath Controller or CC1 Mod Wheel
             state.breathPressure = Math.max(0.2, d2 / 127);
             document.getElementById('breathSlider').value = Math.round(state.breathPressure * 100);
             document.getElementById('breathVal').textContent = `${Math.round(state.breathPressure * 100)}%`;
             audio.updateLivePressure();
+          } else if (cmd === 0xb0 && d1 === 64) {
+            // CC64 Sustain pedal doubles as breath pedal in manual mode!
+            if (state.airMode === 'manual') {
+              state.manualBlowing = d2 >= 64;
+              syncAllSoundingVoices();
+            }
           }
         };
       });
       const badge = document.getElementById('midiBadge');
       const txt = document.getElementById('midiText');
       badge.classList.toggle('connected', cnt > 0);
-      txt.textContent = cnt > 0 ? `MIDI 已連接 (${cnt})` : 'MIDI 待命';
+      const d = CHROME_I18N[getSavedLang()] || CHROME_I18N['zh-Hant'];
+      txt.textContent = cnt > 0 ? `MIDI (${cnt})` : d.midiIdle;
     };
     bind();
     midiAccess.onstatechange = bind;
@@ -1127,6 +1142,14 @@ if (navigator.requestMIDIAccess) {
    8. THREE BUILT-IN DEMO PERFORMANCES (示範曲)
    ============================================================================ */
 const DEMOS = {
+  boreale_intro: {
+    model: 'sho17', harmony: 'solo', artic: 'plain', bpm: 58,
+    events: [
+      [0, 4.2, 69], [0, 4.2, 74], [0, 4.2, 81],
+      [2.2, 2.0, 76], [4.2, 4.2, 71], [4.2, 4.2, 78], [4.2, 4.2, 83],
+      [6.2, 2.2, 74], [8.4, 4.8, 69], [8.4, 4.8, 74], [8.4, 4.8, 76], [8.4, 4.8, 81], [8.4, 4.8, 86]
+    ]
+  },
   phoenix: {
     model: 'round21', harmony: 'golden3', artic: 'plain', bpm: 96,
     // [startBeat, durBeats, midi]
@@ -1595,11 +1618,60 @@ function wireShengPrefsAndDeck() {
     document.getElementById('latchToggle')?.click();
     latchDeck.classList.toggle('is-held', state.latchOn);
   });
+
+  // P3: Shareable Config URL
+  document.getElementById('shShareBtn')?.addEventListener('click', async () => {
+    const d = CHROME_I18N[getSavedLang()] || CHROME_I18N['zh-Hant'];
+    await copyShareUrl({
+      model: state.model, a4: state.a4, temp: state.temperament,
+      rev: state.reverb, harm: state.harmony, lbl: state.labelMode,
+    });
+    showToast(d.copiedUrlToast);
+  });
+
+  // P3: 1200×680 Practice Card PNG
+  document.getElementById('shCardBtn')?.addEventListener('click', () => {
+    const d = CHROME_I18N[getSavedLang()] || CHROME_I18N['zh-Hant'];
+    const modelName = state.model === 'sho17' ? d.shMod17 : state.model === 'keyed36' ? d.shMod36 : d.shMod21;
+    const ok = exportPracticeCardPng({
+      title: 'WolfSheng Studio',
+      relic: d.shPlaqueTitle,
+      subtitle: `${modelName} · 1 = ${ROOT_NAMES[state.rootPc]}`,
+      stats: [
+        ['PIPES SOUNDED', state.notesPlayed],
+        ['CONCERT A4', `${state.a4} Hz`],
+        ['TEMPERAMENT', state.temperament.toUpperCase()],
+        ['REVERB', state.reverb.toUpperCase()],
+      ],
+      filename: `SkyWolf-Sheng-${state.model}.png`,
+      accent: '#89dfd6',
+    });
+    if (ok) showToast(d.cardSavedToast);
+  });
+}
+
+function applyShengShareHash() {
+  const cfg = decodeShareHash();
+  if (!cfg) return;
+  if (cfg.model && ['round21', 'keyed36', 'sho17'].includes(cfg.model)) switchModel(cfg.model);
+  if (cfg.a4 && [440, 442].includes(Number(cfg.a4))) {
+    state.a4 = Number(cfg.a4);
+    const el = document.getElementById('pitchRefSelect'); if (el) el.value = String(state.a4);
+  }
+  if (cfg.temp && ['auto', '12tet', 'just', 'pythag'].includes(cfg.temp)) {
+    state.temperament = cfg.temp;
+    const el = document.getElementById('temperamentSelect'); if (el) el.value = cfg.temp;
+  }
+  if (cfg.rev && ['room', 'hall', 'temple'].includes(cfg.rev)) {
+    state.reverb = cfg.rev;
+    const el = document.getElementById('reverbSelect'); if (el) el.value = cfg.rev;
+  }
 }
 
 function bootSheng() {
   initUI();
   applyShengPrefs();
+  applyShengShareHash();
   wireShengPrefsAndDeck();
   initStudioChrome({
     kbdHintKey: 'shKbdHint',

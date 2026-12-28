@@ -2,6 +2,7 @@ import './studioChrome.css';
 import './dulcimer.css';
 import { initStudioChrome, CHROME_I18N, getSavedLang, loadPrefs, savePrefs } from './studioChrome.js';
 import { createConcertIR, midiToFreqTemperament } from './acoustics.js';
+import { copyShareUrl, decodeShareHash, exportPracticeCardPng, sendMidiOutNote } from './studioShare.js';
 
 /* ============================================================================
    WolfDulcimer Studio · v1.5 Master
@@ -159,6 +160,8 @@ const state = {
   pedalHeld: false,
   shiftHeld: false,
   showMallets: true,
+  handColorMode: false,
+  notesPlayed: 0,
   tuneMode: false,
   activePreset: 'orig',
   a4: 442,
@@ -866,7 +869,7 @@ function renderBoard() {
     const isTonic = scaleArr && relPc === 0;
 
     const g = createSvg('g', {
-      class: `course-group${!inScale ? ' scale-dim' : ''}${isTonic ? ' scale-tonic' : ''}${state.tuneMode ? ' tune-target' : ''}${state.slideMode ? ' slide-cursor' : ''}`,
+      class: `course-group ${c.x < 560 ? 'hand-L' : 'hand-R'}${!inScale ? ' scale-dim' : ''}${isTonic ? ' scale-tonic' : ''}${state.tuneMode ? ' tune-target' : ''}${state.slideMode ? ' slide-cursor' : ''}`,
       'data-id': c.id,
       'data-midi': effMidi
     });
@@ -1164,6 +1167,9 @@ function strikeCourse(course, opts = {}) {
   const voice = audio.playNote(effMidi, {
     velocity: vel, pan, mallet, brightOffset: opts.brightOffset ?? 1.0, bridgeSide: course.side
   });
+  state.notesPlayed++;
+  sendMidiOutNote(window.__swYqMidi, effMidi, vel, true, 0);
+  setTimeout(() => sendMidiOutNote(window.__swYqMidi, effMidi, 0, false, 0), 220);
   triggerCourseVisuals(course, hand, vel, opts.isBounce);
   updateNoteReadout(effMidi, course.bridgeLabel, vel);
 
@@ -1359,19 +1365,26 @@ function playMidiOnBoard(midi, vel = 100, extra = {}) {
 
 if (navigator.requestMIDIAccess) {
   navigator.requestMIDIAccess().then(midiAccess => {
+    window.__swYqMidi = midiAccess;
     const bindInputs = () => {
       let count = 0;
       midiAccess.inputs.forEach(input => {
         count++;
         input.onmidimessage = (msg) => {
           const [status, d1, d2] = msg.data;
-          if ((status & 0xf0) === 0x90 && d2 > 0) playMidiOnBoard(d1, d2);
+          const cmd = status & 0xf0;
+          if (cmd === 0x90 && d2 > 0) playMidiOnBoard(d1, d2);
+          else if (cmd === 0xb0 && d1 === 64) {
+            state.pedalHeld = d2 >= 64;
+            if (state.damperMode === 'instant' && d2 >= 64) audio.dampAll();
+          }
         };
       });
       const badge = document.getElementById('midiBadge');
       const txt = document.getElementById('midiText');
       badge.classList.toggle('connected', count > 0);
-      txt.textContent = count > 0 ? `MIDI 已連接 (${count})` : 'MIDI 待命';
+      const d = CHROME_I18N[getSavedLang()] || CHROME_I18N['zh-Hant'];
+      txt.textContent = count > 0 ? `MIDI (${count})` : d.midiIdle;
     };
     bindInputs();
     midiAccess.onstatechange = bindInputs;
@@ -1434,6 +1447,16 @@ function renderPitchMap() {
    10. BUILT-IN DEMOS (4 PIECES SHOWCASING MASTER TECHNIQUES)
    ============================================================================ */
 const DEMOS = {
+  aetheria_bell: {
+    inst: 'yq', preset: 'D', mallet: 'soft', bpm: 84,
+    notes: [
+      [0, 50, 96], [0, 62, 92], [0.75, 69, 98], [1.5, 74, 108, { roll: 6 }],
+      [3.5, 71, 88], [4, 69, 96], [4.75, 66, 90], [5.5, 62, 104, { forceChanshu: true }],
+      [7, 50, 94], [7.5, 57, 90], [8, 69, 96], [8.5, 74, 102], [9, 78, 108],
+      [9.5, 81, 114, { roll: 7 }], [12, 78, 96], [12.5, 74, 98], [13, 69, 92],
+      [13.5, 62, 102], [14, 50, 104], [14, 62, 108, { forceChanshu: true }], [14, 74, 98]
+    ]
+  },
   caiyun: {
     inst: 'yq', preset: 'D', mallet: 'bamboo', bpm: 108,
     // [beat, midi, vel, opts]
@@ -1985,17 +2008,75 @@ function wireDulcimerPrefsAndDeck() {
   };
   bindHoldFlag(rollPad, 'rollOn', 'rollToggle');
   bindHoldFlag(csPad, 'chanshuOn', 'chanshuToggle');
+
+  // P3: Left/Right Bamboo Hand Color Guide
+  const hcBtn = document.getElementById('handColorBtn');
+  hcBtn?.addEventListener('click', () => {
+    state.handColorMode = !state.handColorMode;
+    svgEl.classList.toggle('hand-color-mode', state.handColorMode);
+    hcBtn.classList.toggle('jade-active', state.handColorMode);
+    const d = CHROME_I18N[getSavedLang()] || CHROME_I18N['zh-Hant'];
+    hcBtn.textContent = state.handColorMode ? d.handColorOn : d.handColorOff;
+  });
+
+  // P3: Shareable Config URL
+  document.getElementById('yqShareBtn')?.addEventListener('click', async () => {
+    const d = CHROME_I18N[getSavedLang()] || CHROME_I18N['zh-Hant'];
+    await copyShareUrl({
+      inst: state.inst, preset: state.activePreset, a4: state.a4,
+      temp: state.temperament, root: state.rootPc, scale: state.scale,
+      lbl: state.labelMode, symp: Math.round(state.sympathetic * 100)
+    });
+    showToast(d.copiedUrlToast);
+  });
+
+  // P3: 1200×680 Conservatory Practice Card PNG
+  document.getElementById('yqCardBtn')?.addEventListener('click', () => {
+    const d = CHROME_I18N[getSavedLang()] || CHROME_I18N['zh-Hant'];
+    const ok = exportPracticeCardPng({
+      title: 'WolfDulcimer 402 Studio',
+      relic: d.yqPlaqueTitle,
+      subtitle: `${LAYOUT_DATA[state.inst].name} · 1 = ${ROOT_NAMES[state.rootPc]}`,
+      stats: [
+        ['NOTES', state.notesPlayed],
+        ['CONCERT A4', `${state.a4} Hz`],
+        ['TEMPERAMENT', state.temperament.toUpperCase()],
+        ['SYMPATHETIC', `${Math.round(state.sympathetic * 100)}%`],
+      ],
+      filename: `SkyWolf-Yangqin-${state.inst}.png`,
+      accent: '#89dfd6',
+    });
+    if (ok) showToast(d.cardSavedToast);
+  });
+}
+
+function applyDulcimerShareHash() {
+  const cfg = decodeShareHash();
+  if (!cfg) return;
+  if (cfg.inst && ['yq', 'hd', 'exp'].includes(cfg.inst)) switchInstrument(cfg.inst);
+  if (cfg.preset && YQ_PRESETS[cfg.preset]) applyPreset(cfg.preset);
+  if (cfg.a4 && [440, 442, 432].includes(Number(cfg.a4))) {
+    state.a4 = Number(cfg.a4);
+    const el = document.getElementById('concertPitchSelect'); if (el) el.value = String(state.a4);
+  }
+  if (cfg.temp && ['12tet', 'just', 'pythag'].includes(cfg.temp)) {
+    state.temperament = cfg.temp;
+    const el = document.getElementById('temperamentSelect'); if (el) el.value = cfg.temp;
+  }
 }
 
 function bootDulcimer() {
   initUI();
   applyDulcimerPrefs();
+  applyDulcimerShareHash();
   wireDulcimerPrefsAndDeck();
   initStudioChrome({
     kbdHintKey: 'yqKbdHint',
     onLangChange: (_lang, d) => {
       const db = document.getElementById('demoBtn');
       if (db) db.textContent = state.demoPlaying ? d.btnStopDemo : d.btnDemo;
+      const hb = document.getElementById('handColorBtn');
+      if (hb) hb.textContent = state.handColorMode ? d.handColorOn : d.handColorOff;
       const mt = document.getElementById('midiText');
       if (mt && !document.getElementById('midiBadge')?.classList.contains('connected')) mt.textContent = d.midiIdle;
     }

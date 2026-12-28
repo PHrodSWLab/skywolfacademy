@@ -2,6 +2,7 @@ import './studioChrome.css';
 import './kalimba.css';
 import { initStudioChrome, CHROME_I18N, getSavedLang, loadPrefs, savePrefs } from './studioChrome.js';
 import { createConcertIR, midiToFreqTemperament } from './acoustics.js';
+import { copyShareUrl, decodeShareHash, downloadTextFile, exportPracticeCardPng, sendMidiOutNote } from './studioShare.js';
 
 /* ============================================================================
    WolfKalimba Studio · v1.2
@@ -79,8 +80,12 @@ const KBD_CODES = [
 ];
 const KBD_LABELS = ['Z','X','C','V','B','N','M','A','S','D','F','G','H','J','Q','W','E','R','T','Y','U'];
 
-// 4 Built-in Demo Songs
+// 5 Built-in Demo Songs (including SkyWolf Aetheria original glaze_nocturne)
 const DEMOS = {
+  glaze_nocturne: {
+    keyId: 'F', mode: 'natural_minor', bpm: 80, mat: 'glaze', wah: false,
+    score: `(1 3 5) 7 1' 5 | (6. 1 3) 5 1' 3' | (4. 1 4) 6 1' 4' | (5. 2 5) 7 2' 7 |\n1~5 1' 3' 2' 1' | (6. 3) 1' 7 6 5 | (4. 1 6) 5 4 3 | (1 5 1' 3') - - 0`
+  },
   breeze: {
     keyId: 'C', mode: 'major', bpm: 96, mat: 'mahogany', wah: false,
     score: `(4. 1 3) 5 1' 5 | (5. 2 4) 7 2' 7 | (6. 1 3) 6 3' 1' | (5. 7. 2) 5 7 5 |\n4.~1' 3' 2' 1' | (5. 2) 7 1' 2' | (6. 3) 1' 7 6 | (4. 1 3 5) - - 0`
@@ -131,6 +136,10 @@ const state = {
   isPlaying: false,
   playTimeSec: 0,
   waitingForIdxs: new Set(),
+  // Session / Wait-Mode Telemetry
+  hits: 0,
+  streak: 0,
+  bestStreak: 0,
   // Recording
   isRecording: false,
   recStartMs: 0,
@@ -571,7 +580,13 @@ function pluckIdx(idx, opts = {}) {
   const slot = getSlotForIdx(idx);
   const pan = ((slot - 10) / 10) * 0.65;
 
-  if (!opts.silent) audio.playMidi(tine.midi, pan);
+  if (!opts.silent) {
+    audio.playMidi(tine.midi, pan);
+    if (window.__swKaMidi) {
+      sendMidiOutNote(window.__swKaMidi, tine.midi, 96, true);
+      setTimeout(() => sendMidiOutNote(window.__swKaMidi, tine.midi, 0, false), 240);
+    }
+  }
 
   const el = tinesGrid.querySelector(`.tine-key[data-idx="${idx}"]`);
   if (el) {
@@ -585,12 +600,29 @@ function pluckIdx(idx, opts = {}) {
   spawnHitParticles(slot, getLaneColor(slot, idx));
   document.getElementById('lastNoteReadout').textContent = `${tine.note} · ${tine.jpAcc}${tine.token}`;
 
-  // Wait Mode satisfaction
-  if (state.waitMode && state.waitingForIdxs.has(idx) && !opts.fromRoll) {
-    state.waitingForIdxs.delete(idx);
-    updateWaitTargetHighlights();
-    if (state.waitingForIdxs.size === 0) {
-      document.getElementById('waitPill').classList.remove('active');
+  if (!opts.fromRoll) {
+    state.hits++;
+  }
+
+  // Wait Mode satisfaction & streak telemetry
+  if (state.waitMode && !opts.fromRoll && state.waitingForIdxs.size > 0) {
+    if (state.waitingForIdxs.has(idx)) {
+      state.waitingForIdxs.delete(idx);
+      state.streak++;
+      if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+      updateWaitTargetHighlights();
+      if (state.waitingForIdxs.size === 0) {
+        document.getElementById('waitPill').classList.remove('active');
+      }
+    } else {
+      state.streak = 0;
+    }
+  }
+  if (!opts.fromRoll) {
+    const sp = document.getElementById('kaStatsPill');
+    if (sp && state.hits > 0) {
+      sp.hidden = false;
+      sp.textContent = state.waitMode ? `★ ${state.streak}/${state.bestStreak} · ${state.hits}` : `♪ ${state.hits}`;
     }
   }
 
@@ -673,9 +705,10 @@ window.addEventListener('keyup', (e) => {
   heldKbd.delete(e.code);
 });
 
-// Web MIDI Input
+// Web MIDI Input / CC64 Wah Pedal / MIDI Out
 if (navigator.requestMIDIAccess) {
   navigator.requestMIDIAccess().then(access => {
+    window.__swKaMidi = access;
     const bind = () => {
       let cnt = 0;
       access.inputs.forEach(inp => {
@@ -686,6 +719,10 @@ if (navigator.requestMIDIAccess) {
             const match = state.tines.find(t => t.midi === d1);
             if (match) pluckIdx(match.idx);
             else audio.playMidi(d1, 0);
+          } else if ((st & 0xf0) === 0xb0 && d1 === 64) {
+            state.wahHold = d2 >= 64;
+            audio.init();
+            audio.updateWah();
           }
         };
       });
@@ -1269,6 +1306,8 @@ function buildQuickPalette() {
 function loadDemo(key) {
   const d = DEMOS[key];
   if (!d) return;
+  const ds = document.getElementById('demoSelect');
+  if (ds && ds.value !== key) ds.value = key;
   state.keyId = d.keyId;
   state.mode = d.mode;
   state.bpm = d.bpm;
@@ -1499,12 +1538,153 @@ function wireKalimbaPrefsAndKeys() {
   });
 }
 
+function applyKalimbaShareHash() {
+  const cfg = decodeShareHash();
+  if (!cfg) return;
+  let dirtyScale = false;
+  if (cfg.keyId && KEYS_12.some(k => k.id === cfg.keyId)) {
+    state.keyId = cfg.keyId;
+    document.querySelectorAll('#keyBar .key-btn').forEach(b => b.classList.toggle('active', b.dataset.key === state.keyId));
+    dirtyScale = true;
+  }
+  if (cfg.mode && MODES[cfg.mode]) {
+    state.mode = cfg.mode;
+    document.querySelectorAll('#modeSwitcher button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    dirtyScale = true;
+  }
+  if (cfg.tineCount === 17 || cfg.tineCount === 21) {
+    state.tineCount = cfg.tineCount;
+    document.querySelectorAll('#tineCountSwitcher button').forEach(b => b.classList.toggle('active', Number(b.dataset.keys) === state.tineCount));
+    dirtyScale = true;
+  }
+  if (cfg.layout === 'trad' || cfg.layout === 'piano') {
+    state.layout = cfg.layout;
+    document.querySelectorAll('#layoutSwitcher button').forEach(b => b.classList.toggle('active', b.dataset.layout === state.layout));
+  }
+  if (cfg.mat && ['mahogany', 'acacia', 'crystal', 'glaze', 'musicbox'].includes(cfg.mat)) {
+    setMaterial(cfg.mat);
+  }
+  if (cfg.a4 && [440, 442, 432].includes(Number(cfg.a4))) {
+    state.a4 = Number(cfg.a4);
+    const el = document.getElementById('pitchRefSelect');
+    if (el) el.value = String(state.a4);
+  }
+  if (cfg.temp && ['12tet', 'just', 'pythag'].includes(cfg.temp)) {
+    state.temperament = cfg.temp;
+    const el = document.getElementById('temperamentSelect');
+    if (el) el.value = state.temperament;
+  }
+  if (typeof cfg.sizzle === 'number') {
+    state.sizzle = Math.max(0, Math.min(1, cfg.sizzle));
+    const el = document.getElementById('sizzleSlider');
+    const lbl = document.getElementById('sizzleVal');
+    if (el) el.value = String(Math.round(state.sizzle * 100));
+    if (lbl) lbl.textContent = `${Math.round(state.sizzle * 100)}%`;
+  }
+  if (typeof cfg.bpm === 'number' && cfg.bpm >= 48 && cfg.bpm <= 168) {
+    state.bpm = Math.round(cfg.bpm);
+    const el = document.getElementById('bpmSlider');
+    const lbl = document.getElementById('bpmVal');
+    if (el) el.value = String(state.bpm);
+    if (lbl) lbl.textContent = String(state.bpm);
+  }
+  if (typeof cfg.wah === 'boolean') {
+    state.wahOn = cfg.wah;
+    const d = CHROME_I18N[getSavedLang()] || CHROME_I18N['zh-Hant'];
+    const wt = document.getElementById('wahToggle');
+    if (wt) {
+      wt.textContent = state.wahOn ? d.kaWahOn : d.kaWahOff;
+      wt.classList.toggle('mint-active', state.wahOn);
+    }
+    audio.updateWah();
+  }
+  if (dirtyScale || cfg.layout) {
+    renderTines();
+    syncTineHeights();
+    recomputeScaleTable();
+  }
+  if (typeof cfg.score === 'string' && cfg.score.trim().length > 0 && cfg.score.length <= 2400) {
+    const ta = document.getElementById('scoreInput');
+    if (ta) ta.value = cfg.score;
+    parseScoreToEvents(cfg.score, state.bpm);
+  }
+}
+
+function wireKalimbaShareAndTxt() {
+  document.getElementById('exportTxtBtn')?.addEventListener('click', () => {
+    const text = document.getElementById('scoreInput')?.value || '';
+    downloadTextFile(`skywolf-kalimba-${state.keyId}-${state.mode}.txt`, text);
+    showToast('已匯出簡譜 .txt');
+  });
+
+  document.getElementById('importTxtInput')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 128 * 1024) {
+      showToast('檔案過大（上限 128KB）');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = String(reader.result || '').slice(0, 8000);
+      const ta = document.getElementById('scoreInput');
+      if (ta) ta.value = content;
+      parseScoreToEvents(content, state.bpm);
+      showToast(`已匯入簡譜（共 ${state.events.length} 音符）`);
+      e.target.value = '';
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  document.getElementById('kaShareBtn')?.addEventListener('click', async () => {
+    const score = (document.getElementById('scoreInput')?.value || '').slice(0, 2000);
+    await copyShareUrl({
+      keyId: state.keyId,
+      mode: state.mode,
+      tineCount: state.tineCount,
+      layout: state.layout,
+      mat: state.material,
+      a4: state.a4,
+      temp: state.temperament,
+      sizzle: state.sizzle,
+      bpm: state.bpm,
+      wah: state.wahOn,
+      score,
+    });
+    const d = CHROME_I18N[getSavedLang()] || CHROME_I18N['zh-Hant'];
+    showToast(d.copiedUrlToast || '已複製含當前設定的分享連結！');
+  });
+
+  document.getElementById('kaCardBtn')?.addEventListener('click', () => {
+    const d = CHROME_I18N[getSavedLang()] || CHROME_I18N['zh-Hant'];
+    const modeLabel = MODES[state.mode]?.name || state.mode;
+    const matMap = { mahogany: '桃花心木', acacia: '相思木', crystal: '水晶', glaze: '琉璃星晶', musicbox: '八音盒' };
+    exportPracticeCardPng({
+      title: 'WolfKalimba Studio',
+      relic: '星匣 21 · Starbox 21',
+      subtitle: `${state.keyId} ${modeLabel} · ${matMap[state.material] || state.material} · ${state.tineCount}-Key`,
+      stats: [
+        ['KEY / MODE', `${state.keyId} ${state.mode === 'major' ? 'Maj' : state.mode === 'natural_minor' ? 'Min' : 'Harm'}`],
+        ['KEYS / MAT', `${state.tineCount}K · ${state.material.toUpperCase()}`],
+        ['PLUCKS / STREAK', `${state.hits} / ★${state.bestStreak}`],
+        ['TUNING', `A4=${state.a4} ${state.temperament.toUpperCase()}`],
+      ],
+      filename: 'skywolf-kalimba-practice-card.png',
+      accent: '#89dfd6',
+    });
+    showToast(d.cardSavedToast || '已下載 1200×680 練習報告圖卡');
+  });
+}
+
 window.addEventListener('resize', () => { resizeRollCanvas(); syncTineHeights(); });
 function bootKalimba() {
   initUI();
   loadDemo('breeze');
   applyKalimbaPrefs();
+  applyKalimbaShareHash();
   wireKalimbaPrefsAndKeys();
+  wireKalimbaShareAndTxt();
   initStudioChrome({
     kbdHintKey: 'kaKbdHint',
     onLangChange: (_lang, d) => {

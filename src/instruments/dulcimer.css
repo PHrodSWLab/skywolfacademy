@@ -29,6 +29,8 @@
 }
 .course-group.scale-dim { opacity: 0.34; }
 .course-group.scale-tonic .course-pill { stroke: var(--gold-bright) !important; stroke-width: 2 !important; }
+#instrumentSvg.hand-color-mode .course-group.hand-L .course-pill { stroke: #f5c97a !important; stroke-width: 2 !important; }
+#instrumentSvg.hand-color-mode .course-group.hand-R .course-pill { stroke: #89dfd6 !important; stroke-width: 2 !important; }
 .course-group.tune-target { cursor: ns-resize; }
 .course-group.slide-cursor { cursor: ns-resize; }
 

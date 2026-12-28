@@ -47,6 +47,7 @@
       </div>
       <div class="sw-topbar-right">
         <select id="demoSelect" class="ctrl-select hide-md" aria-label="示範曲目">
+          <option value="boreale_intro">北音雪原・引子 (Shō 17 古律)</option>
           <option value="phoenix">鳳凰展翅・引子 (和音)</option>
           <option value="jin">晉調花舌 (花舌+吐音)</option>
           <option value="temple">古寺流雲 (雅樂長音)</option>
@@ -257,8 +258,27 @@
         <ul>
           <li>「自動送氣」下點擊笙管按孔即發聲；「擬真運氣」則需按住按鈕或 <code>Space</code> 吹氣。</li>
           <li>開啟「按孔鎖定」可同時封住多個音孔，體驗笙獨特的多聲部持續和音。</li>
-          <li>支援切換「呼 BLOW／吸 DRAW」微調起音色彩，並內建花舌、氣震、吐音調製。</li>
+          <li>支援切換「呼 BLOW／吸 DRAW」微調起音色彩，並內建花舌、氣震、吐音調製與 Web MIDI <code>CC64</code> 呼吸踏板。</li>
         </ul>
+      </div>
+      <div class="sub-card">
+        <h3>指法分工速記</h3>
+        <ul>
+          <li><strong>左翼</strong>：左拇指負責低音基管，食／中／無名指依序對應前排五度管群。</li>
+          <li><strong>右翼</strong>：右拇指與食指平衡高音冠管，和音練習可搭配底部節拍光環控制換氣。</li>
+        </ul>
+      </div>
+      <div class="sub-card">
+        <h3 data-chrome="shareCardTitle">分享、報告與生態互連</h3>
+        <div class="ctrl-group" style="flex-wrap:wrap; margin-bottom:10px;">
+          <button id="shShareBtn" class="btn gold-active" type="button" data-chrome="btnShareUrl">複製分享連結</button>
+          <button id="shCardBtn" class="btn jade-active" type="button" data-chrome="btnExportCard">匯出練習圖卡 PNG</button>
+        </div>
+        <div class="ctrl-group" style="flex-wrap:wrap;">
+          <a class="btn" href="./intonation.html" data-chrome="ecoIntonation">音準冰鏡（校音）</a>
+          <a class="btn" href="./repertoire.html" data-chrome="ecoRepertoire">曲目星圖（重奏）</a>
+          <a class="btn" href="./encyclopedia.html" data-chrome="ecoEncyclopedia">音樂百科（樂理）</a>
+        </div>
       </div>
     </div>
   </aside>

@@ -47,6 +47,7 @@
       </div>
       <div class="sw-topbar-right">
         <select id="demoSelect" class="ctrl-select hide-md" aria-label="示範曲目">
+          <option value="aetheria_bell">Aetheria 晨鐘 (D調 · 原創輪音)</option>
           <option value="caiyun">彩雲花點 (D調 · 正竹+顫竹)</option>
           <option value="jiangjun">將軍鬧台 (G調 · 齊竹+輪音)</option>
           <option value="jiangnan">江南春曉 (G調 · 撥弦+滑音)</option>
@@ -255,6 +256,7 @@
             <button type="button" data-damper="pedal" data-chrome="yqDamperPedal">踏板悶音</button>
           </div>
           <button id="malletVisBtn" class="btn gold-active" type="button">琴竹動畫：開</button>
+          <button id="handColorBtn" class="btn" type="button" data-chrome="handColorOff">左右竹分色：關</button>
         </div>
       </div>
 
@@ -328,8 +330,21 @@
           <li>直接點擊或滑過琴弦觸發擊弦與雙竹輪奏。</li>
           <li>電腦鍵盤 <code>A–L</code> / <code>Z–M</code> 可對應高／低音弦位。</li>
           <li>按住滑音模式上下拖曳，模擬壓竹滑音效果。</li>
-          <li><code>Esc</code> 關閉浮動抽屜；支持 Web MIDI 外接鍵盤。</li>
+          <li><code>Esc</code> 關閉浮動抽屜；支持 Web MIDI 外接鍵盤與 CC64 止音踏板。</li>
         </ul>
+      </div>
+
+      <div class="sub-card">
+        <h3 data-chrome="shareCardTitle">分享、報告與生態互連</h3>
+        <div class="ctrl-group" style="flex-wrap:wrap; margin-bottom:10px;">
+          <button id="yqShareBtn" class="btn gold-active" type="button" data-chrome="btnShareUrl">複製分享連結</button>
+          <button id="yqCardBtn" class="btn jade-active" type="button" data-chrome="btnExportCard">匯出練習圖卡 PNG</button>
+        </div>
+        <div class="ctrl-group" style="flex-wrap:wrap;">
+          <a class="btn" href="./intonation.html" data-chrome="ecoIntonation">音準冰鏡（校音）</a>
+          <a class="btn" href="./repertoire.html" data-chrome="ecoRepertoire">曲目星圖（重奏）</a>
+          <a class="btn" href="./encyclopedia.html" data-chrome="ecoEncyclopedia">音樂百科（樂理）</a>
+        </div>
       </div>
     </div>
   </aside>
