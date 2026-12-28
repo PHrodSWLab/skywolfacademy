@@ -1,6 +1,7 @@
 import './studioChrome.css';
 import './dulcimer.css';
 import { initStudioChrome, CHROME_I18N, getSavedLang } from './studioChrome.js';
+import { createConcertIR, midiToFreqTemperament } from './acoustics.js';
 
 /* ============================================================================
    WolfDulcimer Studio · v1.5 Master
@@ -161,6 +162,7 @@ const state = {
   tuneMode: false,
   activePreset: 'orig',
   a4: 442,
+  temperament: '12tet',
   scale: 'all',
   rootPc: 2, // Default D (1=D)
   labelMode: 'note', // 'note' | 'fixed_jp' | 'movable_jp' | 'none'
@@ -198,11 +200,46 @@ const audio = {
   dryGain: null,
   reverbConvolver: null,
   reverbGain: null,
+  bodyFilters: [],
   analyser: null,
   recorderNode: null,
   activeVoices: new Set(),
   noiseBuffer: null,
   reverbBuffers: {},
+
+  BODY_PROFILES: {
+    yq: [
+      { f: 172, q: 2.3, g: 4.8 },  // 泡桐雙音窗低胸腔
+      { f: 418, q: 2.9, g: 3.6 },  // 中低共鳴
+      { f: 930, q: 3.1, g: 2.8 },  // 竹韻清朗區
+      { f: 2180, q: 2.4, g: 2.1 }, // 鋼弦亮點
+    ],
+    hd: [
+      { f: 138, q: 2.0, g: 5.2 },  // 西洋雲杉箱體低頻暖度
+      { f: 312, q: 2.4, g: 3.8 },  // 寬厚木質中低
+      { f: 785, q: 2.6, g: 2.2 },  // 溫潤木箱
+      { f: 1960, q: 2.0, g: 1.5 }, // 較柔高頻
+    ],
+    exp: [
+      { f: 212, q: 2.5, g: 4.0 },  // 現代實驗箱體緊實低頻
+      { f: 525, q: 2.8, g: 3.4 },
+      { f: 1180, q: 2.9, g: 3.0 },
+      { f: 2820, q: 2.2, g: 2.4 },
+    ],
+  },
+
+  updateBodyFormants(inst = state.inst) {
+    if (!this.ctx || !this.bodyFilters.length) return;
+    const prof = this.BODY_PROFILES[inst] || this.BODY_PROFILES.yq;
+    const now = this.ctx.currentTime;
+    this.bodyFilters.forEach((bp, i) => {
+      const fm = prof[i];
+      if (!fm) return;
+      bp.frequency.setTargetAtTime(fm.f, now, 0.04);
+      bp.Q.setTargetAtTime(fm.q, now, 0.04);
+      bp.gain.setTargetAtTime(fm.g, now, 0.04);
+    });
+  },
 
   init() {
     if (this.ctx) {
@@ -216,15 +253,11 @@ const audio = {
     this.voiceBus = this.ctx.createGain();
     this.voiceBus.gain.value = 0.85;
 
-    // 4-band Paulownia soundboard body resonance filter bank
+    // 4-band split soundboard body resonance filter bank (YQ Paulownia / HD Spruce / Exp)
     const bodyMix = this.ctx.createGain();
-    bodyMix.gain.value = 0.34;
-    [
-      { f: 185, q: 2.2, g: 4.5 },
-      { f: 435, q: 2.8, g: 3.4 },
-      { f: 960, q: 3.0, g: 2.5 },
-      { f: 2250, q: 2.4, g: 1.8 }
-    ].forEach(fm => {
+    bodyMix.gain.value = 0.36;
+    const initProf = this.BODY_PROFILES[state.inst] || this.BODY_PROFILES.yq;
+    this.bodyFilters = initProf.map(fm => {
       const bp = this.ctx.createBiquadFilter();
       bp.type = 'peaking';
       bp.frequency.value = fm.f;
@@ -232,6 +265,7 @@ const audio = {
       bp.gain.value = fm.g;
       this.voiceBus.connect(bp);
       bp.connect(bodyMix);
+      return bp;
     });
 
     const preMaster = this.ctx.createGain();
@@ -242,8 +276,8 @@ const audio = {
     this.dryGain.gain.value = 0.9;
     this.reverbConvolver = this.ctx.createConvolver();
     this.reverbGain = this.ctx.createGain();
-    this.reverbBuffers.room = this.createImpulse(1.15, 2.8);
-    this.reverbBuffers.hall = this.createImpulse(2.55, 2.1);
+    this.reverbBuffers.room = createConcertIR(this.ctx, 'room');
+    this.reverbBuffers.hall = createConcertIR(this.ctx, 'hall');
     this.updateReverb();
 
     preMaster.connect(this.dryGain);
@@ -346,6 +380,7 @@ const audio = {
     const mallet = opts.mallet ?? state.mallet;
     const isMuted = mallet === 'muted' || (state.damperMode === 'pedal' && state.pedalHeld);
     const brightOffset = opts.brightOffset ?? 1.0;
+    const bridgeSide = opts.bridgeSide ?? 'C';
 
     if (state.engine === 'local') {
       const v = this.playSampleFromMap(state.localSamples[state.inst], midi, vel, pan, isMuted, 12);
@@ -355,7 +390,7 @@ const audio = {
       const v = this.playSampleFromMap(state.gmCache, midi, vel, pan, isMuted, 12);
       if (v) return v;
     }
-    return this.playPhysicalSynth(midi, vel, pan, mallet, isMuted, brightOffset);
+    return this.playPhysicalSynth(midi, vel, pan, mallet, isMuted, brightOffset, bridgeSide);
   },
 
   playSampleFromMap(sampleMap, midi, vel, pan, isMuted, maxShift) {
@@ -394,64 +429,75 @@ const audio = {
     return voice;
   },
 
-  playPhysicalSynth(midi, vel, pan, mallet, isMuted, brightOffset) {
+  playPhysicalSynth(midi, vel, pan, mallet, isMuted, brightOffset, bridgeSide = 'C') {
     const now = this.ctx.currentTime;
-    const freq = midiToFreq(midi, state.a4);
+    const freq = midiToFreqTemperament(midi, state.a4, state.temperament, state.rootPc);
     const vNorm = vel / 127;
     const isYangqin = state.inst === 'yq';
     const isBass = midi <= 55;
+    const isTreble = midi >= 72;
     const isPluck = mallet === 'pluck';
+
+    // Subtle strike-position timbre difference across bridges (same pitch on different bridges!)
+    const sideBright = bridgeSide === 'R' ? 1.08 : bridgeSide === 'L' ? 0.93 : 1.0;
+    const sideNotch = bridgeSide === 'R' ? 6 : bridgeSide === 'L' ? 7 : 8;
 
     const voiceGain = this.ctx.createGain();
     const panner = this.ctx.createStereoPanner();
     panner.pan.value = pan;
 
-    const regFactor = Math.max(0.28, Math.min(1.55, (88 - midi) / 36));
-    let sustain = (isYangqin ? 2.2 : 2.65) * regFactor;
-    if (mallet === 'backbamboo') sustain *= 0.65;
-    if (mallet === 'soft') sustain *= 1.22;
-    if (isPluck) sustain *= 1.15;
+    const regFactor = Math.max(0.26, Math.min(1.58, (88 - midi) / 36));
+    let sustain = (isYangqin ? 2.3 : 2.7) * regFactor;
+    if (mallet === 'backbamboo') sustain *= 0.62;
+    if (mallet === 'soft') sustain *= 1.25;
+    if (isPluck) sustain *= 1.18;
     if (isMuted) sustain = 0.12;
 
     const toneFilter = this.ctx.createBiquadFilter();
     toneFilter.type = 'lowpass';
-    let mult = 8.5;
-    if (mallet === 'soft') mult = 4.0;
-    else if (mallet === 'backbamboo') mult = 11.2;
-    else if (isPluck) mult = 6.8;
-    let baseCutoff = Math.min(14500, freq * mult * (0.55 + vNorm * 0.65) * brightOffset);
+    let mult = 8.8;
+    if (mallet === 'soft') mult = 4.1;
+    else if (mallet === 'backbamboo') mult = 11.4;
+    else if (isPluck) mult = 7.2;
+    let baseCutoff = Math.min(15200, freq * mult * (0.55 + vNorm * 0.65) * brightOffset * sideBright);
     if (isMuted) baseCutoff = Math.min(baseCutoff, 1100);
     toneFilter.frequency.setValueAtTime(baseCutoff, now);
-    toneFilter.frequency.exponentialRampToValueAtTime(Math.max(250, freq * (isPluck ? 1.8 : 2.1)), now + sustain * 0.78);
-    toneFilter.Q.value = mallet === 'backbamboo' ? 1.9 : isPluck ? 1.3 : 0.9;
+    toneFilter.frequency.exponentialRampToValueAtTime(Math.max(240, freq * (isPluck ? 1.75 : 2.05)), now + sustain * 0.72);
+    toneFilter.Q.value = mallet === 'backbamboo' ? 2.0 : isPluck ? 1.4 : 0.95;
 
     voiceGain.connect(toneFilter);
     toneFilter.connect(panner);
     panner.connect(this.voiceBus);
 
     const stopNodes = [];
-    const bendTargets = []; // { osc, baseDetune }
+    const bendTargets = [];
 
-    const B = isBass ? 0.00018 : 0.00042;
+    // Continuous string inharmonicity B(midi): wound bass ~0.00014 -> high steel ~0.00068
+    const B = 0.00014 + Math.pow(Math.max(0, (midi - 36) / 60), 1.6) * 0.00054;
+    // Progressive multi-string course chorus (2 wound bass -> 3 tenor -> 4 bright steel treble on 402!)
     const courseDetunes = isYangqin
-      ? (isBass ? [-1.6, 1.8] : [-3.0, 0.0, 2.8])
+      ? (isBass ? [-1.6, 1.8] : isTreble ? [-3.4, -1.0, 1.1, 3.6] : [-2.6, 0.0, 2.7])
       : [-2.1, 2.2];
 
     const partialWeights = isPluck
-      ? [1.0, 0.58, 0.34, 0.22, 0.14, 0.08, 0.04]
+      ? [1.0, 0.56, 0.34, 0.21, 0.14, 0.08, 0.04, 0.025]
       : isBass
-        ? [1.0, 0.80, 0.58, 0.44, 0.30, 0.19, 0.12, 0.07]
-        : [1.0, 0.64, 0.42, 0.28, 0.18, 0.11, 0.06, 0.03];
+        ? [1.0, 0.82, 0.60, 0.45, 0.32, 0.20, 0.13, 0.075]
+        : [1.0, 0.64, 0.44, 0.29, 0.19, 0.12, 0.065, 0.032];
 
-    const ampBase = 0.23 * (0.28 + 0.72 * Math.pow(vNorm, 1.35));
+    const ampBase = 0.22 * (0.28 + 0.72 * Math.pow(vNorm, 1.32));
 
-    partialWeights.forEach((w, idx) => {
+    partialWeights.forEach((rawW, idx) => {
       const n = idx + 1;
       const pFreq = freq * n * Math.sqrt(1 + B * n * n);
-      if (pFreq > 15500) return;
+      if (pFreq > 15800) return;
 
-      const detunes = n <= 3 ? courseDetunes : [0];
-      const pDecay = sustain / Math.pow(n, isMuted ? 1.55 : isPluck ? 0.92 : 0.78);
+      // Strike-position comb attenuation subtle factor
+      const comb = Math.max(0.45, Math.abs(Math.sin((Math.PI * n) / sideNotch)));
+      const w = rawW * (0.72 + 0.28 * comb);
+      const detunes = n <= 2 ? courseDetunes : n <= 4 ? courseDetunes.slice(0, 2) : [0];
+      const pDecay = sustain / Math.pow(n, isMuted ? 1.58 : isPluck ? 0.90 : 0.76);
+      const atk = mallet === 'soft' ? 0.012 : isPluck ? 0.004 : 0.002;
 
       detunes.forEach(cents => {
         const osc = this.ctx.createOscillator();
@@ -461,17 +507,21 @@ const audio = {
         osc.detune.setValueAtTime(baseDetune, now);
         bendTargets.push({ osc, baseDetune });
 
+        // Double-decay envelope (fast bright vertical prompt + singing horizontal aftersound)
         const pGain = this.ctx.createGain();
         const peak = (ampBase * w) / detunes.length;
-        const atk = mallet === 'soft' ? 0.012 : isPluck ? 0.004 : 0.002;
+        const promptDur = Math.max(0.06, Math.min(0.28, pDecay * 0.24));
+        const afterLevel = Math.max(0.0002, peak * (isMuted ? 0.14 : isPluck ? 0.34 : 0.42));
+
         pGain.gain.setValueAtTime(0.0001, now);
         pGain.gain.linearRampToValueAtTime(peak, now + atk);
-        pGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.07, pDecay));
+        pGain.gain.exponentialRampToValueAtTime(afterLevel, now + atk + promptDur);
+        pGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(promptDur + 0.05, pDecay));
 
         osc.connect(pGain);
         pGain.connect(voiceGain);
         osc.start(now);
-        osc.stop(now + Math.max(0.09, pDecay) + 0.04);
+        osc.stop(now + Math.max(0.11, pDecay) + 0.04);
         stopNodes.push(osc);
       });
     });
@@ -484,22 +534,21 @@ const audio = {
       const bp = this.ctx.createBiquadFilter();
       bp.type = 'bandpass';
       if (isPluck) {
-        // Fingernail pluck transient (sharp, bright, zero wood thump)
-        bp.frequency.value = 5400;
+        bp.frequency.value = 5600;
         bp.Q.value = 2.6;
       } else if (mallet === 'backbamboo') {
-        bp.frequency.value = 4400;
-        bp.Q.value = 2.4;
+        bp.frequency.value = 4600;
+        bp.Q.value = 2.5;
       } else if (isMuted) {
-        bp.frequency.value = 1600;
+        bp.frequency.value = 1550;
         bp.Q.value = 1.4;
       } else {
-        bp.frequency.value = mallet === 'bamboo' ? 3500 : 2700;
-        bp.Q.value = 1.6;
+        bp.frequency.value = mallet === 'bamboo' ? 3550 : 2750;
+        bp.Q.value = 1.65;
       }
 
       const nGain = this.ctx.createGain();
-      const nPeak = ampBase * (mallet === 'backbamboo' ? 0.95 : isPluck ? 0.55 : isMuted ? 0.75 : 0.62);
+      const nPeak = ampBase * (mallet === 'backbamboo' ? 0.96 : isPluck ? 0.56 : isMuted ? 0.72 : 0.62);
       nGain.gain.setValueAtTime(nPeak, now);
       nGain.gain.exponentialRampToValueAtTime(0.0001, now + (isPluck ? 0.011 : 0.02));
 
@@ -507,38 +556,41 @@ const audio = {
       nSrc.start(now); nSrc.stop(now + 0.028);
       stopNodes.push(nSrc);
 
-      // Wood/bamboo body knock (skipped for fingernail pluck!)
       if (!isPluck) {
         const knockOsc = this.ctx.createOscillator();
         knockOsc.type = 'triangle';
-        knockOsc.frequency.setValueAtTime(mallet === 'backbamboo' ? 1560 : 1080, now);
-        knockOsc.frequency.exponentialRampToValueAtTime(320, now + 0.018);
+        knockOsc.frequency.setValueAtTime(mallet === 'backbamboo' ? 1620 : 1080, now);
+        knockOsc.frequency.exponentialRampToValueAtTime(300, now + 0.018);
         const kGain = this.ctx.createGain();
-        kGain.gain.setValueAtTime(ampBase * (mallet === 'backbamboo' ? 0.58 : 0.36), now);
+        kGain.gain.setValueAtTime(ampBase * (mallet === 'backbamboo' ? 0.56 : 0.34), now);
         kGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
         knockOsc.connect(kGain); kGain.connect(panner);
-        knockOsc.start(now); knockOsc.stop(now + 0.025);
+        knockOsc.start(now); knockOsc.stop(now + 0.026);
         stopNodes.push(knockOsc);
       }
     }
 
-    // Sympathetic Resonance
-    if (!isMuted && state.sympathetic > 0.02 && freq < 1850) {
+    // Sympathetic Bridge Coupling (excites neighboring octave + fifth + lower octave glow)
+    if (!isMuted && state.sympathetic > 0.02 && freq < 1950) {
       const sympGain = this.ctx.createGain();
-      const sLevel = ampBase * state.sympathetic * 0.14;
+      const sLevel = ampBase * state.sympathetic * 0.13;
       sympGain.gain.setValueAtTime(0.0001, now);
-      sympGain.gain.linearRampToValueAtTime(sLevel, now + 0.18);
-      sympGain.gain.exponentialRampToValueAtTime(0.0001, now + sustain * 1.25);
+      sympGain.gain.linearRampToValueAtTime(sLevel, now + 0.19);
+      sympGain.gain.exponentialRampToValueAtTime(0.0001, now + sustain * 1.32);
 
-      [2, 3].forEach(mult => {
-        if (freq * mult > 8000) return;
+      [0.5, 1.5, 2, 3].forEach((mult, idx) => {
+        const sf = freq * mult;
+        if (sf < 90 || sf > 7800) return;
         const sOsc = this.ctx.createOscillator();
         sOsc.type = 'sine';
-        sOsc.frequency.value = freq * mult;
-        sOsc.detune.value = (Math.random() - 0.5) * 3.5;
-        sOsc.connect(sympGain);
+        sOsc.frequency.value = sf;
+        sOsc.detune.value = (Math.random() - 0.5) * 4.2;
+        const sg = this.ctx.createGain();
+        sg.gain.value = idx === 0 ? 0.32 : idx === 1 ? 0.25 : idx === 2 ? 0.45 : 0.30;
+        sOsc.connect(sg);
+        sg.connect(sympGain);
         sOsc.start(now);
-        sOsc.stop(now + sustain * 1.3);
+        sOsc.stop(now + sustain * 1.36);
         stopNodes.push(sOsc);
       });
       sympGain.connect(this.reverbConvolver);
@@ -555,7 +607,7 @@ const audio = {
       }
     };
     this.activeVoices.add(voice);
-    setTimeout(() => this.activeVoices.delete(voice), (sustain + 0.18) * 1000);
+    setTimeout(() => this.activeVoices.delete(voice), (sustain + 0.22) * 1000);
     return voice;
   }
 };
@@ -700,24 +752,37 @@ function renderBoard() {
   }
   svgEl.appendChild(grain);
 
-  // 2. Two Traditional Carved Circular Floral Soundholes (音孔)
+  // 2. Two Jade-Celadon & Brass Lotus Soundhole Rosettes (青玉雙蓮音窗)
   const drawSoundhole = (cx, cy, r) => {
-    const g = createSvg('g', { 'pointer-events': 'none', opacity: '0.88' });
-    g.appendChild(createSvg('circle', { cx, cy, r, fill: '#1a0c06', stroke: '#d8ab69', 'stroke-width': '2.2' }));
-    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.72, fill: 'none', stroke: '#b88a4a', 'stroke-width': '1.1' }));
-    for (let a = 0; a < 8; a++) {
-      const rad = (a * Math.PI) / 4;
+    const g = createSvg('g', { 'pointer-events': 'none', opacity: '0.94' });
+    g.appendChild(createSvg('circle', { cx, cy, r, fill: '#0c1618', stroke: '#e2c082', 'stroke-width': '2.4' }));
+    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.86, fill: 'none', stroke: 'rgba(137, 223, 214, 0.55)', 'stroke-width': '1.2' }));
+    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.66, fill: 'rgba(19, 52, 54, 0.45)', stroke: '#c79957', 'stroke-width': '1' }));
+    for (let a = 0; a < 12; a++) {
+      const rad = (a * Math.PI) / 6;
+      const px = cx + Math.cos(rad) * (r * 0.44);
+      const py = cy + Math.sin(rad) * (r * 0.44);
       g.appendChild(createSvg('circle', {
-        cx: cx + Math.cos(rad) * (r * 0.45),
-        cy: cy + Math.sin(rad) * (r * 0.45),
-        r: r * 0.22, fill: 'none', stroke: '#c79957', 'stroke-width': '1.1'
+        cx: px, cy: py, r: r * 0.16,
+        fill: 'none', stroke: a % 2 === 0 ? '#89dfd6' : '#d8ab69', 'stroke-width': '1.0'
       }));
     }
-    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.16, fill: '#d8ab69' }));
+    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.20, fill: '#071316', stroke: '#e2c082', 'stroke-width': '1.2' }));
+    g.appendChild(createSvg('circle', { cx, cy, r: r * 0.09, fill: '#89dfd6' }));
     svgEl.appendChild(g);
   };
-  drawSoundhole(256, 316, 36);
-  drawSoundhole(864, 316, 36);
+  drawSoundhole(256, 316, 38);
+  drawSoundhole(864, 316, 38);
+
+  // Subtle brass corner filigree guards on outer rosewood frame
+  const guards = createSvg('g', { 'pointer-events': 'none', opacity: '0.68' });
+  [
+    'M 122 66 L 122 40 L 148 40',
+    'M 972 40 L 998 40 L 998 66',
+    'M 30 538 L 30 564 L 62 564',
+    'M 1058 564 L 1090 564 L 1090 538',
+  ].forEach(d => guards.appendChild(createSvg('path', { d, fill: 'none', stroke: '#f5d89e', 'stroke-width': '2.8', 'stroke-linecap': 'round' })));
+  svgEl.appendChild(guards);
 
   // 3. Full-Span Strings + Hitch Pins + Tuning Pegs
   const stringsGroup = createSvg('g', { 'pointer-events': 'none' });
@@ -954,19 +1019,57 @@ function triggerCourseVisuals(course, hand = null, vel = 100, isBounce = false) 
     const t = Math.max(0, Math.min(1, (course.y - 58) / (546 - 58)));
     const xL = 144 - t * 82 + 14;
     const xR = 976 + t * 82 - 14;
-    const vib = createSvg('line', {
-      class: 'vib-glow', x1: xL, y1: course.y, x2: xR, y2: course.y,
-      stroke: effMidi <= 55 ? '#f5b076' : '#fae0ad'
+    const span = xR - xL;
+    const amp = (effMidi <= 55 ? 5.2 : 3.2) * (0.55 + (vel / 127) * 0.65);
+    const wavePts = [];
+    for (let s = 0; s <= 18; s++) {
+      const u = s / 18;
+      const env = Math.sin(Math.PI * u);
+      const wy = course.y + Math.sin(u * Math.PI * 5) * amp * env;
+      wavePts.push(`${(xL + u * span).toFixed(1)},${wy.toFixed(1)}`);
+    }
+    const artColor = isBounce
+      ? '#ef7b6c'
+      : state.mallet === 'backbamboo'
+        ? '#89dfd6'
+        : state.mallet === 'pluck'
+          ? '#f5b076'
+          : state.mallet === 'muted'
+            ? '#9eb7bf'
+            : effMidi <= 55 ? '#f5b076' : '#fae0ad';
+
+    const vib = createSvg('polyline', {
+      class: 'vib-glow',
+      points: wavePts.join(' '),
+      fill: 'none',
+      stroke: artColor,
+      'stroke-linecap': 'round'
     });
     fxLayer.appendChild(vib);
     setTimeout(() => vib.remove(), 580);
 
     const spark = createSvg('circle', {
       class: 'spark-ring', cx: course.x, cy: course.y, r: 4,
-      stroke: isBounce ? '#ef7b6c' : vel > 105 ? '#fff3d1' : '#8fd7c2'
+      stroke: artColor
     });
     fxLayer.appendChild(spark);
     setTimeout(() => spark.remove(), 440);
+
+    // Subtle secondary glaze halo dot burst
+    for (let k = 0; k < 4; k++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 12 + Math.random() * 14;
+      const dot = createSvg('circle', {
+        cx: course.x, cy: course.y, r: 1.8, fill: artColor, opacity: '0.85', 'pointer-events': 'none'
+      });
+      dot.style.transition = 'transform 0.38s cubic-bezier(0.22,1,0.36,1), opacity 0.38s ease-out';
+      fxLayer.appendChild(dot);
+      requestAnimationFrame(() => {
+        dot.style.transform = `translate(${(Math.cos(ang) * dist).toFixed(1)}px, ${(Math.sin(ang) * dist).toFixed(1)}px)`;
+        dot.style.opacity = '0';
+      });
+      setTimeout(() => dot.remove(), 410);
+    }
   }
 
   if (state.showMallets) {
@@ -1059,7 +1162,7 @@ function strikeCourse(course, opts = {}) {
   const hand = opts.hand || (course.x < 560 ? 'L' : 'R');
 
   const voice = audio.playNote(effMidi, {
-    velocity: vel, pan, mallet, brightOffset: opts.brightOffset ?? 1.0
+    velocity: vel, pan, mallet, brightOffset: opts.brightOffset ?? 1.0, bridgeSide: course.side
   });
   triggerCourseVisuals(course, hand, vel, opts.isBounce);
   updateNoteReadout(effMidi, course.bridgeLabel, vel);
@@ -1660,6 +1763,7 @@ function startScopeLoop() {
 
 function switchInstrument(inst) {
   state.inst = inst;
+  audio.updateBodyFormants(inst);
   document.querySelectorAll('#instSwitcher button').forEach(b => b.classList.toggle('active', b.dataset.inst === inst));
   document.getElementById('presetBar').style.display = inst === 'yq' ? 'flex' : 'none';
   document.getElementById('lastNoteDisplay').textContent = `已切換 · ${LAYOUT_DATA[inst].name}`;
@@ -1772,6 +1876,10 @@ function initUI() {
   document.getElementById('concertPitchSelect').addEventListener('change', (e) => {
     state.a4 = +e.target.value;
     setEngine(state.engine);
+  });
+  document.getElementById('temperamentSelect')?.addEventListener('change', (e) => {
+    state.temperament = e.target.value;
+    showToast(`音律已切換：${e.target.options[e.target.selectedIndex].text}`);
   });
   document.getElementById('kbdOctaveSelect').addEventListener('change', (e) => { state.kbdOctave = +e.target.value; });
 

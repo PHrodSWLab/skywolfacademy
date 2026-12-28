@@ -116,6 +116,13 @@
   pointer-events: none;
 }
 
+.star-arc {
+  animation: starFlow 3.2s linear infinite;
+}
+@keyframes starFlow {
+  to { stroke-dashoffset: -18; }
+}
+
 .stage-frame:has(#shoClusterBar.visible) .stage-scroll {
   padding-bottom: 66px;
 }

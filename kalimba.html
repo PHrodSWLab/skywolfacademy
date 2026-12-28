@@ -81,6 +81,7 @@
         <button type="button" data-mat="mahogany" class="active">桃花心木</button>
         <button type="button" data-mat="acacia">相思木</button>
         <button type="button" data-mat="crystal">水晶</button>
+        <button type="button" data-mat="glaze">琉璃星晶</button>
         <button type="button" data-mat="musicbox">八音盒</button>
       </div>
       <button id="waitModeBtn" class="btn" type="button">等待跟彈</button>
@@ -94,6 +95,21 @@
 
     <!-- Row 3: Unified Single-Screen Roll + 21-Key Kalimba Stage -->
     <main class="stage-frame stage-frame--flush">
+      <div class="relic-wrap">
+        <button id="relicToggleBtn" class="relic-btn" type="button" aria-label="展開典藏銘牌">
+          <span class="relic-dot" aria-hidden="true"></span>
+          <span>星匣 21</span>
+        </button>
+        <div id="relicCard" class="relic-card" hidden>
+          <span class="relic-kicker">Aetheria Conservatory · Relic III</span>
+          <strong>《星匣 21》</strong>
+          <p>空心木箱具亥姆霍茲音孔共振與明顯 Wah；實心水晶與天狼專屬「琉璃星晶」呈現清澈泛音光暈。可於設定內切換 A4 基準音、音律與傳統沙音共振環。</p>
+          <div class="relic-meta">
+            <span id="skyMoodTag">☀ Aetheria</span>
+            <span>懸臂樑模態 · 聲紋環</span>
+          </div>
+        </div>
+      </div>
       <div class="unified-stage">
         <div class="scrubber-bar">
           <span id="timeReadout" class="time-readout">00:00 / 00:00</span>
@@ -117,6 +133,11 @@
               </div>
               <div id="tinesGrid" class="tines-grid" role="group" aria-label="21 鍵拇指琴琴鍵"></div>
               <div id="soundHole" class="sound-hole" title="按住模擬顫音孔 Wah-Wah" role="button" aria-label="顫音孔 Wah-Wah">
+                <svg class="hole-filigree" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+                  <circle cx="70" cy="70" r="61" stroke="rgba(226,192,130,0.42)" stroke-width="1" stroke-dasharray="3 4" />
+                  <circle cx="70" cy="70" r="55" stroke="rgba(137,223,214,0.34)" stroke-width="1" />
+                  <path d="M70 4 L75 18 L70 14 L65 18 Z M70 136 L75 122 L70 126 L65 122 Z M4 70 L18 65 L14 70 L18 75 Z M136 70 L122 65 L126 70 L122 75 Z" fill="rgba(226,192,130,0.68)" />
+                </svg>
                 <span>WAH</span>
               </div>
             </div>
@@ -132,7 +153,7 @@
         <span id="scaleTitlePill" class="scale-title-pill" style="margin-top:2px; width:fit-content;">C 大調</span>
       </div>
       <div class="sw-footer-group">
-        <button id="recBtn" class="btn" type="button" data-chrome="btnRec">● 錄音轉譜</button>
+        <button id="recBtn" class="btn" type="button" data-chrome="btnRecScore">● 錄音轉譜</button>
         <button id="exportMidBtn" class="btn hide-md" type="button">MIDI</button>
         <button id="exportWavBtn" class="btn hide-md" type="button">WAV</button>
       </div>
@@ -229,16 +250,33 @@
       </div>
 
       <div class="sub-card">
-        <h3>顫音孔 Wah-Wah 與空間殘響</h3>
+        <h3>顫音孔 Wah-Wah、空間與沙音環</h3>
         <div class="ctrl-group" style="margin-bottom:6px;">
           <span class="ctrl-label">Wah 頻率</span>
           <input id="wahSpeed" type="range" min="1" max="10" step="0.5" value="3.5" />
           <span id="wahVal" class="val-readout">3.5Hz</span>
         </div>
-        <div class="ctrl-group">
+        <div class="ctrl-group" style="margin-bottom:6px;">
           <span class="ctrl-label" data-chrome="lblReverb">空間</span>
           <input id="reverbSlider" type="range" min="0" max="100" value="38" />
           <span id="reverbVal" class="val-readout">38%</span>
+        </div>
+        <div class="ctrl-group" style="margin-bottom:8px;">
+          <span class="ctrl-label">沙音共振環</span>
+          <input id="sizzleSlider" type="range" min="0" max="100" value="0" aria-label="傳統沙音共振環強度" />
+          <span id="sizzleVal" class="val-readout">0%</span>
+        </div>
+        <div class="ctrl-group" style="flex-wrap:wrap;">
+          <select id="pitchRefSelect" class="ctrl-select" aria-label="基準音高">
+            <option value="440">A4 = 440Hz</option>
+            <option value="442" selected>A4 = 442Hz (統一)</option>
+            <option value="432">A4 = 432Hz</option>
+          </select>
+          <select id="temperamentSelect" class="ctrl-select" aria-label="音律系統">
+            <option value="12tet" selected>十二平均律 (12-TET)</option>
+            <option value="just">純律 (Just)</option>
+            <option value="pythag">三分損益／五度律</option>
+          </select>
         </div>
       </div>
     </div>

@@ -108,6 +108,21 @@
         <span id="keyIndicatorPill" class="status-pill">1 = D</span>
         <span id="beadSummaryPill">原位 402 標準音階</span>
       </div>
+      <div class="relic-wrap">
+        <button id="relicToggleBtn" class="relic-btn" type="button" aria-label="展開典藏銘牌">
+          <span class="relic-dot" aria-hidden="true"></span>
+          <span>青玉雙蓮 402</span>
+        </button>
+        <div id="relicCard" class="relic-card" hidden>
+          <span class="relic-kicker">Aetheria Conservatory · Relic I</span>
+          <strong>《青玉雙蓮 402》</strong>
+          <p>泡桐雙音窗搭配漸進 2／3／4 弦鋼絲弦組，重現雙偏振衰減與跨碼音色差異；切換 16/15 西洋擊弦琴時，箱體共振峰即時轉為雲杉暖木音色。</p>
+          <div class="relic-meta">
+            <span id="skyMoodTag">☀ Aetheria</span>
+            <span>雙偏振 · 早期反射 IR</span>
+          </div>
+        </div>
+      </div>
       <div class="stage-scroll">
         <svg id="instrumentSvg" viewBox="0 0 1120 600" preserveAspectRatio="xMidYMid meet" aria-label="互動 402 揚琴與西洋擊弦琴面板"></svg>
       </div>
@@ -256,6 +271,11 @@
             <option value="440">A4 = 440Hz</option>
             <option value="442" selected>A4 = 442Hz (民樂)</option>
             <option value="432">A4 = 432Hz</option>
+          </select>
+          <select id="temperamentSelect" class="ctrl-select" aria-label="音律系統">
+            <option value="12tet" selected>十二平均律 (12-TET)</option>
+            <option value="just">純律 (Just)</option>
+            <option value="pythag">三分損益／五度律</option>
           </select>
           <select id="kbdOctaveSelect" class="ctrl-select" aria-label="鍵盤八度">
             <option value="3">鍵盤 C3</option>

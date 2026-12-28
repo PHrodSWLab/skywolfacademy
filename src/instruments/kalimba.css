@@ -129,6 +129,13 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 8px 24px rgba(137, 223, 214, 0.16);
 }
 
+.kalimba-body[data-material="glaze"] {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(137, 223, 214, 0.34) 0%, rgba(226, 192, 130, 0.14) 48%, rgba(7, 22, 34, 0.85) 85%),
+    linear-gradient(150deg, rgba(168, 232, 226, 0.24) 0%, rgba(16, 48, 66, 0.72) 52%, rgba(6, 19, 30, 0.92) 100%);
+  box-shadow: inset 0 1px 0 rgba(220, 255, 251, 0.42), inset 0 10px 28px rgba(137, 223, 214, 0.22);
+}
+
 .kalimba-body[data-material="musicbox"] {
   background:
     radial-gradient(ellipse at 50% 60%, rgba(226, 192, 130, 0.16) 0%, transparent 60%),
@@ -137,26 +144,41 @@
 }
 
 .sound-hole {
+  --hole-rms: 0;
   position: absolute;
   left: 50%;
   bottom: 12px;
-  transform: translateX(-50%);
+  transform: translateX(-50%) scale(calc(1 + var(--hole-rms) * 0.055));
   width: clamp(72px, 14vh, 108px);
   height: clamp(72px, 14vh, 108px);
   border-radius: 50%;
   background: radial-gradient(circle at 50% 45%, #07090a 0%, #0d0705 72%, #1d0e08 100%);
-  border: 3px solid rgba(226, 192, 130, 0.44);
-  box-shadow: inset 0 8px 22px rgba(0, 0, 0, 0.9), 0 0 0 5px rgba(226, 192, 130, 0.08);
+  border: 3px solid rgba(226, 192, 130, 0.48);
+  box-shadow:
+    inset 0 8px 22px rgba(0, 0, 0, 0.9),
+    0 0 calc(8px + var(--hole-rms) * 32px) rgba(137, 223, 214, calc(0.14 + var(--hole-rms) * 0.62)),
+    0 0 0 calc(4px + var(--hole-rms) * 6px) rgba(226, 192, 130, calc(0.08 + var(--hole-rms) * 0.24));
   cursor: pointer;
   z-index: 2;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   padding-bottom: 10px;
+  transition: transform 0.08s ease-out;
 }
 
-.sound-hole span { font-size: 8.5px; font-weight: 700; color: rgba(226, 192, 130, 0.48); letter-spacing: 0.5px; pointer-events: none; }
-.kalimba-body[data-material="crystal"] .sound-hole { background: radial-gradient(circle, rgba(137, 223, 214, 0.18) 0%, rgba(10, 24, 30, 0.55) 100%); border-color: rgba(200, 245, 238, 0.55); }
+.hole-filigree {
+  position: absolute;
+  inset: -14px;
+  width: calc(100% + 28px);
+  height: calc(100% + 28px);
+  pointer-events: none;
+  opacity: calc(0.55 + var(--hole-rms) * 0.45);
+}
+
+.sound-hole span { font-size: 8.5px; font-weight: 700; color: rgba(226, 192, 130, 0.54); letter-spacing: 0.5px; pointer-events: none; }
+.kalimba-body[data-material="crystal"] .sound-hole,
+.kalimba-body[data-material="glaze"] .sound-hole { background: radial-gradient(circle, rgba(137, 223, 214, 0.24) 0%, rgba(10, 24, 30, 0.62) 100%); border-color: rgba(200, 245, 238, 0.65); }
 .sound-hole.wah-pulsing { animation: wahPulse 0.42s ease-in-out infinite alternate; }
 @keyframes wahPulse {
   from { transform: translateX(-50%) scale(0.96); box-shadow: inset 0 8px 22px rgba(0,0,0,0.9), 0 0 12px rgba(137, 223, 214, 0.35); }

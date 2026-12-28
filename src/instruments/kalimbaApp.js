@@ -1,6 +1,7 @@
 import './studioChrome.css';
 import './kalimba.css';
 import { initStudioChrome } from './studioChrome.js';
+import { createConcertIR, midiToFreqTemperament } from './acoustics.js';
 
 /* ============================================================================
    WolfKalimba Studio · v1.2
@@ -102,7 +103,10 @@ const state = {
   octaveShift: 0,       // -1 | 0 | 1
   layout: 'trad',       // 'trad' | 'piano'
   labelMode: 'both',    // 'both' | 'jianpu' | 'note' | 'kbd'
-  material: 'mahogany', // 'mahogany' | 'acacia' | 'crystal' | 'musicbox'
+  material: 'mahogany', // 'mahogany' | 'acacia' | 'crystal' | 'glaze' | 'musicbox'
+  a4: 442,
+  temperament: '12tet',
+  sizzle: 0,
   wahOn: false,
   wahHold: false,
   wahHz: 5,
@@ -125,8 +129,9 @@ const state = {
   isRecording: false,
   recStartMs: 0,
   recNotes: [],         // { tSec, idx }
-  // Visual Particles
+  // Visual Particles & Ripples
   particles: [],
+  ripples: [],
   auditionTimers: []
 };
 
@@ -205,6 +210,7 @@ const audio = {
   dryGain: null,
   reverbConvolver: null,
   reverbGain: null,
+  analyser: null,
   noiseBuffer: null,
 
   init() {
@@ -231,7 +237,7 @@ const audio = {
     this.dryGain = this.ctx.createGain();
     this.dryGain.gain.value = 0.9;
     this.reverbConvolver = this.ctx.createConvolver();
-    this.reverbConvolver.buffer = this.createImpulse(this.ctx, 1.85, 2.5);
+    this.reverbConvolver.buffer = createConcertIR(this.ctx, 'hall');
     this.reverbGain = this.ctx.createGain();
     this.reverbGain.gain.value = state.reverbMix * 0.65;
 
@@ -247,15 +253,21 @@ const audio = {
 
     this.masterGain = this.ctx.createGain();
     this.masterGain.gain.value = state.volume;
+
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 256;
+    this.analyser.smoothingTimeConstant = 0.78;
+
     comp.connect(this.masterGain);
-    this.masterGain.connect(this.ctx.destination);
+    this.masterGain.connect(this.analyser);
+    this.analyser.connect(this.ctx.destination);
 
     this.noiseBuffer = this.createNoiseBuffer(this.ctx);
     this.updateWah();
   },
 
   createNoiseBuffer(ctx) {
-    const len = Math.floor(ctx.sampleRate * 0.06);
+    const len = Math.floor(ctx.sampleRate * 0.14);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
@@ -263,31 +275,26 @@ const audio = {
   },
 
   createImpulse(ctx, dur, decay) {
-    const sr = ctx.sampleRate, len = Math.floor(sr * dur);
-    const buf = ctx.createBuffer(2, len, sr);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = buf.getChannelData(ch);
-      let lp = 0;
-      for (let i = 0; i < len; i++) {
-        lp = lp * 0.45 + (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay) * 0.55;
-        d[i] = lp;
-      }
-    }
-    return buf;
+    return createConcertIR(ctx, dur > 1.4 ? 'hall' : 'room');
   },
 
   updateWah() {
     const active = state.wahOn || state.wahHold;
-    document.getElementById('soundHole').classList.toggle('wah-pulsing', active);
+    const isHollow = state.material === 'mahogany' || state.material === 'acacia';
+    const isFlatboard = state.material === 'crystal' || state.material === 'glaze';
+    const wahDepth = isHollow ? 980 : isFlatboard ? 240 : 420;
+    const wahQ = isHollow ? 3.8 : isFlatboard ? 1.5 : 2.2;
+    const hole = document.getElementById('soundHole');
+    if (hole) hole.classList.toggle('wah-pulsing', active);
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
     this.wahLfo.frequency.setTargetAtTime(state.wahHz, now, 0.03);
     if (active) {
-      this.wahFilter.frequency.setTargetAtTime(1650, now, 0.04);
-      this.wahFilter.Q.setTargetAtTime(3.6, now, 0.04);
-      this.wahLfoGain.gain.setTargetAtTime(980, now, 0.04);
+      this.wahFilter.frequency.setTargetAtTime(isHollow ? 1580 : 2800, now, 0.04);
+      this.wahFilter.Q.setTargetAtTime(wahQ, now, 0.04);
+      this.wahLfoGain.gain.setTargetAtTime(wahDepth, now, 0.04);
     } else {
-      this.wahFilter.frequency.setTargetAtTime(12000, now, 0.05);
+      this.wahFilter.frequency.setTargetAtTime(13500, now, 0.05);
       this.wahFilter.Q.setTargetAtTime(1.0, now, 0.05);
       this.wahLfoGain.gain.setTargetAtTime(0, now, 0.04);
     }
@@ -302,15 +309,20 @@ const audio = {
   },
 
   triggerTineOnContext(ctx, dest, noiseBuf, midi, startTime, pan = 0, material = state.material) {
-    const freq = 440 * Math.pow(2, (midi - 69) / 12);
-    const regFactor = Math.max(0.45, Math.min(1.5, (86 - midi) / 28));
+    const freq = midiToFreqTemperament(midi, state.a4, state.temperament, (state.tines[0]?.midi ?? 53) % 12);
+    // Authentic high-tine rapid decay vs singing low center tines
+    const regFactor = Math.max(0.32, Math.min(1.55, (86 - midi) / 27));
+    const isOuterShort = midi >= 81;
 
-    const cfg = {
-      mahogany: { sustain: 2.15 * regFactor, h2: 0.24, h3: 0.09, cant: 0.14, cantDecay: 0.16, bodyFreq: 520, click: 0.26 },
-      acacia:   { sustain: 2.35 * regFactor, h2: 0.30, h3: 0.14, cant: 0.20, cantDecay: 0.22, bodyFreq: 780, click: 0.34 },
-      crystal:  { sustain: 3.15 * regFactor, h2: 0.18, h3: 0.16, cant: 0.28, cantDecay: 0.42, bodyFreq: 1200, click: 0.22 },
-      musicbox: { sustain: 2.65 * regFactor, h2: 0.12, h3: 0.20, cant: 0.38, cantDecay: 0.55, bodyFreq: 2100, click: 0.30 }
-    }[material] || { sustain: 2.15, h2: 0.24, h3: 0.09, cant: 0.14, cantDecay: 0.16, bodyFreq: 520, click: 0.26 };
+    const cfgMap = {
+      mahogany: { sustain: 2.25 * regFactor, h2: 0.24, h3: 0.09, cant: 0.14, cantDecay: 0.16, helmFreq: 215, helmG: 4.5, bodyFreq: 520, bodyG: 3.8, click: 0.26, hollow: true },
+      acacia:   { sustain: 2.40 * regFactor, h2: 0.30, h3: 0.14, cant: 0.20, cantDecay: 0.22, helmFreq: 245, helmG: 3.6, bodyFreq: 780, bodyG: 3.0, click: 0.34, hollow: true },
+      crystal:  { sustain: 3.10 * regFactor, h2: 0.18, h3: 0.16, cant: 0.28, cantDecay: 0.42, helmFreq: 0,   helmG: 0,   bodyFreq: 1240, bodyG: 2.2, click: 0.22, hollow: false },
+      glaze:    { sustain: 3.65 * regFactor, h2: 0.14, h3: 0.22, cant: 0.24, cantDecay: 0.56, helmFreq: 0,   helmG: 0,   bodyFreq: 1680, bodyG: 3.2, click: 0.16, hollow: false },
+      musicbox: { sustain: 2.65 * regFactor, h2: 0.12, h3: 0.20, cant: 0.38, cantDecay: 0.55, helmFreq: 310, helmG: 1.5, bodyFreq: 2150, bodyG: 2.6, click: 0.30, hollow: false },
+    };
+    const cfg = cfgMap[material] || cfgMap.mahogany;
+    const effSustain = isOuterShort ? cfg.sustain * 0.68 : cfg.sustain;
 
     const voiceGain = ctx.createGain();
     const panner = ctx.createStereoPanner();
@@ -320,45 +332,88 @@ const audio = {
     bodyRes.type = 'peaking';
     bodyRes.frequency.value = cfg.bodyFreq;
     bodyRes.Q.value = 1.6;
-    bodyRes.gain.value = material === 'mahogany' ? 4.2 : 2.6;
+    bodyRes.gain.value = cfg.bodyG;
+
+    let outNode = bodyRes;
+    if (cfg.hollow && cfg.helmFreq > 0) {
+      const helm = ctx.createBiquadFilter();
+      helm.type = 'peaking';
+      helm.frequency.value = cfg.helmFreq;
+      helm.Q.value = 2.6;
+      helm.gain.value = cfg.helmG;
+      bodyRes.connect(helm);
+      outNode = helm;
+    }
 
     voiceGain.connect(bodyRes);
-    bodyRes.connect(panner);
+    outNode.connect(panner);
     panner.connect(dest);
 
-    const addPartial = (mult, amp, decay) => {
+    const addPartial = (mult, amp, decay, doubleDecay = false) => {
       const f = freq * mult;
-      if (f > 15500) return;
+      if (f > 16200) return;
       const osc = ctx.createOscillator();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(f, startTime);
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, startTime);
       g.gain.linearRampToValueAtTime(amp, startTime + 0.003);
-      g.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.max(0.06, decay));
+      if (doubleDecay && decay > 0.25) {
+        g.gain.exponentialRampToValueAtTime(amp * 0.44, startTime + 0.14);
+        g.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.max(0.2, decay));
+      } else {
+        g.gain.exponentialRampToValueAtTime(0.0001, startTime + Math.max(0.06, decay));
+      }
       osc.connect(g);
       g.connect(voiceGain);
       osc.start(startTime);
       osc.stop(startTime + Math.max(0.08, decay) + 0.03);
     };
 
-    addPartial(1.0,  0.26, cfg.sustain);
-    addPartial(2.0,  0.26 * cfg.h2, cfg.sustain * 0.55);
-    addPartial(3.0,  0.26 * cfg.h3, cfg.sustain * 0.35);
-    addPartial(6.26, 0.26 * cfg.cant, cfg.cantDecay);
+    // Euler-Bernoulli cantilever beam 2nd bending mode shifts slightly with tine length/register (6.14–6.38x)
+    const cantRatio = 6.14 + Math.max(0, Math.min(1, (midi - 53) / 36)) * 0.24;
+    addPartial(1.0,       0.25, effSustain, true);
+    addPartial(2.0,       0.25 * cfg.h2, effSustain * 0.56);
+    addPartial(3.0,       0.25 * cfg.h3, effSustain * 0.36);
+    addPartial(cantRatio, 0.25 * cfg.cant, cfg.cantDecay);
+    // Subtle 3rd cantilever mode (~17.55x) on low tines for authentic steel ping
+    if (midi <= 64) addPartial(17.55, 0.025, 0.09);
+    // Signature Aetheria Glaze harmonic halo (crystalline fifth shimmer)
+    if (material === 'glaze') {
+      addPartial(3.001, 0.055, effSustain * 0.65);
+      addPartial(4.0,   0.04,  effSustain * 0.42);
+    }
 
+    // Thumbnail pluck scrape transient
     if (noiseBuf) {
       const nSrc = ctx.createBufferSource();
       nSrc.buffer = noiseBuf;
       const bp = ctx.createBiquadFilter();
       bp.type = 'bandpass';
-      bp.frequency.value = material === 'crystal' ? 4200 : 2800;
-      bp.Q.value = 1.8;
+      bp.frequency.value = material === 'crystal' || material === 'glaze' ? 4400 : 2850;
+      bp.Q.value = 1.9;
       const nG = ctx.createGain();
       nG.gain.setValueAtTime(cfg.click * 0.22, startTime);
-      nG.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.016);
+      nG.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.017);
       nSrc.connect(bp); bp.connect(nG); nG.connect(panner);
-      nSrc.start(startTime); nSrc.stop(startTime + 0.025);
+      nSrc.start(startTime); nSrc.stop(startTime + 0.026);
+
+      // Optional traditional Mbira/Kalimba buzzing metal sizzle rings (沙音共振環)
+      if (state.sizzle > 0.02) {
+        const sSrc = ctx.createBufferSource();
+        sSrc.buffer = noiseBuf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'bandpass';
+        hp.frequency.value = 5800 + Math.random() * 1400;
+        hp.Q.value = 3.2;
+        const sG = ctx.createGain();
+        const sDur = Math.min(0.45, effSustain * 0.28);
+        sG.gain.setValueAtTime(0.0001, startTime + 0.005);
+        sG.gain.linearRampToValueAtTime(state.sizzle * 0.14, startTime + 0.014);
+        sG.gain.exponentialRampToValueAtTime(0.0001, startTime + sDur);
+        sSrc.connect(hp); hp.connect(sG); sG.connect(panner);
+        sSrc.start(startTime); sSrc.stop(startTime + sDur + 0.02);
+      }
     }
   },
 
@@ -785,6 +840,7 @@ function spawnHitParticles(slot, color) {
   const colW = (rect.width - getPadX() * 2) / 21;
   const cx = getPadX() + (slot + 0.5) * colW;
   const cy = rect.height - 6;
+  state.ripples.push({ x: cx, y: cy, r: 6, life: 1.0, color });
   for (let i = 0; i < 8; i++) {
     const ang = -Math.PI * (0.15 + Math.random() * 0.7);
     const spd = 45 + Math.random() * 90;
@@ -936,7 +992,21 @@ function renderRollLoop(nowMs) {
   rollCtx.lineTo(w - getPadX(), hitY);
   rollCtx.stroke();
 
-  // 5. Particles
+  // 5. Particles & Expanding Glaze Ripples
+  for (let i = state.ripples.length - 1; i >= 0; i--) {
+    const rp = state.ripples[i];
+    rp.r += dt * 115;
+    rp.life -= dt * 2.4;
+    if (rp.life <= 0) { state.ripples.splice(i, 1); continue; }
+    rollCtx.save();
+    rollCtx.globalAlpha = rp.life * 0.72;
+    rollCtx.strokeStyle = rp.color;
+    rollCtx.lineWidth = 2.0;
+    rollCtx.beginPath();
+    rollCtx.arc(rp.x, rp.y, rp.r, Math.PI, Math.PI * 2);
+    rollCtx.stroke();
+    rollCtx.restore();
+  }
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const p = state.particles[i];
     p.x += p.vx * dt;
@@ -951,6 +1021,19 @@ function renderRollLoop(nowMs) {
     rollCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
     rollCtx.fill();
     rollCtx.restore();
+  }
+
+  // 6. Live Soundhole Resonance Halo (AnalyserNode RMS -> CSS custom property)
+  if (audio.analyser && soundHole) {
+    const buf = new Uint8Array(audio.analyser.frequencyBinCount);
+    audio.analyser.getByteTimeDomainData(buf);
+    let sumSq = 0;
+    for (let i = 0; i < buf.length; i++) {
+      const v = (buf[i] - 128) / 128;
+      sumSq += v * v;
+    }
+    const rms = Math.min(1, Math.sqrt(sumSq / buf.length) * 4.5);
+    soundHole.style.setProperty('--hole-rms', rms.toFixed(3));
   }
 }
 
@@ -1100,6 +1183,7 @@ function setMaterial(mat) {
   state.material = mat;
   document.querySelectorAll('#materialGroup button').forEach(b => b.classList.toggle('active', b.dataset.mat === mat));
   kalimbaBody.dataset.material = mat;
+  audio.updateWah();
 }
 
 function auditionCurrentScale() {
@@ -1228,6 +1312,18 @@ function initUI() {
     state.reverbMix = +e.target.value / 100;
     document.getElementById('reverbVal').textContent = `${e.target.value}%`;
     audio.updateReverb();
+  });
+  document.getElementById('pitchRefSelect')?.addEventListener('change', (e) => {
+    state.a4 = +e.target.value;
+    showToast(`基準音高：A4 = ${state.a4}Hz`);
+  });
+  document.getElementById('temperamentSelect')?.addEventListener('change', (e) => {
+    state.temperament = e.target.value;
+    showToast(`音律已切換：${e.target.options[e.target.selectedIndex].text}`);
+  });
+  document.getElementById('sizzleSlider')?.addEventListener('input', (e) => {
+    state.sizzle = +e.target.value / 100;
+    document.getElementById('sizzleVal').textContent = `${e.target.value}%`;
   });
   document.getElementById('volSlider').addEventListener('input', (e) => {
     state.volume = +e.target.value / 100;

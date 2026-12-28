@@ -1,6 +1,7 @@
 import './studioChrome.css';
 import './sheng.css';
 import { initStudioChrome, CHROME_I18N, getSavedLang } from './studioChrome.js';
+import { createConcertIR, midiToFreqTemperament } from './acoustics.js';
 
 /* ============================================================================
    WolfSheng Studio · v1.0 | 天狼虛擬笙工作室
@@ -119,6 +120,7 @@ const state = {
   volume: 0.82,
   reverb: 'room',       // 'room' | 'hall' | 'temple'
   a4: 442,
+  temperament: 'auto', // 'auto' (Sho=pythag, others=12tet) | '12tet' | 'just' | 'pythag'
   labelMode: 'note',    // 'note' | 'fixed_jp' | 'movable_jp' | 'none'
   scale: 'all',
   rootPc: 2,            // D
@@ -161,9 +163,30 @@ const audio = {
   recorderNode: null,
   noiseBuffer: null,
   reverbBuffers: {},
+  nasalFormant: null,
+  warmthShelf: null,
+  smoothLP: null,
   reedWaveBlow: null,
   reedWaveDraw: null,
   voices: new Map(), // midi -> voiceObj
+
+  MODEL_FORMANTS: {
+    round21: { formantF: 1920, formantQ: 1.9, formantG: 4.0, warmF: 320, warmG: 2.8, lpF: 7200 },  // 傳統竹管溫潤
+    keyed36: { formantF: 2740, formantQ: 2.1, formantG: 4.8, warmF: 240, warmG: 3.4, lpF: 9400 },  // 現代擴音金屬亮澤
+    sho17:   { formantF: 3120, formantQ: 1.6, formantG: 3.8, warmF: 440, warmG: 1.8, lpF: 10800 }, // 雅樂空靈泛音
+  },
+
+  updateModelFormants(model = state.model) {
+    if (!this.ctx || !this.nasalFormant) return;
+    const p = this.MODEL_FORMANTS[model] || this.MODEL_FORMANTS.round21;
+    const now = this.ctx.currentTime;
+    this.nasalFormant.frequency.setTargetAtTime(p.formantF, now, 0.05);
+    this.nasalFormant.Q.setTargetAtTime(p.formantQ, now, 0.05);
+    this.nasalFormant.gain.setTargetAtTime(p.formantG, now, 0.05);
+    this.warmthShelf.frequency.setTargetAtTime(p.warmF, now, 0.05);
+    this.warmthShelf.gain.setTargetAtTime(p.warmG, now, 0.05);
+    this.smoothLP.frequency.setTargetAtTime(p.lpF, now, 0.05);
+  },
 
   init() {
     if (this.ctx) {
@@ -174,57 +197,53 @@ const audio = {
     this.ctx = new AC();
     state.recSampleRate = this.ctx.sampleRate;
 
-    // Build custom Fourier PeriodicWaves for Chinese Sheng brass free-reed + bamboo pipe
-    // Strong warm fundamental, crystalline 2nd-5th harmonics, gentle high rolloff
     const realBlow = new Float32Array(18);
     const imagBlow = new Float32Array(18);
     const magsBlow = [0, 1.0, 0.72, 0.56, 0.42, 0.34, 0.24, 0.17, 0.12, 0.08, 0.055, 0.038, 0.024, 0.016, 0.01, 0.006, 0.004, 0.002];
     for (let i = 1; i < 18; i++) imagBlow[i] = magsBlow[i];
     this.reedWaveBlow = this.ctx.createPeriodicWave(realBlow, imagBlow, { disableNormalization: false });
 
-    // Draw (吸氣): slightly brighter upper-mid reed edge
     const realDraw = new Float32Array(18);
     const imagDraw = new Float32Array(18);
     const magsDraw = [0, 0.94, 0.76, 0.62, 0.48, 0.39, 0.29, 0.21, 0.15, 0.10, 0.07, 0.048, 0.032, 0.02, 0.013, 0.008, 0.005, 0.003];
     for (let i = 1; i < 18; i++) imagDraw[i] = magsDraw[i];
     this.reedWaveDraw = this.ctx.createPeriodicWave(realDraw, imagDraw, { disableNormalization: false });
 
-    // Voice bus -> nasal-golden Sheng formant resonance (1.8kHz - 2.8kHz)
     this.voiceBus = this.ctx.createGain();
     this.voiceBus.gain.value = 0.78;
 
-    const nasalFormant = this.ctx.createBiquadFilter();
-    nasalFormant.type = 'peaking';
-    nasalFormant.frequency.value = 2250;
-    nasalFormant.Q.value = 1.9;
-    nasalFormant.gain.value = 4.2;
+    const mp = this.MODEL_FORMANTS[state.model] || this.MODEL_FORMANTS.round21;
+    this.nasalFormant = this.ctx.createBiquadFilter();
+    this.nasalFormant.type = 'peaking';
+    this.nasalFormant.frequency.value = mp.formantF;
+    this.nasalFormant.Q.value = mp.formantQ;
+    this.nasalFormant.gain.value = mp.formantG;
 
-    const warmthShelf = this.ctx.createBiquadFilter();
-    warmthShelf.type = 'lowshelf';
-    warmthShelf.frequency.value = 340;
-    warmthShelf.gain.value = 2.4;
+    this.warmthShelf = this.ctx.createBiquadFilter();
+    this.warmthShelf.type = 'lowshelf';
+    this.warmthShelf.frequency.value = mp.warmF;
+    this.warmthShelf.gain.value = mp.warmG;
 
-    const smoothLP = this.ctx.createBiquadFilter();
-    smoothLP.type = 'lowpass';
-    smoothLP.frequency.value = 7800;
+    this.smoothLP = this.ctx.createBiquadFilter();
+    this.smoothLP.type = 'lowpass';
+    this.smoothLP.frequency.value = mp.lpF;
 
-    this.voiceBus.connect(nasalFormant);
-    nasalFormant.connect(warmthShelf);
-    warmthShelf.connect(smoothLP);
+    this.voiceBus.connect(this.nasalFormant);
+    this.nasalFormant.connect(this.warmthShelf);
+    this.warmthShelf.connect(this.smoothLP);
 
-    // Dry + Stereo Convolution Reverb
     this.dryGain = this.ctx.createGain();
     this.dryGain.gain.value = 0.88;
     this.reverbConvolver = this.ctx.createConvolver();
     this.reverbGain = this.ctx.createGain();
 
-    this.reverbBuffers.room = this.createImpulse(0.95, 3.0);
-    this.reverbBuffers.hall = this.createImpulse(2.15, 2.2);
-    this.reverbBuffers.temple = this.createImpulse(3.6, 1.7);
+    this.reverbBuffers.room = createConcertIR(this.ctx, 'room');
+    this.reverbBuffers.hall = createConcertIR(this.ctx, 'hall');
+    this.reverbBuffers.temple = createConcertIR(this.ctx, 'temple');
     this.updateReverb();
 
-    smoothLP.connect(this.dryGain);
-    smoothLP.connect(this.reverbConvolver);
+    this.smoothLP.connect(this.dryGain);
+    this.smoothLP.connect(this.reverbConvolver);
     this.reverbConvolver.connect(this.reverbGain);
 
     // Gentle polyphonic compressor (prevents clipping on big chords)
@@ -313,39 +332,49 @@ const audio = {
     }
 
     const now = this.ctx.currentTime;
-    const freq = midiToFreq(midi, state.a4);
+    const effTemp = state.temperament === 'auto'
+      ? (state.model === 'sho17' ? 'pythag' : '12tet')
+      : state.temperament;
+    const freq = midiToFreqTemperament(midi, state.a4, effTemp, state.rootPc);
     const pressure = velNorm !== null ? velNorm : state.breathPressure;
     const isDraw = state.breathDir === 'draw';
+    const isSho = state.model === 'sho17';
+    const isKeyed = state.model === 'keyed36';
 
-    // Primary free-reed oscillator
+    // Frequency-dependent free-reed inertia: big bass reeds speak slower (~55-72ms), treble fast (~16-28ms)
+    const regNorm = Math.max(0, Math.min(1, (84 - midi) / 36));
+    const attackSec = isSho
+      ? (0.085 + regNorm * 0.055) // Serene Gagaku swell!
+      : (0.016 + regNorm * 0.048);
+
+    // Subtle pressure-dependent reed pitch drift (real copper free reeds flex flat/sharp with air!)
+    const pressureDrift = (pressure - 0.72) * (isDraw ? -9 : 7);
+
     const osc = this.ctx.createOscillator();
     osc.setPeriodicWave(isDraw ? this.reedWaveDraw : this.reedWaveBlow);
     osc.frequency.setValueAtTime(freq, now);
-    // Subtle +5 cent reed startup pitch settle
-    osc.detune.setValueAtTime(isDraw ? 6 : 5, now);
-    osc.detune.exponentialRampToValueAtTime(0.01, now + 0.055);
+    const startDetune = isDraw ? (regNorm > 0.5 ? -8 : 6) : (regNorm > 0.5 ? -6 : 5);
+    osc.detune.setValueAtTime(startDetune + pressureDrift, now);
+    osc.detune.exponentialRampToValueAtTime(Math.abs(pressureDrift) < 0.05 ? 0.05 : pressureDrift, now + attackSec * 1.45);
 
-    // Secondary subtle reed-pipe coupling chorus oscillator
     const osc2 = this.ctx.createOscillator();
     osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(freq * 2, now);
-    osc2.detune.setValueAtTime(1.5, now);
+    osc2.frequency.setValueAtTime(freq * (isSho ? 3 : 2), now);
+    osc2.detune.setValueAtTime(isSho ? 0.8 : 1.5, now);
     const osc2Gain = this.ctx.createGain();
-    osc2Gain.gain.value = isDraw ? 0.14 : 0.10;
+    osc2Gain.gain.value = isSho ? 0.11 : isKeyed ? 0.16 : (isDraw ? 0.14 : 0.10);
 
-    // Pipe bandpass resonance filter
     const pipeFilter = this.ctx.createBiquadFilter();
     pipeFilter.type = 'lowpass';
-    pipeFilter.frequency.setValueAtTime(Math.min(7200, freq * (isDraw ? 7.2 : 6.2) * (0.65 + pressure * 0.5)), now);
-    pipeFilter.Q.value = 1.1;
+    const brightMult = isSho ? 8.2 : isKeyed ? 7.8 : (isDraw ? 7.0 : 6.0);
+    pipeFilter.frequency.setValueAtTime(Math.min(11500, freq * brightMult * (0.58 + pressure * 0.55)), now);
+    pipeFilter.Q.value = isKeyed ? 1.45 : 1.1;
 
-    // Main smooth envelope (zero-pop 25ms reed inertia attack)
     const envGain = this.ctx.createGain();
-    const targetAmp = 0.18 * (0.25 + 0.75 * pressure);
+    const targetAmp = (isSho ? 0.155 : 0.18) * (0.24 + 0.76 * pressure);
     envGain.gain.setValueAtTime(0.0001, now);
-    envGain.gain.linearRampToValueAtTime(targetAmp, now + 0.026);
+    envGain.gain.linearRampToValueAtTime(targetAmp, now + attackSec);
 
-    // Articulation modulation gain (for 花舌 / 呼舌 / 吐音)
     const modGain = this.ctx.createGain();
     modGain.gain.value = 1.0;
 
@@ -360,23 +389,22 @@ const audio = {
     modGain.connect(panner);
     panner.connect(this.voiceBus);
 
-    // Subtle reed startup chiff + gentle breath air
+    // Reed startup chiff + open-hole gentle breath hiss
     const chiffSrc = this.ctx.createBufferSource();
     chiffSrc.buffer = this.noiseBuffer;
     chiffSrc.loop = true;
     const chiffBP = this.ctx.createBiquadFilter();
     chiffBP.type = 'bandpass';
-    chiffBP.frequency.value = Math.min(4800, Math.max(1200, freq * 3.2));
-    chiffBP.Q.value = 2.4;
+    chiffBP.frequency.value = Math.min(5200, Math.max(1150, freq * (isSho ? 4.2 : 3.2)));
+    chiffBP.Q.value = isSho ? 3.2 : 2.3;
     const chiffGain = this.ctx.createGain();
     chiffGain.gain.setValueAtTime(0.0001, now);
-    chiffGain.gain.linearRampToValueAtTime(targetAmp * (isDraw ? 0.36 : 0.28), now + 0.012);
-    chiffGain.gain.exponentialRampToValueAtTime(targetAmp * (isDraw ? 0.055 : 0.038), now + 0.065);
+    chiffGain.gain.linearRampToValueAtTime(targetAmp * (isSho ? 0.18 : isDraw ? 0.36 : 0.28), now + attackSec * 0.45);
+    chiffGain.gain.exponentialRampToValueAtTime(targetAmp * (isDraw ? 0.068 : 0.044), now + attackSec + 0.06);
     chiffSrc.connect(chiffBP);
     chiffBP.connect(chiffGain);
     chiffGain.connect(modGain);
 
-    // LFO for 花舌 (Flutter-tongue ~21Hz) or 呼舌氣震 (Vibrato ~5.5Hz)
     const lfo = this.ctx.createOscillator();
     const lfoGainAmp = this.ctx.createGain();
     const lfoGainPitch = this.ctx.createGain();
@@ -395,7 +423,7 @@ const audio = {
     lfo.start(now);
 
     this.voices.set(midi, {
-      osc, osc2, chiffSrc, lfo, envGain, modGain, lfoGainAmp, lfoGainPitch, pipeFilter, freq
+      osc, osc2, chiffSrc, lfo, envGain, modGain, lfoGainAmp, lfoGainPitch, pipeFilter, freq, brightMult
     });
   },
 
@@ -404,11 +432,12 @@ const audio = {
     if (!v || !this.ctx) return;
     this.voices.delete(midi);
     const now = this.ctx.currentTime;
+    const rel = state.model === 'sho17' ? 0.21 : 0.052;
     try {
       v.envGain.gain.cancelScheduledValues(now);
       v.envGain.gain.setValueAtTime(Math.max(v.envGain.gain.value, 0.0001), now);
-      v.envGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
-      const stopAt = now + 0.06;
+      v.envGain.gain.exponentialRampToValueAtTime(0.0001, now + rel);
+      const stopAt = now + rel + 0.025;
       v.osc.stop(stopAt);
       v.osc2.stop(stopAt);
       v.chiffSrc.stop(stopAt);
@@ -433,9 +462,13 @@ const audio = {
   updateLivePressure() {
     if (!this.ctx) return;
     const now = this.ctx.currentTime;
-    const targetAmp = 0.18 * (0.25 + 0.75 * state.breathPressure);
+    const targetAmp = (state.model === 'sho17' ? 0.155 : 0.18) * (0.24 + 0.76 * state.breathPressure);
+    const isDraw = state.breathDir === 'draw';
+    const drift = (state.breathPressure - 0.72) * (isDraw ? -9 : 7);
     this.voices.forEach(v => {
       v.envGain.gain.setTargetAtTime(targetAmp, now, 0.03);
+      v.pipeFilter.frequency.setTargetAtTime(Math.min(11500, v.freq * (v.brightMult || 6.2) * (0.58 + state.breathPressure * 0.55)), now, 0.04);
+      v.osc.detune.setTargetAtTime(drift, now, 0.05);
     });
   },
 
@@ -557,10 +590,16 @@ function renderSheng() {
       <stop offset="100%" stop-color="rgba(251, 226, 171, 0.08)"/>
     </linearGradient>
     <linearGradient id="windchestBody" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#3b2214"/>
-      <stop offset="35%" stop-color="#25130b"/>
-      <stop offset="100%" stop-color="#120905"/>
+      <stop offset="0%" stop-color="#174440"/>
+      <stop offset="28%" stop-color="#0d2829"/>
+      <stop offset="68%" stop-color="#1a120d"/>
+      <stop offset="100%" stop-color="#0b0806"/>
     </linearGradient>
+    <radialGradient id="breathAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="rgba(137, 223, 214, 0.52)"/>
+      <stop offset="60%" stop-color="rgba(226, 192, 130, 0.16)"/>
+      <stop offset="100%" stop-color="rgba(137, 223, 214, 0)"/>
+    </radialGradient>
     <linearGradient id="goldBand" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#8b652c"/>
       <stop offset="28%" stop-color="#fbe2ab"/>
@@ -610,6 +649,17 @@ function renderSheng() {
       stroke: isTonic ? '#fbe2ab' : 'rgba(251,226,171,0.35)',
       'stroke-width': isTonic ? '1.8' : '0.9'
     }));
+
+    // Subtle bamboo node rings (竹節)
+    if (pipeH > 90) {
+      [0.34, 0.66].forEach(frac => {
+        const ny = p.topY + pipeH * frac;
+        g.appendChild(createSvg('line', {
+          x1: p.x - p.w / 2 + 1, y1: ny, x2: p.x + p.w / 2 - 1, y2: ny,
+          stroke: 'rgba(58, 36, 14, 0.42)', 'stroke-width': '1.6', 'pointer-events': 'none'
+        }));
+      });
+    }
 
     // Acoustic tuning window (出音窗) near top
     if (!isMute) {
@@ -764,8 +814,40 @@ function renderSheng() {
 
   svgEl.appendChild(wcGroup);
 
+  // Constellation starlines (Sho Aitake resonance) + rising airflow mist layer
+  svgEl.appendChild(createSvg('g', { id: 'shengStarLayer', 'pointer-events': 'none' }));
+  svgEl.appendChild(createSvg('g', { id: 'shengAirFx', 'pointer-events': 'none' }));
+
   renderShoClusters();
   syncAllSoundingVoices();
+}
+
+function renderShoStarlines() {
+  const star = document.getElementById('shengStarLayer');
+  if (!star) return;
+  star.innerHTML = '';
+  if (state.model !== 'sho17' || !state.activeClusterId) return;
+  const active = Array.from(state.sealedPipes)
+    .map(pid => state.pipeMap.get(pid))
+    .filter(p => p && !p.mute)
+    .sort((a, b) => a.x - b.x);
+  if (active.length < 2) return;
+  for (let i = 0; i < active.length - 1; i++) {
+    const a = active[i], b = active[i + 1];
+    const midX = (a.x + b.x) / 2;
+    const midY = Math.min(a.topY, b.topY) - 24 - Math.min(48, Math.abs(b.x - a.x) * 0.14);
+    star.appendChild(createSvg('path', {
+      d: `M ${a.x} ${a.topY + 18} Q ${midX} ${midY} ${b.x} ${b.topY + 18}`,
+      fill: 'none', stroke: 'rgba(137, 223, 214, 0.72)', 'stroke-width': '1.6',
+      'stroke-dasharray': '5 4', class: 'star-arc'
+    }));
+  }
+  active.forEach(p => {
+    star.appendChild(createSvg('circle', {
+      cx: p.x, cy: p.topY + 18, r: 4.5,
+      fill: '#dcfffb', opacity: '0.88', filter: 'url(#softGlow)'
+    }));
+  });
 }
 
 function renderShoClusters() {
@@ -773,6 +855,7 @@ function renderShoClusters() {
   if (state.model !== 'sho17') {
     bar.classList.remove('visible');
     bar.innerHTML = '';
+    renderShoStarlines();
     return;
   }
   bar.classList.add('visible');
@@ -801,6 +884,7 @@ function renderShoClusters() {
     });
     bar.appendChild(btn);
   });
+  renderShoStarlines();
 }
 
 /* ============================================================================
@@ -1273,6 +1357,32 @@ function startMonitorLoop() {
       airBar.setAttribute('width', barW);
       airBar.setAttribute('fill', state.breathDir === 'blow' ? '#72d6b5' : '#fbe2ab');
     }
+
+    // Gentle rising airflow mist particles from sounding pipe mouths
+    const airFx = document.getElementById('shengAirFx');
+    if (airFx && peak > 0.04 && state.sealedPipes.size > 0 && Math.random() < Math.min(0.45, peak * 1.4)) {
+      if (airFx.childElementCount < 22) {
+        const activeArr = Array.from(state.sealedPipes).map(id => state.pipeMap.get(id)).filter(p => p && !p.mute);
+        if (activeArr.length) {
+          const p = activeArr[Math.floor(Math.random() * activeArr.length)];
+          const isBlow = state.breathDir === 'blow';
+          const mote = createSvg('circle', {
+            cx: (p.x + (Math.random() - 0.5) * 10).toFixed(1),
+            cy: (p.topY + 14).toFixed(1),
+            r: (1.6 + Math.random() * 2.2).toFixed(1),
+            fill: isBlow ? 'rgba(137, 223, 214, 0.72)' : 'rgba(245, 216, 158, 0.72)',
+            'pointer-events': 'none'
+          });
+          mote.style.transition = 'transform 0.9s ease-out, opacity 0.9s ease-out';
+          airFx.appendChild(mote);
+          requestAnimationFrame(() => {
+            mote.style.transform = `translate(${((Math.random() - 0.5) * 14).toFixed(1)}px, ${isBlow ? -44 : -22}px) scale(1.8)`;
+            mote.style.opacity = '0';
+          });
+          setTimeout(() => mote.remove(), 930);
+        }
+      }
+    }
   };
   draw();
 }
@@ -1282,6 +1392,7 @@ function startMonitorLoop() {
    ============================================================================ */
 function switchModel(mKey) {
   state.model = mKey;
+  audio.updateModelFormants(mKey);
   releaseAllPipes();
   document.querySelectorAll('#modelSwitcher button').forEach(b => b.classList.toggle('active', b.dataset.model === mKey));
   renderSheng();
@@ -1382,6 +1493,10 @@ function initUI() {
   });
   document.getElementById('reverbSelect').addEventListener('change', (e) => { state.reverb = e.target.value; audio.updateReverb(); });
   document.getElementById('pitchRefSelect').addEventListener('change', (e) => { state.a4 = +e.target.value; updateEngineSubtitle(); });
+  document.getElementById('temperamentSelect')?.addEventListener('change', (e) => {
+    state.temperament = e.target.value;
+    showToast(`音律已切換：${e.target.options[e.target.selectedIndex].text}`);
+  });
   document.getElementById('kbdOctaveSelect').addEventListener('change', (e) => { state.kbdOctave = +e.target.value; renderSheng(); });
 
   document.getElementById('demoBtn').addEventListener('click', playDemo);

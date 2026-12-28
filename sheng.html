@@ -113,6 +113,21 @@
       <div class="stage-hint-badge" aria-live="polite">
         <span id="keyBadge" class="status-pill">1 = D</span>
       </div>
+      <div class="relic-wrap">
+        <button id="relicToggleBtn" class="relic-btn" type="button" aria-label="展開典藏銘牌">
+          <span class="relic-dot" aria-hidden="true"></span>
+          <span>翡翠鳳鳴笙</span>
+        </button>
+        <div id="relicCard" class="relic-card" hidden>
+          <span class="relic-kicker">Aetheria Conservatory · Relic II</span>
+          <strong>《翡翠鳳鳴笙》</strong>
+          <p>三種形制擁有獨立聲學模型：圓笙竹管溫潤、方笙擴音管亮澤、雅樂 17 管 Shō 自動切換五度古律與綿長呼吸起振，合竹按下即繪共鳴星線。</p>
+          <div class="relic-meta">
+            <span id="skyMoodTag">☀ Aetheria</span>
+            <span>自由簧慣性 · 氣壓漂移</span>
+          </div>
+        </div>
+      </div>
       <div class="stage-scroll">
         <svg id="shengSvg" viewBox="0 0 1160 580" preserveAspectRatio="xMidYMid meet" aria-label="互動天狼虛擬笙鳳凰展翅面板"></svg>
       </div>
@@ -194,6 +209,12 @@
           <select id="pitchRefSelect" class="ctrl-select" aria-label="基準音高">
             <option value="442" selected>A4 = 442Hz (國樂)</option>
             <option value="440">A4 = 440Hz</option>
+          </select>
+          <select id="temperamentSelect" class="ctrl-select" aria-label="音律系統">
+            <option value="auto" selected>自動（雅樂古律／平均律）</option>
+            <option value="12tet">十二平均律 (12-TET)</option>
+            <option value="just">純律 (Just)</option>
+            <option value="pythag">三分損益／雅樂五度律</option>
           </select>
           <select id="kbdOctaveSelect" class="ctrl-select" aria-label="鍵盤八度">
             <option value="3">鍵盤 C3</option>
