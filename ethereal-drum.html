@@ -72,6 +72,7 @@
         <button type="button" data-mode="demo" data-chrome="edModeDemo">示範落音</button>
         <button type="button" data-mode="practice" data-chrome="edModePractice">逐音跟練</button>
         <button type="button" data-mode="game" data-chrome="edModeGame">禪音挑戰</button>
+        <button type="button" data-mode="astrolabe" data-chrome="edModeAstrolabe">相位星盤</button>
       </div>
       <span class="divider-v" aria-hidden="true"></span>
       <div id="timbreGroup" class="segmented jade-seg" role="group" aria-label="音色材質">
@@ -99,6 +100,7 @@
     <!-- Row 3: Unified Single-Screen Drum Stage -->
     <main class="stage-frame stage-frame--flush ed-stage">
       <canvas id="fxCanvas" class="ed-fx-canvas" aria-hidden="true"></canvas>
+      <canvas id="astroCanvas" class="ed-astro-canvas" aria-hidden="true"></canvas>
 
       <!-- Collapsible Relic Plaque -->
       <div class="relic-wrap">
@@ -128,6 +130,12 @@
         <div id="practiceHud" class="ed-prac-hud" hidden>
           <small id="pracProg">0 / 0</small>
           <strong id="pracPrompt">等待按下亮起音舌…</strong>
+        </div>
+        <div id="astroHud" class="ed-astro-hud" hidden>
+          <div><small>PHASE</small><strong id="astroPhaseLbl">0°</strong></div>
+          <div><small>BLOOM ✦</small><strong id="astroResLbl">0</strong></div>
+          <div><small>SEALS</small><strong id="astroSealLbl">0/3</strong></div>
+          <span id="astroBreathLbl" class="ed-astro-breath" hidden>吸 4s</span>
         </div>
       </div>
 
@@ -196,6 +204,34 @@
           <button id="gameStartBtn" class="btn gold-active" type="button" data-chrome="btnStartGame">開始挑戰</button>
           <button id="gameStopBtn" class="btn" type="button" data-chrome="btnStopGame" disabled>結束挑戰</button>
           <span id="gameResultBadge" class="ed-rank-pill" hidden></span>
+        </div>
+        <div class="ed-astro-dock" id="astroDock" hidden>
+          <div class="ed-astro-row">
+            <button id="astroRunBtn" class="btn gold-active ed-mini-btn" type="button" data-chrome="astroPlay">▶ 啟動星盤</button>
+            <select id="astroPresetSel" class="ctrl-select ed-astro-preset" aria-label="相位預設"></select>
+            <div class="ed-astro-seg" role="group" aria-label="編輯軌道">
+              <button id="astroEditA" type="button" class="active" data-chrome="astroEditA">內環 A</button>
+              <button id="astroEditB" type="button" data-chrome="astroEditB">外環 B</button>
+            </div>
+            <button id="astroRestBtn" class="btn ed-mini-btn" type="button" data-chrome="astroRest">休止</button>
+            <button id="astroStepBtn" class="btn ed-mini-btn" type="button" data-chrome="astroStep">+1 步進</button>
+            <button id="astroSyncBtn" class="btn ed-mini-btn" type="button" data-chrome="astroSync">0° 歸零</button>
+          </div>
+          <div class="ed-astro-row">
+            <label class="ed-astro-drift" for="astroDriftRange">
+              <span data-chrome="astroDrift">Δ 移相</span>
+              <input id="astroDriftRange" type="range" min="-3" max="3" step="0.1" value="0.6" aria-label="移相速率" />
+              <strong id="astroDriftVal">+0.6%</strong>
+            </label>
+            <div class="ed-astro-seg" role="group" aria-label="外環音色">
+              <button type="button" data-btimbre="crystal" class="active">星晶</button>
+              <button type="button" data-btimbre="bowl">銅鉢</button>
+              <button type="button" data-btimbre="steel">鋼舌</button>
+            </div>
+            <button id="astroRecImportBtn" class="btn ed-mini-btn" type="button" data-chrome="astroImportRec">灌入錄音</button>
+            <button id="astroCardBtn" class="btn ed-mini-btn" type="button" data-chrome="astroMandalaCard">曼陀羅圖卡</button>
+            <span class="ed-astro-hint">拖曳外環 B 調相 · 點擊鼓舌寫入槽位</span>
+          </div>
         </div>
       </div>
 
@@ -273,18 +309,25 @@
     </div>
   </aside>
 
-  <!-- Drawer 2: Phase Astrolabe Visualizer (Piano Phase / Glassworks) -->
+  <!-- Drawer 2: Phase Astrolabe Guide & Resonance Quests -->
   <aside id="phaseDrawer" class="studio-drawer" aria-label="相位星盤">
     <div class="drawer-head">
       <h2 data-chrome="drawerPhase">相位星盤</h2>
       <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
     </div>
     <div class="drawer-body">
-      <p class="drawer-note">將演奏音高與《Piano Phase》／《Glassworks》的循環拍律映射至雙環相位星盤：內環為基準聲部、外環為移相聲部，即時顯示干涉幾何軌跡。</p>
+      <p class="drawer-note" data-chrome="astroGuideDesc">將空靈鼓化為雙環移相星盤：內環 A（琉璃）守拍、外環 B（鎏金）漂移。點擊鼓面即可寫入音高槽位，直接拖曳外環 B 可撥動相位，零失敗、零懲罰。</p>
       <canvas id="phaseCanvas" width="320" height="320" class="ed-phase-canvas"></canvas>
       <div class="ed-phase-meta">
         <span>相位差 <strong id="phaseDegLbl">0°</strong></span>
-        <button id="phaseDemoBtn" class="btn gold-active" type="button">▶ 試聽 Piano Phase</button>
+        <button id="phaseEnterBtn" class="btn gold-active" type="button" data-chrome="astroEnterSandbox">進入同台星盤</button>
+      </div>
+      <div class="drawer-row" style="margin-top:8px;">
+        <button id="phaseDemoBtn" class="btn" type="button">▶ 試聽 Piano Phase</button>
+      </div>
+      <div style="margin-top:14px;border-top:1px solid var(--border-subtle);padding-top:12px;">
+        <span class="ctrl-label" data-chrome="astroQuestTitle">共鳴星印（選玩 · 無失敗）</span>
+        <div id="astroQuestList" class="ed-quest-list"></div>
       </div>
     </div>
   </aside>

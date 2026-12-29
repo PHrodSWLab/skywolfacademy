@@ -4,10 +4,12 @@ import { initStudioChrome, loadPrefs, savePrefs } from './studioChrome.js';
 import { midiToFreqTemperament, createConcertIR } from './acoustics.js';
 import { encodeShareHash, decodeShareHash, copyShareUrl, downloadTextFile, exportPracticeCardPng } from './studioShare.js';
 import { DRUM_NOTES, KEY_MAP, ETHEREAL_PLAYLIST } from './etherealDrumData.js';
+import { createAstrolabeEngine, ASTRO_PRESETS, ASTRO_QUESTS, exportAstrolabeCardPng } from './etherealAstrolabe.js';
 
 const STORAGE_KEY = 'skywolf-ethereal-v3';
 const MAX_REC_MS = 10 * 60 * 1000;
 const MAX_REC_HITS = 4000;
+const ASTRO_MAX_POLYPHONY = 10;
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -54,7 +56,11 @@ if (hashCfg && hashCfg.inst === 'ethereal') {
   if (typeof hashCfg.songIndex === 'number') state.songIndex = clamp(hashCfg.songIndex, 0, ETHEREAL_PLAYLIST.length - 1);
 }
 
-let mode = 'free'; // 'free' | 'demo' | 'practice' | 'game'
+let mode = 'free'; // 'free' | 'demo' | 'practice' | 'game' | 'astrolabe'
+let astro = null;
+let currentLang = (() => {
+  try { return localStorage.getItem('skywolf-lang') || 'zh-Hant'; } catch { return 'zh-Hant'; }
+})();
 let compiled = null;
 let playing = false;
 let playToken = 0;
@@ -171,13 +177,45 @@ function getNotePan(note) {
   return Math.cos(rad) * (note.ring === 'outer' ? 0.64 : 0.42);
 }
 
-function synthTongue(note, { when = 0, velocity = 0.88, muted = false } = {}) {
+function trimVoices(cap = ASTRO_MAX_POLYPHONY) {
+  if (!ac || activeVoices.size < cap) return;
+  const now = ac.currentTime;
+  const excess = activeVoices.size - cap + 1;
+  let removed = 0;
+  for (const v of activeVoices) {
+    if (removed >= excess) break;
+    try {
+      v.gain.gain.cancelScheduledValues(now);
+      v.gain.gain.setValueAtTime(Math.max(0.0001, v.gain.gain.value || 0.05), now);
+      v.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+      v.oscs?.forEach((o) => { try { o.stop(now + 0.08); } catch {} });
+      v.src?.stop?.(now + 0.08);
+    } catch {}
+    activeVoices.delete(v);
+    removed++;
+  }
+}
+
+function synthTongue(note, {
+  when = 0,
+  velocity = 0.88,
+  muted = false,
+  timbreOverride = null,
+  decayMulOverride = 1,
+  panOverride = null,
+  harmonicShimmer = false,
+  respectCap = false,
+} = {}) {
   const ctx = ensureAudio();
+  if (respectCap) trimVoices(ASTRO_MAX_POLYPHONY);
   const start = when > ctx.currentTime ? when : ctx.currentTime;
-  const vel = clamp(velocity, 0.15, 1);
+  const vel = clamp(velocity, 0.12, 1);
+  const useTimbre = timbreOverride && ['steel', 'bowl', 'crystal'].includes(timbreOverride)
+    ? timbreOverride
+    : state.timbre;
 
   // If user loaded a local AudioBuffer override for this tongue, schedule precisely
-  const customBuf = localBuffers.get(note.id);
+  const customBuf = harmonicShimmer ? null : localBuffers.get(note.id);
   if (customBuf) {
     const src = ctx.createBufferSource();
     src.buffer = customBuf;
@@ -187,8 +225,10 @@ function synthTongue(note, { when = 0, velocity = 0.88, muted = false } = {}) {
       g.gain.exponentialRampToValueAtTime(0.0008, start + 0.24);
     }
     const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-    if (pan) { pan.pan.value = getNotePan(note); src.connect(g); g.connect(pan); pan.connect(dryGain); pan.connect(reverbNode); }
-    else { src.connect(g); g.connect(dryGain); g.connect(reverbNode); }
+    if (pan) {
+      pan.pan.value = typeof panOverride === 'number' ? clamp(panOverride, -0.85, 0.85) : getNotePan(note);
+      src.connect(g); g.connect(pan); pan.connect(dryGain); pan.connect(reverbNode);
+    } else { src.connect(g); g.connect(dryGain); g.connect(reverbNode); }
     src.start(start);
     const v = { gain: g, src, stopAt: start + Math.min(customBuf.duration, muted ? 0.28 : 4.5) };
     activeVoices.add(v);
@@ -196,7 +236,8 @@ function synthTongue(note, { when = 0, velocity = 0.88, muted = false } = {}) {
     return;
   }
 
-  const freq = getNoteFreq(note);
+  const baseFreq = getNoteFreq(note);
+  const freq = harmonicShimmer ? Math.min(3200, baseFreq * 2) : baseFreq;
   const voiceGain = ctx.createGain();
   voiceGain.gain.setValueAtTime(0.0001, start);
 
@@ -227,8 +268,9 @@ function synthTongue(note, { when = 0, velocity = 0.88, muted = false } = {}) {
       pitchDrop: 1.004,
     },
   };
-  const cfg = presets[state.timbre] || presets.steel;
-  const decayScale = muted ? 0.14 : (freq > 600 ? 0.76 : freq < 300 ? 1.15 : 1.0);
+  const cfg = presets[useTimbre] || presets.steel;
+  const baseDecayScale = muted ? 0.14 : (freq > 600 ? 0.76 : freq < 300 ? 1.15 : 1.0);
+  const decayScale = baseDecayScale * clamp(decayMulOverride || 1, 0.45, 1.25);
   const maxDur = Math.max(...cfg.decays) * decayScale + 0.15;
 
   const lp = ctx.createBiquadFilter();
@@ -238,16 +280,20 @@ function synthTongue(note, { when = 0, velocity = 0.88, muted = false } = {}) {
   lp.Q.value = 0.85;
 
   const panNode = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-  if (panNode) panNode.pan.setValueAtTime(getNotePan(note), start);
+  if (panNode) {
+    const panVal = typeof panOverride === 'number' ? clamp(panOverride, -0.85, 0.85) : getNotePan(note);
+    panNode.pan.setValueAtTime(panVal, start);
+  }
 
   // Body air warmth
-  voiceGain.gain.linearRampToValueAtTime(vel * 0.78, start + 0.008);
+  voiceGain.gain.linearRampToValueAtTime(vel * (harmonicShimmer ? 0.42 : 0.78), start + (harmonicShimmer ? 0.018 : 0.008));
   voiceGain.gain.setTargetAtTime(0.0001, start + 0.015, (maxDur * 0.34));
 
   const oscs = [];
   cfg.ratios.forEach((ratio, i) => {
+    if (harmonicShimmer && i > 1) return;
     const osc = ctx.createOscillator();
-    osc.type = i === 0 ? 'sine' : (state.timbre === 'crystal' && i === 2 ? 'triangle' : 'sine');
+    osc.type = i === 0 ? 'sine' : (useTimbre === 'crystal' && i === 2 ? 'triangle' : 'sine');
     const f = freq * ratio;
     osc.frequency.setValueAtTime(f * (i === 0 ? cfg.pitchDrop : 1.002), start);
     osc.frequency.exponentialRampToValueAtTime(f, start + 0.028);
@@ -265,21 +311,23 @@ function synthTongue(note, { when = 0, velocity = 0.88, muted = false } = {}) {
   });
 
   // Soft mallet strike transient (filtered short noise)
-  const bufLen = Math.floor(ctx.sampleRate * 0.022);
-  const nBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
-  const nd = nBuf.getChannelData(0);
-  for (let i = 0; i < bufLen; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
-  const nSrc = ctx.createBufferSource();
-  nSrc.buffer = nBuf;
-  const nBp = ctx.createBiquadFilter();
-  nBp.type = 'bandpass';
-  nBp.frequency.value = clamp(freq * 3.2, 600, 3200);
-  nBp.Q.value = 1.6;
-  const nG = ctx.createGain();
-  nG.gain.setValueAtTime(cfg.noiseAmp * vel, start);
-  nG.gain.exponentialRampToValueAtTime(0.0001, start + 0.02);
-  nSrc.connect(nBp); nBp.connect(nG); nG.connect(lp);
-  nSrc.start(start);
+  if (!harmonicShimmer) {
+    const bufLen = Math.floor(ctx.sampleRate * 0.022);
+    const nBuf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const nd = nBuf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) nd[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+    const nSrc = ctx.createBufferSource();
+    nSrc.buffer = nBuf;
+    const nBp = ctx.createBiquadFilter();
+    nBp.type = 'bandpass';
+    nBp.frequency.value = clamp(freq * 3.2, 600, 3200);
+    nBp.Q.value = 1.6;
+    const nG = ctx.createGain();
+    nG.gain.setValueAtTime(cfg.noiseAmp * vel, start);
+    nG.gain.exponentialRampToValueAtTime(0.0001, start + 0.02);
+    nSrc.connect(nBp); nBp.connect(nG); nG.connect(lp);
+    nSrc.start(start);
+  }
 
   lp.connect(voiceGain);
   if (panNode) {
@@ -579,6 +627,11 @@ function triggerManualHit(id, velocity = 0.9, muted = false) {
   if (mode === 'game' && gameActive && ac) {
     judgeGameHit(id);
   }
+
+  // Phase Astrolabe tap-to-seed into active orbit (A or B)
+  if (mode === 'astrolabe' && astro) {
+    astro.seedNote(id);
+  }
 }
 
 // =========================================================================
@@ -625,13 +678,15 @@ function stopAllPlayback() {
   recPlaybackTimers.forEach((id) => clearTimeout(id));
   recPlaybackTimers = [];
   if (gameActive) stopGame(false);
+  if (astro?.getSnapshot().running) astro.setRunning(false);
   syncPlayBtn();
 }
 
 function syncPlayBtn() {
   const btn = $('#playBtn');
   if (!btn) return;
-  btn.textContent = playing ? '⏸ 暫停' : '▶ 播放';
+  const activeRun = playing || (mode === 'astrolabe' && Boolean(astro?.getSnapshot().running));
+  btn.textContent = activeRun ? '⏸ 暫停' : '▶ 播放';
 }
 
 function startDemo(fromMs = playPosMs) {
@@ -917,11 +972,112 @@ function setMode(next) {
   mode = next;
   document.body.dataset.edMode = mode;
   $$('#modeGroup button').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
-  $('#demoControls').hidden = mode === 'game' || mode === 'practice';
+  $('#demoControls').hidden = mode !== 'free' && mode !== 'demo';
   $('#gameBar').hidden = mode !== 'game';
   $('#gameHud').hidden = mode !== 'game';
   $('#practiceHud').hidden = mode !== 'practice';
+  const isAstro = mode === 'astrolabe';
+  $('#astroDock').hidden = !isAstro;
+  $('#astroHud').hidden = !isAstro;
+  if (isAstro) {
+    introStep = -1;
+    renderIntro();
+    astro?.setActive(true);
+    astro?.refreshGeometry();
+  } else {
+    astro?.setActive(false);
+  }
+  syncPlayBtn();
   if (mode === 'practice') startPractice();
+}
+
+function getLangText(map) {
+  if (!map || typeof map !== 'object') return '';
+  return map[currentLang] || map['zh-Hant'] || map.en || '';
+}
+
+function renderAstroPresets() {
+  const sel = $('#astroPresetSel');
+  if (!sel) return;
+  const cur = astro?.getSnapshot().preset || ASTRO_PRESETS[0].id;
+  sel.replaceChildren();
+  ASTRO_PRESETS.forEach((p) => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = getLangText(p.label);
+    if (p.id === cur) opt.selected = true;
+    sel.append(opt);
+  });
+}
+
+let lastQuestSealKey = '';
+function renderAstroQuests(seals = {}, force = false) {
+  const host = $('#astroQuestList');
+  if (!host) return;
+  const key = `${currentLang}:${seals.unison0 ? 1 : 0}${seals.tri120 ? 1 : 0}${seals.fifth3 ? 1 : 0}`;
+  if (!force && key === lastQuestSealKey) return;
+  lastQuestSealKey = key;
+  host.replaceChildren();
+  ASTRO_QUESTS.forEach((q) => {
+    const done = Boolean(seals[q.id]);
+    const item = document.createElement('div');
+    item.className = `ed-quest-item${done ? ' done' : ''}`;
+    const seal = document.createElement('span');
+    seal.className = 'ed-quest-seal';
+    seal.textContent = done ? '✦' : '○';
+    const box = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = getLangText(q.title);
+    const desc = document.createElement('small');
+    desc.textContent = getLangText(q.desc);
+    box.append(title, desc);
+    item.append(seal, box);
+    host.append(item);
+  });
+}
+
+function syncAstroUi(snap) {
+  if (!snap) return;
+  const phaseLbl = $('#astroPhaseLbl');
+  const resLbl = $('#astroResLbl');
+  const sealLbl = $('#astroSealLbl');
+  const breathLbl = $('#astroBreathLbl');
+  const driftVal = $('#astroDriftVal');
+  const driftRange = $('#astroDriftRange');
+  const runBtn = $('#astroRunBtn');
+  const editA = $('#astroEditA');
+  const editB = $('#astroEditB');
+  const presetSel = $('#astroPresetSel');
+
+  if (phaseLbl) phaseLbl.textContent = `${snap.phaseDeg}°`;
+  if (resLbl) resLbl.textContent = String(snap.resonantCount);
+  if (sealLbl) sealLbl.textContent = `${snap.sealCount}/3`;
+  if (driftVal) driftVal.textContent = `${snap.drift > 0 ? '+' : ''}${snap.drift.toFixed(1)}%`;
+  if (driftRange && document.activeElement !== driftRange) driftRange.value = String(snap.drift);
+  if (presetSel && presetSel.value !== snap.preset) presetSel.value = snap.preset;
+  if (runBtn) runBtn.textContent = snap.running
+    ? (currentLang === 'en' ? '⏸ Pause' : currentLang === 'ms' ? '⏸ Jeda' : currentLang === 'id' ? '⏸ Jeda' : currentLang === 'zh-Hans' ? '⏸ 暂停星盘' : '⏸ 暫停星盤')
+    : (currentLang === 'en' ? '▶ Start' : currentLang === 'ms' ? '▶ Mula' : currentLang === 'id' ? '▶ Mulai' : currentLang === 'zh-Hans' ? '▶ 启动星盘' : '▶ 啟動星盤');
+  if (editA) editA.classList.toggle('active', snap.editTarget === 'A');
+  if (editB) editB.classList.toggle('active', snap.editTarget === 'B');
+  $$('[data-btimbre]').forEach((b) => b.classList.toggle('active', b.dataset.btimbre === snap.timbreB));
+
+  if (breathLbl) {
+    if (snap.breathing) {
+      breathLbl.hidden = false;
+      const bt = snap.breathTime || 0;
+      const labels = currentLang === 'en'
+        ? ['Inhale 4s', 'Hold 7s', 'Exhale 8s']
+        : (currentLang === 'ms' || currentLang === 'id')
+          ? ['Tarik 4s', 'Tahan 7s', 'Hembus 8s']
+          : ['吸 4s', '屏 7s', '呼 8s'];
+      breathLbl.textContent = bt < 4 ? labels[0] : bt < 11 ? labels[1] : labels[2];
+    } else {
+      breathLbl.hidden = true;
+    }
+  }
+  renderAstroQuests(snap.seals);
+  syncPlayBtn();
 }
 
 // =========================================================================
@@ -1141,7 +1297,12 @@ async function handleLocalAudioFiles(fileList) {
 function init() {
   initStudioChrome({
     kbdHintKey: 'edKbdHint',
-    onLangChange: () => {},
+    onLangChange: (lang) => {
+      currentLang = lang;
+      renderAstroPresets();
+      renderAstroQuests(astro?.getSnapshot().seals || {}, true);
+      syncAstroUi(astro?.getSnapshot());
+    },
   });
 
   // Apply initial theme
@@ -1182,10 +1343,50 @@ function init() {
 
   buildDrumSvg();
   selectSong(state.songIndex);
+
+  // Initialize full-stage playable Phase Astrolabe Sandbox
+  astro = createAstrolabeEngine({
+    canvas: $('#astroCanvas'),
+    stageEl: $('.ed-stage'),
+    drumSvgEl: $('#drumSvg'),
+    notes: DRUM_NOTES,
+    playNote: (note, opts = {}) => {
+      synthTongue(note, {
+        velocity: opts.velocity ?? 0.72,
+        timbreOverride: opts.timbre || null,
+        decayMulOverride: opts.decayMul ?? 0.78,
+        panOverride: opts.pan,
+        harmonicShimmer: Boolean(opts.harmonicShimmer),
+        respectCap: true,
+      });
+    },
+    onDrumPulse: (id, vel, hex) => flashTongue(id, vel * 0.7, hex),
+    onStagePulse: (energy, tone) => window.__swPulseStage?.(energy, tone),
+    onStateChange: syncAstroUi,
+    getThemeAccent: getAccentHex,
+    onQuestComplete: (_id, meta) => {
+      const name = getLangText(meta?.title);
+      showToast(`✦ 已點亮共鳴星印：${name}`);
+    },
+  });
+  renderAstroPresets();
+  renderAstroQuests(astro.getSnapshot().seals, true);
+  syncAstroUi(astro.getSnapshot());
+
+  // Restore #cfg= astrolabe share state cleanly (if valid)
+  if (hashCfg && hashCfg.inst === 'ethereal') {
+    if (hashCfg.astro && typeof hashCfg.astro === 'object') {
+      astro.applyConfig(hashCfg.astro);
+    }
+    if (hashCfg.mode === 'astrolabe') {
+      setMode('astrolabe');
+    }
+  }
+
   initMidi();
 
-  // First-visit non-blocking guide
-  if (!state.introDone) {
+  // First-visit non-blocking guide (skip if opened straight into astrolabe share link)
+  if (!state.introDone && mode !== 'astrolabe') {
     introStep = 0;
     renderIntro();
   }
@@ -1193,6 +1394,12 @@ function init() {
   // Event bindings
   sel.onchange = (e) => { selectSong(Number(e.target.value)); };
   $('#playBtn').onclick = () => {
+    if (mode === 'astrolabe' && astro) {
+      const nextRun = !astro.getSnapshot().running;
+      if (nextRun) ensureAudio();
+      astro.setRunning(nextRun);
+      return;
+    }
     if (mode === 'game') { gameActive ? stopGame(false) : startGame(); return; }
     if (playing) stopAllPlayback(); else startDemo(playPosMs);
   };
@@ -1295,19 +1502,100 @@ function init() {
     } catch { showToast('JSON 格式不正確'); }
   };
 
+  // Phase Astrolabe Sandbox bindings
+  $('#astroRunBtn').onclick = () => {
+    const nextRun = !astro.getSnapshot().running;
+    if (nextRun) ensureAudio();
+    astro.setRunning(nextRun);
+  };
+  $('#astroPresetSel').onchange = (e) => {
+    astro.applyPreset(e.target.value);
+    showToast(`已載入：${$('#astroPresetSel').selectedOptions[0]?.textContent || ''}`);
+  };
+  $('#astroEditA').onclick = () => astro.setEditTarget('A');
+  $('#astroEditB').onclick = () => astro.setEditTarget('B');
+  $('#astroRestBtn').onclick = () => {
+    astro.seedNote(0);
+    showToast('已寫入休止符（空白槽位）');
+  };
+  $('#astroStepBtn').onclick = () => { ensureAudio(); astro.stepPhase(1); };
+  $('#astroSyncBtn').onclick = () => { astro.syncZero(); showToast('已歸零鎖定 0° 同相'); };
+  $('#astroDriftRange').oninput = (e) => astro.setDrift(e.target.value);
+  $$('[data-btimbre]').forEach((b) => {
+    b.onclick = () => astro.setTimbreB(b.dataset.btimbre);
+  });
+  $('#astroRecImportBtn').onclick = () => {
+    const count = astro.importFromHits(recHits);
+    showToast(count > 0 ? `已將 ${count} 個錄音音符灌入星盤軌道` : '尚無錄音可灌入（請先在「錄音室」錄製樂句）');
+  };
+
+  $('#phaseEnterBtn').onclick = () => {
+    phaseOpen = false;
+    document.querySelector('[data-drawer-close]')?.click();
+    setMode('astrolabe');
+    ensureAudio();
+    astro.setRunning(true);
+  };
   $('#phaseDemoBtn').onclick = () => {
     const pIdx = ETHEREAL_PLAYLIST.findIndex((s) => /Piano Phase/i.test(s.name));
-    if (pIdx >= 0) { selectSong(pIdx); startDemo(0); }
+    if (pIdx >= 0) {
+      if (mode === 'astrolabe') setMode('demo');
+      selectSong(pIdx);
+      startDemo(0);
+    }
   };
 
   $('#edIntroSkip').onclick = () => { introStep = -1; state.introDone = true; savePrefs(STORAGE_KEY, { introDone: true }); renderIntro(); };
   $('#edGuideBtn').onclick = () => { introStep = 0; renderIntro(); };
 
   $('#shareBtn').onclick = async () => {
-    await copyShareUrl({ inst: 'ethereal', theme: state.theme, timbre: state.timbre, temperament: state.temperament, a4: state.a4, songIndex: state.songIndex });
-    showToast('已複製含當前音律與釉色的分享連結！');
+    const payload = {
+      inst: 'ethereal',
+      theme: state.theme,
+      timbre: state.timbre,
+      temperament: state.temperament,
+      a4: state.a4,
+      songIndex: state.songIndex,
+    };
+    if (mode === 'astrolabe' && astro) {
+      const snap = astro.getSnapshot();
+      payload.mode = 'astrolabe';
+      payload.astro = {
+        preset: snap.preset,
+        slotsA: snap.slotsA,
+        slotsB: snap.slotsB,
+        drift: snap.drift,
+        phaseDeg: snap.phaseDeg,
+        timbreA: snap.timbreA,
+        timbreB: snap.timbreB,
+        bpm: snap.bpm,
+      };
+    }
+    await copyShareUrl(payload);
+    showToast(mode === 'astrolabe'
+      ? '已複製含相位星盤軌道與 Δ 移相參數的分享連結！'
+      : '已複製含當前音律與釉色的分享連結！');
   };
   const exportCard = () => {
+    if (mode === 'astrolabe' && astro) {
+      const snap = astro.getSnapshot();
+      const preset = ASTRO_PRESETS.find((p) => p.id === snap.preset);
+      exportAstrolabeCardPng({
+        presetName: getLangText(preset?.label) || snap.preset,
+        phaseDeg: snap.phaseDeg,
+        driftPct: snap.drift,
+        bpm: snap.bpm,
+        timbreA: snap.timbreA,
+        timbreB: snap.timbreB,
+        resonantCount: snap.resonantCount,
+        sealCount: snap.sealCount,
+        accent: getAccentHex(),
+        renderMandala: (ctx, cx, cy, r) => astro.renderMandalaToCanvas(ctx, cx, cy, r),
+        filename: 'skywolf-phase-mandala.png',
+      });
+      showToast('已下載 1200×680 相位曼陀羅圖卡');
+      return;
+    }
     exportPracticeCardPng({
       title: '星瀾空靈鼓 · 十五音',
       relic: `RELIC IV · ${state.theme.toUpperCase()} · ${state.timbre.toUpperCase()}`,
@@ -1324,6 +1612,35 @@ function init() {
     showToast('已下載 1200×680 練習報告圖卡');
   };
   $('#cardBtn').onclick = exportCard;
+  $('#astroCardBtn').onclick = () => {
+    if (!astro) return;
+    const snap = astro.getSnapshot();
+    const preset = ASTRO_PRESETS.find((p) => p.id === snap.preset);
+    exportAstrolabeCardPng({
+      presetName: getLangText(preset?.label) || snap.preset,
+      phaseDeg: snap.phaseDeg,
+      driftPct: snap.drift,
+      bpm: snap.bpm,
+      timbreA: snap.timbreA,
+      timbreB: snap.timbreB,
+      resonantCount: snap.resonantCount,
+      sealCount: snap.sealCount,
+      accent: getAccentHex(),
+      renderMandala: (ctx, cx, cy, r) => astro.renderMandalaToCanvas(ctx, cx, cy, r),
+      filename: 'skywolf-phase-mandala.png',
+    });
+    showToast('已下載 1200×680 相位曼陀羅圖卡');
+  };
+
+  // Gently fade out hanging voices on visibility hide / pagehide
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && activeVoices.size > 0 && ac) {
+      trimVoices(0);
+    }
+  });
+  window.addEventListener('pagehide', () => {
+    if (ac && activeVoices.size > 0) trimVoices(0);
+  });
 
   // SINGLE unified keyboard listener (eliminates duplicate listeners from v3.0 draft!)
   window.addEventListener('keydown', (e) => {
