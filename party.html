@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#040d14" />
+  <title>星夜遊藝場 · 零伺服器派對互動｜天狼學院 SkyWolf Academy</title>
+  <meta name="description" content="天狼學院星夜遊藝場（Starlight Party Lounge）：免登入零伺服器同樂派對遊戲，內含波長星盤（Wavelength 風格）、1–4 人盲數星鐘搶拍與傳機同頻臥底詞卡，支援五語系與手機／電視投影單螢幕零滾動。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="星夜遊藝場 · 零伺服器派對互動｜SkyWolf Academy" />
+  <meta property="og:description" content="聚會、排練後、課間打開就能玩：拖曳黃銅波長星盤、盲數搶拍對決、單機傳遞同頻臥底詞卡。" />
+  <meta property="og:image" content="./og-cover.jpg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 22 A12 12 0 0 1 28 22 Z' fill='%23071622' stroke='%23e2c082' stroke-width='1.8'/%3E%3Cline x1='16' y1='22' x2='23' y2='12' stroke='%23ef7b6c' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='3' fill='%2389dfd6'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+TC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Starlight Party Lounge — SkyWolf Academy",
+    "alternateName": ["星夜遊藝場", "SkyWolf Party Lounge"],
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Web Browser",
+    "inLanguage": ["zh-Hant", "zh-Hans", "en", "ms", "id"],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "provider": { "@type": "EducationalOrganization", "name": "SkyWolf Academy" }
+  }
+  </script>
+</head>
+<body>
+  <div class="pt-grain" aria-hidden="true"></div>
+
+  <div class="pt-shell">
+    <!-- Row 1: Unified Wing Topbar -->
+    <header class="pt-topbar">
+      <div class="pt-topbar-left">
+        <a href="./" class="pt-back" aria-label="返回天狼學院首頁">
+          <span aria-hidden="true">←</span><span class="pt-back-lbl" data-t="backHome">天狼學院</span>
+        </a>
+        <nav class="pt-wing-nav" aria-label="天狼學院外院分館">
+          <a href="./stem.html" class="pt-wing-pill is-link" data-t="wingStem">格物院 · STEM</a>
+          <span class="pt-wing-pill is-soon" data-t="wingEcon">經緯閣 · 籌備中</span>
+          <span class="pt-wing-pill is-live" data-t="wingParty">遊藝場 · Party</span>
+        </nav>
+      </div>
+      <div class="pt-topbar-right">
+        <button id="soundBtn" class="p-btn is-active" type="button" data-t="soundOn">♪ 音效開</button>
+        <button id="fsBtn" class="p-btn hide-sm" type="button" title="全螢幕" aria-label="切換全螢幕">⛶</button>
+        <select id="langSelect" class="p-select" aria-label="Language">
+          <option value="zh-Hant">繁中</option>
+          <option value="zh-Hans">简中</option>
+          <option value="en">EN</option>
+          <option value="ms">BM</option>
+          <option value="id">ID</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Row 2: Main Single-Screen Party Stage -->
+    <main class="pt-stage">
+      <div class="pt-plaque">
+        <span id="ptKicker" class="pt-kicker">GAME I · SPECTRUM ASTROLABE</span>
+        <h1 id="ptTitle" class="pt-title">撥出彼此的默契頻率</h1>
+      </div>
+
+      <div class="pt-tabs" role="tablist" aria-label="派對遊戲切換">
+        <button type="button" role="tab" data-tab="dial" class="active" data-t="tabDial">波長星盤</button>
+        <button type="button" role="tab" data-tab="clock" data-t="tabClock">盲數星鐘</button>
+        <button type="button" role="tab" data-tab="spy" data-t="tabSpy">同頻臥底</button>
+      </div>
+
+      <!-- Game I: Spectrum Astrolabe Dial -->
+      <section id="dialPanel" class="dial-panel" aria-label="波長星盤">
+        <div class="dial-canvas-wrap">
+          <canvas id="dialCanvas" class="dial-canvas" aria-label="可拖曳波長星盤指針"></canvas>
+        </div>
+        <div class="dial-card">
+          <span id="poleLeft" class="dial-pole dial-pole--left">安靜</span>
+          <span class="dial-vs">↔</span>
+          <span id="poleRight" class="dial-pole dial-pole--right">喧鬧</span>
+        </div>
+        <div id="dialStatus" class="dial-status" aria-live="polite"></div>
+      </section>
+
+      <!-- Game II: Blind Stopwatch Duel -->
+      <section id="clockPanel" class="clock-panel" hidden aria-label="盲數星鐘">
+        <div id="clockRing" class="clock-ring-box">
+          <span id="clockReadout" class="clock-readout">5.00s</span>
+        </div>
+        <div id="clockSub" class="clock-sub"></div>
+        <div id="clockPads" class="clock-pads"></div>
+      </section>
+
+      <!-- Game III: Odd-Word Pass-and-Play -->
+      <section id="spyPanel" class="spy-panel" hidden aria-label="同頻臥底">
+        <div id="spyCard" class="spy-card" role="button" tabindex="0">
+          <span id="spyCardKicker" class="spy-card-kicker"></span>
+          <div id="spyCardMain" class="spy-card-main"></div>
+          <span id="spyCardHint" class="spy-card-hint"></span>
+        </div>
+        <div id="spyTimerLbl" class="spy-timer" hidden>3:00</div>
+        <div id="spyRevealGrid" class="spy-reveal-grid" hidden></div>
+        <div class="pt-group">
+          <button id="spyNextBtn" class="p-btn is-gold" type="button" hidden></button>
+          <button id="spyTimerBtn" class="p-btn is-jade" type="button" hidden></button>
+          <button id="spyRevealBtn" class="p-btn is-gold" type="button" hidden></button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Row 3: Context-Sensitive Compact Party Deck -->
+    <section class="pt-deck" aria-label="派對控制列">
+      <div id="dialDeckBar" class="pt-group" style="width:100%;justify-content:space-between;">
+        <div class="pt-group">
+          <select id="deckSel" class="p-select" aria-label="牌組分類">
+            <option value="all" data-t="deckAll">全部牌組</option>
+            <option value="daily" data-t="deckDaily">日常</option>
+            <option value="music" data-t="deckMusic">音樂</option>
+            <option value="fantasy" data-t="deckFantasy">幻想</option>
+          </select>
+          <button id="btnNewCard" class="p-btn" type="button" data-t="btnNewCard">抽新題</button>
+          <button id="btnPeek" class="p-btn is-jade" type="button" data-t="btnPeek">偷看目標</button>
+          <button id="btnReveal" class="p-btn is-gold" type="button" hidden data-t="btnReveal">揭曉結果！</button>
+        </div>
+        <div class="pt-group">
+          <span class="pt-score-box">
+            <span id="scoreALbl" class="jade">藍隊 0</span>
+            <span>·</span>
+            <span id="scoreBLbl" class="gold">金隊 0</span>
+            <span>(<b id="turnBadge">藍隊</b>)</span>
+          </span>
+          <button id="btnResetScore" class="p-btn" type="button" data-t="btnResetScore">歸零</button>
+        </div>
+      </div>
+
+      <div id="clockDeckBar" class="pt-group" style="width:100%;justify-content:space-between;" hidden>
+        <div class="pt-group">
+          <label class="pt-group"><span data-t="targetSec" style="font-size:12px;color:var(--text-muted);">目標秒數</span>
+            <select id="clockTargetSel" class="p-select">
+              <option value="5" selected>5.00s</option>
+              <option value="7">7.00s</option>
+              <option value="10">10.00s</option>
+            </select>
+          </label>
+          <label class="pt-group"><span data-t="playersLbl" style="font-size:12px;color:var(--text-muted);">人數</span>
+            <select id="clockPlayersSel" class="p-select">
+              <option value="1">1P</option>
+              <option value="2" selected>2P</option>
+              <option value="3">3P</option>
+              <option value="4">4P</option>
+            </select>
+          </label>
+        </div>
+        <button id="btnClockStart" class="p-btn is-gold" type="button" data-t="btnStartClock">開始倒數</button>
+      </div>
+
+      <div id="spyDeckBar" class="pt-group" style="width:100%;justify-content:space-between;" hidden>
+        <label class="pt-group"><span data-t="playersLbl" style="font-size:12px;color:var(--text-muted);">人數</span>
+          <select id="spyPlayersSel" class="p-select">
+            <option value="3">3P</option>
+            <option value="4" selected>4P</option>
+            <option value="5">5P</option>
+            <option value="6">6P</option>
+            <option value="7">7P</option>
+            <option value="8">8P</option>
+          </select>
+        </label>
+        <button id="btnDealSpy" class="p-btn is-gold" type="button" data-t="btnDealSpy">洗牌發詞</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="ptToast" class="pt-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/wings/partyApp.js"></script>
+</body>
+</html>

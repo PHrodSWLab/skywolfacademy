@@ -24,6 +24,7 @@ export default defineConfig({
         tinWhistle: resolve(__dirname, 'tin-whistle.html'),
         chordStrike: resolve(__dirname, 'chord-strike.html'),
         stem: resolve(__dirname, 'stem.html'),
+        party: resolve(__dirname, 'party.html'),
       },
       output: {
         manualChunks(id) {

@@ -135,6 +135,14 @@ button, select { cursor: pointer; }
   box-shadow: 0 0 14px rgba(243, 215, 158, 0.28);
 }
 
+.stem-wing-pill.is-link {
+  border-color: rgba(137, 223, 214, 0.24);
+  color: var(--text-muted);
+  background: rgba(8, 24, 36, 0.58);
+  text-decoration: none;
+}
+.stem-wing-pill.is-link:hover { border-color: var(--jade); color: var(--jade); }
+
 .stem-wing-pill.is-soon {
   border-color: rgba(226, 192, 130, 0.14);
   background: rgba(6, 18, 28, 0.45);

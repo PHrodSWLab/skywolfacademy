@@ -174,6 +174,7 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
       { label: `❖ ${d.navWhistle || '愛爾蘭哨笛'}`, keys: 'tin whistle irish celtic flute 哨笛 錫口笛 翠風 超吹 overblow abc', run: () => { location.href = './tin-whistle.html'; } },
       { label: `✦ ${d.navChordStrike || '和弦遠征'}`, keys: 'chord strike 和弦遠征 鋼琴 遊戲 piano game ratatan voicings', run: () => { location.href = './chord-strike.html'; } },
       { label: `◈ ${d.navStem || '格物院 · STEM'}`, keys: 'stem physics math chladni harmonograph lissajous 格物院 克拉尼 諧振擺 物理 數學', run: () => { location.href = './stem.html'; } },
+      { label: `✦ ${d.navParty || '星夜遊藝場'}`, keys: 'party game wavelength 派對 遊藝場 波長星盤 盲數星鐘 臥底', run: () => { location.href = './party.html'; } },
       { label: `♫ ${d.ensembleTitle}`, keys: 'misol 迷獸 furry orchestra 70', run: () => $('#act-legacy')?.scrollIntoView({ behavior: 'smooth' }) },
     ];
     const terms = ENCYCLOPEDIA_TERMS.map((t) => ({
