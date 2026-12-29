@@ -42,6 +42,7 @@ Languages: `zh-Hant`, `zh-Hans`, `en`, `ms` (Bahasa Melayu), `id` (Bahasa Indone
 10. **SkyWolf Paigu Studio** (`./paigu.html`): Single-screen (`100dvh`) Chinese five-drum Paigu simulator with physical membrane resonance, waterfall rhythm trainer, L/R sticking, Tempo Ladder, and irregular meter drills.
 11. **Emerald Gale Tin Whistle 6** (`./tin-whistle.html`): Single-screen (`100dvh`) Celtic 6-hole Tin Whistle simulator with 5 keys (High D, Low D, High C, B♭, Alto G), 4 tube materials (Brass, Nickel, Rosewood, Star Glaze), offline fipple edge-tone synthesis, authentic `L1–L3 / R1–R3` `C♮`/`C#` cross-fingering (16-note interactive chart), Cut/Tap/Roll ornaments, mic-free melody/hole keyboard + Web MIDI + optional zero-GC YIN live microphone pitch tracking, 10 tunes/drills (incl. *Greensleeves* and *The Kesh Jig*), ABC notation import/export, and `1200×680` PNG practice cards.
 12. **Chord Strike — Harmony Expedition** (`./chord-strike.html`): Interactive chord-recognition roguelite arcade featuring Circle-of-Fifths boss encounters and optional local microphone detection.
+13. **Aetheria STEM Lab Wing** (`./stem.html`): Cross-disciplinary single-screen (`100dvh`) physics & math wing featuring a 2,600-grain interactive Chladni standing-wave sand plate and a brass double-pendulum Harmonograph with live Web Audio resonance/acoustic beating, 5 languages, shareable `#cfg=` URLs, and `1200×680` museum poster PNG export.
 
 ## 5. Multilingual FAQ
 - **繁體中文**：天狼學院適合完全零基礎或只會簡譜的學員嗎？可以，課程從熟悉旋律（1=C / 1=F）直接銜接五線譜與 Grade 1–8 樂理。

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#040d14" />
+  <title>格物院 · 物理與數學互動實驗室｜天狼學院 SkyWolf Academy</title>
+  <meta name="description" content="天狼學院格物院（STEM Lab）：零滾動單螢幕物理與數學小玩具，含克拉尼共振沙盤（2,600 顆星砂即時駐波節線）與黃銅諧振擺（利薩如音程比例與拍頻動態），支援五語系、聲音共振與 1200×680 圖卡匯出。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="格物院 · 物理與數學互動實驗室｜SkyWolf Academy" />
+  <meta property="og:description" content="看得見的共振節線與音程比例：親手撥動克拉尼金砂、拉偏拍頻觀看諧振擺旋轉。知識不是讀出來的，是玩出來的。" />
+  <meta property="og:image" content="./og-cover.jpg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='4' fill='%23071622' stroke='%23e2c082' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%2389dfd6' stroke-width='1.4'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23e2c082'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+TC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Aetheria STEM Lab — SkyWolf Academy",
+    "alternateName": ["格物院", "SkyWolf STEM Lab"],
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web Browser",
+    "inLanguage": ["zh-Hant", "zh-Hans", "en", "ms", "id"],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "provider": { "@type": "EducationalOrganization", "name": "SkyWolf Academy" }
+  }
+  </script>
+</head>
+<body>
+  <div class="stem-grain" aria-hidden="true"></div>
+
+  <div class="stem-shell">
+    <!-- Row 1: Unified Wing Topbar -->
+    <header class="stem-topbar">
+      <div class="stem-topbar-left">
+        <a href="./" class="stem-back" aria-label="返回天狼學院首頁">
+          <span aria-hidden="true">←</span><span class="stem-back-lbl" data-t="backHome">天狼學院</span>
+        </a>
+        <nav class="stem-wing-nav" aria-label="天狼學院外院分館">
+          <span class="stem-wing-pill is-live" data-t="wingStem">格物院 · STEM</span>
+          <span class="stem-wing-pill is-soon" data-t="wingEcon">經緯閣 · 籌備中</span>
+          <span class="stem-wing-pill is-soon" data-t="wingParty">遊藝場 · 籌備中</span>
+        </nav>
+      </div>
+      <div class="stem-topbar-right">
+        <button id="soundBtn" class="s-btn" type="button" data-t="lblSoundOff">♪ 共振發聲</button>
+        <button id="infoBtn" class="s-btn hide-sm" type="button" data-t="lblInfo">原理筆記</button>
+        <button id="fsBtn" class="s-btn hide-sm" type="button" title="全螢幕" aria-label="切換全螢幕">⛶</button>
+        <select id="langSelect" class="s-select" aria-label="Language">
+          <option value="zh-Hant">繁中</option>
+          <option value="zh-Hans">简中</option>
+          <option value="en">EN</option>
+          <option value="ms">BM</option>
+          <option value="id">ID</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Row 2: Single-Screen Interactive Physics Canvas Stage -->
+    <main id="stemStage" class="stem-stage">
+      <div class="stem-plaque">
+        <span id="stemKicker" class="stem-kicker">LAB I · CHLADNI STANDING WAVES</span>
+        <h1 id="stemTitle" class="stem-title">看得見的共振節線</h1>
+        <p id="stemHint" class="stem-hint">滑動或輕觸沙盤撥散金砂，調整 (n, m) 模態觀察星砂如何自動聚成幾何對稱波紋。</p>
+      </div>
+
+      <div class="stem-stage-top-right">
+        <div class="stem-tabs" role="tablist" aria-label="實驗切換">
+          <button type="button" role="tab" data-tab="chladni" class="active" data-t="tabChladni">克拉尼沙盤</button>
+          <button type="button" role="tab" data-tab="harmono" data-t="tabHarmono">諧振擺</button>
+        </div>
+        <div id="stemReadout" class="stem-readout" aria-live="polite"></div>
+      </div>
+
+      <canvas id="stemCanvas" class="stem-canvas" aria-label="互動物理模擬畫布，可點擊或拖曳"></canvas>
+
+      <aside id="notePop" class="stem-note-pop" hidden>
+        <h3 id="noteTitle"></h3>
+        <p id="noteBody"></p>
+        <button id="noteCloseBtn" class="s-btn is-gold" type="button" data-t="noteClose">關閉</button>
+      </aside>
+    </main>
+
+    <!-- Row 3: Compact Tactile Control Deck -->
+    <section class="stem-deck" aria-label="物理實驗參數控制列">
+      <div class="stem-deck-row">
+        <div id="chladniSliders" class="stem-sliders">
+          <label class="stem-field" for="modeNRange">
+            <span data-t="lblModeN">模態 n</span>
+            <input id="modeNRange" type="range" min="1" max="9" step="1" value="2" />
+            <strong id="modeNVal">2</strong>
+          </label>
+          <label class="stem-field" for="modeMRange">
+            <span data-t="lblModeM">模態 m</span>
+            <input id="modeMRange" type="range" min="1" max="9" step="1" value="5" />
+            <strong id="modeMVal">5</strong>
+          </label>
+        </div>
+
+        <div id="harmonoSliders" class="stem-sliders" hidden>
+          <label class="stem-field" for="ratioXRange">
+            <span data-t="lblRatioX">比例 X</span>
+            <input id="ratioXRange" type="range" min="1" max="9" step="1" value="3" />
+            <strong id="ratioXVal">3</strong>
+          </label>
+          <label class="stem-field" for="ratioYRange">
+            <span data-t="lblRatioY">比例 Y</span>
+            <input id="ratioYRange" type="range" min="1" max="9" step="1" value="2" />
+            <strong id="ratioYVal">2</strong>
+          </label>
+          <label class="stem-field" for="phiRange">
+            <span data-t="lblPhase">相位 φ</span>
+            <input id="phiRange" type="range" min="0" max="360" step="5" value="45" />
+            <strong id="phiVal">45°</strong>
+          </label>
+          <label class="stem-field" for="detuneRange">
+            <span data-t="lblDetune">拍頻 Δ</span>
+            <input id="detuneRange" type="range" min="-12" max="12" step="0.5" value="0" />
+            <strong id="detuneVal">0.0c</strong>
+          </label>
+        </div>
+
+        <div class="stem-actions">
+          <button id="resetBtn" class="s-btn is-gold" type="button" data-t="lblScatter">重撒星砂</button>
+          <button id="shareBtn" class="s-btn" type="button" data-t="lblShare">分享設定</button>
+          <button id="exportBtn" class="s-btn" type="button" data-t="lblExport">匯出圖卡 PNG</button>
+        </div>
+      </div>
+
+      <div class="stem-deck-row">
+        <div id="stemPresets" class="stem-presets" role="group" aria-label="經典共振預設"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="stemToast" class="stem-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/wings/stemApp.js"></script>
+</body>
+</html>

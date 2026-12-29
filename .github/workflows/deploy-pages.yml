@@ -46,6 +46,7 @@ jobs:
           test -f dist/paigu.html
           test -f dist/tin-whistle.html
           test -f dist/chord-strike.html
+          test -f dist/stem.html
           test -f dist/llms.txt
           test -f dist/llms-full.txt
           test -f dist/robots.txt

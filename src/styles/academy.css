@@ -1422,3 +1422,56 @@ dialog#sa-find::backdrop { background: rgba(2, 9, 16, 0.72); backdrop-filter: bl
   html { scroll-behavior: auto; }
   .overture-veil { display: none; }
 }
+
+/* Cross-Disciplinary Wings Strip */
+.wings-grid { gap: 16px; }
+.wing-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 22px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: rgba(8, 22, 34, 0.56);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+}
+.wing-card strong {
+  font-size: 16px;
+  color: var(--parchment);
+  font-weight: 600;
+}
+.wing-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+.wing-card--live {
+  border-color: rgba(137, 223, 214, 0.34);
+  background: linear-gradient(155deg, rgba(16, 44, 60, 0.72), rgba(7, 20, 31, 0.78));
+}
+.wing-card--live:hover {
+  border-color: var(--brass);
+  transform: translateY(-2px);
+}
+.wing-card--soon {
+  opacity: 0.72;
+}
+.wing-badge {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #06141f;
+  background: linear-gradient(135deg, #f3d79e, #c89d58);
+}
+.wing-badge--soon {
+  color: var(--text-dim);
+  background: rgba(12, 32, 46, 0.78);
+  border: 1px solid var(--line);
+}
+

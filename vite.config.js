@@ -23,6 +23,7 @@ export default defineConfig({
         paigu: resolve(__dirname, 'paigu.html'),
         tinWhistle: resolve(__dirname, 'tin-whistle.html'),
         chordStrike: resolve(__dirname, 'chord-strike.html'),
+        stem: resolve(__dirname, 'stem.html'),
       },
       output: {
         manualChunks(id) {
