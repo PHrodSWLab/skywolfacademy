@@ -388,6 +388,9 @@ export const SKYWOLF_I18N = {
   "encClear": "清除本機紀錄",
   "navWorkshop": "互動工坊",
   "navHalls": "三大殿堂",
+  "navGames": "樂理遊戲",
+  "navInstruments": "樂器模擬器",
+  "navTools": "小工具",
   "clockLive": "實時",
   "clockCycle": "2分鐘循環",
   "clockManual": "手動",
@@ -422,7 +425,7 @@ export const SKYWOLF_I18N = {
     {
       "num": "03",
       "title": "免費音樂與排練工具",
-      "desc": "拍頻實驗、30 則百科、曲目星圖與音準冰鏡",
+      "desc": "和弦遠征遊戲、6 大互動樂器模擬器、30 則百科、曲目星圖與音準冰鏡",
       "cta": "開啟工坊 ↓",
       "target": "#act-workshop"
     }
@@ -490,6 +493,7 @@ export const SKYWOLF_I18N = {
   "navChordStrike": "和弦遠征",
   "navDrum": "空靈鼓",
   "navPaigu": "排鼓",
+  "navWhistle": "哨笛",
     "gameHallsKicker": "ACT IV　/　樂理遊戲",
   "gameHallsTitle": "在星海節拍中內化和聲與音感",
   "gameHallsLead": "透過即時鍵盤、滑鼠滑奏與 MIDI 互動任務，搭配過場劇情與 7+1 關卡遠征，把樂理轉化為肌肉記憶。",
@@ -504,14 +508,15 @@ export const SKYWOLF_I18N = {
     }
   ],
   "instHallsKicker": "天狼器閣　/　樂器模擬器",
-  "instHallsTitle": "打開即奏的五大單螢幕樂器",
-  "instHallsLead": "零頁面滾動單螢幕設計——離線物理共鳴引擎、MIDI 連接、節奏挑戰與練習圖卡匯出，橫跨彈撥、自由簧與打擊樂。",
+  "instHallsTitle": "打開即奏的六大單螢幕樂器",
+  "instHallsLead": "零頁面滾動單螢幕設計——離線物理共鳴引擎、MIDI 連接、節奏挑戰與練習圖卡匯出，橫跨彈撥、自由簧、打擊與木管。",
   "instImages": [
     "./img/inst-dulcimer.jpg",
     "./img/inst-sheng.jpg",
     "./img/inst-kalimba.jpg",
     "./img/inst-ethereal-drum.jpg",
-    "./img/inst-paigu.jpg"
+    "./img/inst-paigu.jpg",
+    "./img/inst-tin-whistle.jpg"
   ],
   "instCards": [
     {
@@ -548,6 +553,13 @@ export const SKYWOLF_I18N = {
       "title": "赤雷五鼓 · 排鼓演奏室",
       "desc": "立體赤漆銅釘五鼓舞台，鼓心至鼓邊連續物理音色、L/R/齊 鼓譜棒法、長按滾奏與同舞台瀑布流「鼓神挑戰」，收錄 5 首漸進與 7/8 奇數拍曲目。",
       "cta": "進入排鼓演奏室 →"
+    },
+    {
+      "href": "./tin-whistle.html",
+      "badge": "TIN WHISTLE 6",
+      "title": "翠風六孔 · 愛爾蘭哨笛工作室",
+      "desc": "High D / Low D 等 5 種調性與 4 種管材物理建模，完整支援 C♮/C# 交叉指法、Cut/Tap/Roll 裝飾音、免麥克風鍵盤與 YIN 麥克風雙模吹奏及 ABC 記譜。",
+      "cta": "進入哨笛工作室 →"
     }
   ],
   "hallImages": [
@@ -923,6 +935,9 @@ export const SKYWOLF_I18N = {
   "encClear": "清除本地记录",
   "navWorkshop": "互动工坊",
   "navHalls": "三大殿堂",
+  "navGames": "乐理游戏",
+  "navInstruments": "乐器模拟器",
+  "navTools": "小工具",
   "clockLive": "实时",
   "clockCycle": "2分钟循环",
   "clockManual": "手动",
@@ -957,7 +972,7 @@ export const SKYWOLF_I18N = {
     {
       "num": "03",
       "title": "免费音乐与排练工具",
-      "desc": "拍频实验、30 则百科、曲目星图与音准冰镜",
+      "desc": "和弦远征游戏、6 大互动乐器模拟器、30 则百科、曲目星图与音准冰镜",
       "cta": "开启工坊 ↓",
       "target": "#act-workshop"
     }
@@ -1025,6 +1040,7 @@ export const SKYWOLF_I18N = {
   "navChordStrike": "和弦远征",
   "navDrum": "空灵鼓",
   "navPaigu": "排鼓",
+  "navWhistle": "哨笛",
     "gameHallsKicker": "ACT IV　/　乐理游戏",
   "gameHallsTitle": "在星海节拍中内化和声与音感",
   "gameHallsLead": "通过实时键盘、鼠标滑奏与 MIDI 互动任务，搭配过场剧情与 7+1 关卡远征，把乐理转化为肌肉记忆。",
@@ -1039,14 +1055,15 @@ export const SKYWOLF_I18N = {
     }
   ],
   "instHallsKicker": "天狼器阁　/　乐器模拟器",
-  "instHallsTitle": "打开即奏的五大单屏幕乐器",
-  "instHallsLead": "零页面滚动单屏幕设计——离线物理共鸣引擎、MIDI 连接、节奏挑战与练习图卡导出，横跨弹拨、自由簧与打击乐。",
+  "instHallsTitle": "打开即奏的六大单屏幕乐器",
+  "instHallsLead": "零页面滚动单屏幕设计——离线物理共鸣引擎、MIDI 连接、节奏挑战与练习图卡导出，横跨弹拨、自由簧、打击与木管。",
   "instImages": [
     "./img/inst-dulcimer.jpg",
     "./img/inst-sheng.jpg",
     "./img/inst-kalimba.jpg",
     "./img/inst-ethereal-drum.jpg",
-    "./img/inst-paigu.jpg"
+    "./img/inst-paigu.jpg",
+    "./img/inst-tin-whistle.jpg"
   ],
   "instCards": [
     {
@@ -1083,6 +1100,13 @@ export const SKYWOLF_I18N = {
       "title": "赤雷五鼓 · 排鼓演奏室",
       "desc": "立体赤漆铜钉五鼓舞台，鼓心至鼓边连续物理音色、L/R/齐 鼓谱棒法、长按滚奏与同舞台瀑布流「鼓神挑战」，收录 5 首渐进与 7/8 奇数拍曲目。",
       "cta": "进入排鼓演奏室 →"
+    },
+    {
+      "href": "./tin-whistle.html",
+      "badge": "TIN WHISTLE 6",
+      "title": "翠风六孔 · 爱尔兰哨笛工作室",
+      "desc": "High D / Low D 等 5 种调性与 4 种管材物理建模，完整支持 C♮/C# 交叉指法、Cut/Tap/Roll 装饰音、免麦克风键盘与 YIN 麦克风双模吹奏及 ABC 记谱。",
+      "cta": "进入哨笛工作室 →"
     }
   ],
   "hallImages": [
@@ -1458,6 +1482,9 @@ export const SKYWOLF_I18N = {
   "encClear": "Clear Local Records",
   "navWorkshop": "Workshop",
   "navHalls": "Halls",
+  "navGames": "Games",
+  "navInstruments": "Instruments",
+  "navTools": "Tools",
   "clockLive": "Live",
   "clockCycle": "2m Cycle",
   "clockManual": "Manual",
@@ -1492,7 +1519,7 @@ export const SKYWOLF_I18N = {
     {
       "num": "03",
       "title": "Free Acoustics & Tools",
-      "desc": "Beat lab, 30-term encyclopedia, Repertoire & Intonation",
+      "desc": "Chord Strike game, 6 instrument simulators, 30-term encyclopedia, repertoire atlas & tuner",
       "cta": "Open Workshop ↓",
       "target": "#act-workshop"
     }
@@ -1560,6 +1587,7 @@ export const SKYWOLF_I18N = {
   "navChordStrike": "Chord Strike",
   "navDrum": "Ethereal Drum",
   "navPaigu": "Paigu",
+  "navWhistle": "Whistle",
     "gameHallsKicker": "ACT IV　/　THEORY GAMES",
   "gameHallsTitle": "Internalize Harmony Through Play",
   "gameHallsLead": "Build chord instincts through real-time keyboard, pointer glissando, and MIDI combat with story cutscenes and a 7+1 campaign.",
@@ -1574,14 +1602,15 @@ export const SKYWOLF_I18N = {
     }
   ],
   "instHallsKicker": "CONSERVATORY　/　INSTRUMENT SIMULATORS",
-  "instHallsTitle": "Five Single-Screen Interactive Instruments",
-  "instHallsLead": "Zero-scroll conservatory studios powered by offline physical synthesis, MIDI input, rhythm challenges, and PNG practice cards.",
+  "instHallsTitle": "Six Single-Screen Interactive Instruments",
+  "instHallsLead": "Zero-scroll conservatory studios spanning plucked, free-reed, percussion, and woodwind instruments — with offline physical synthesis, MIDI, challenges, and PNG cards.",
   "instImages": [
     "./img/inst-dulcimer.jpg",
     "./img/inst-sheng.jpg",
     "./img/inst-kalimba.jpg",
     "./img/inst-ethereal-drum.jpg",
-    "./img/inst-paigu.jpg"
+    "./img/inst-paigu.jpg",
+    "./img/inst-tin-whistle.jpg"
   ],
   "instCards": [
     {
@@ -1618,6 +1647,13 @@ export const SKYWOLF_I18N = {
       "title": "Crimson Thunder Paigu Studio",
       "desc": "Five graduated lacquer drums with radial center-to-rim physics, L/R/Both sticking cues, tremolo rolls, same-stage waterfall challenge, and 5 pieces including 7/8 meter.",
       "cta": "Open Paigu Studio →"
+    },
+    {
+      "href": "./tin-whistle.html",
+      "badge": "TIN WHISTLE 6",
+      "title": "Emerald Gale Tin Whistle Studio",
+      "desc": "5 keys (incl. Low D) & 4 tube materials with fipple edge-tone physics, authentic C♮/C# cross-fingering, Cut/Tap/Roll ornaments, mic-free keys or YIN live mic & ABC notation.",
+      "cta": "Open Tin Whistle →"
     }
   ],
   "hallImages": [
@@ -1993,6 +2029,9 @@ export const SKYWOLF_I18N = {
   "encClear": "Padam Rekod Tempatan",
   "navWorkshop": "Bengkel",
   "navHalls": "Balai Alat",
+  "navGames": "Permainan",
+  "navInstruments": "Instrumen",
+  "navTools": "Alat Kecil",
   "clockLive": "Langsung",
   "clockCycle": "Kitaran 2m",
   "clockManual": "Manual",
@@ -2027,7 +2066,7 @@ export const SKYWOLF_I18N = {
     {
       "num": "03",
       "title": "Alat Muzik Percuma",
-      "desc": "Makmal rentak, ensiklopedia, repertoir & intonasi",
+      "desc": "Permainan Chord Strike, 6 simulator instrumen, ensiklopedia, atlas repertoir & penala",
       "cta": "Buka Bengkel ↓",
       "target": "#act-workshop"
     }
@@ -2095,6 +2134,7 @@ export const SKYWOLF_I18N = {
   "navChordStrike": "Chord Strike",
   "navDrum": "Gendang Eter",
   "navPaigu": "Paigu",
+  "navWhistle": "Suling",
     "gameHallsKicker": "BABAK IV　/　PERMAINAN TEORI",
   "gameHallsTitle": "Kuasai Harmoni Melalui Permainan",
   "gameHallsLead": "Bina naluri kord melalui papan kekunci masa nyata, MIDI, babak cerita dan kempen 7+1 tanpa rasa bosan.",
@@ -2109,14 +2149,15 @@ export const SKYWOLF_I18N = {
     }
   ],
   "instHallsKicker": "KONSERVATORI　/　SIMULATOR INSTRUMEN",
-  "instHallsTitle": "Lima Simulator Instrumen Satu Skrin",
-  "instHallsLead": "Studio tanpa tatal dikuasakan sintesis fizik luar talian, input MIDI, cabaran irama dan kad laporan PNG.",
+  "instHallsTitle": "Enam Simulator Instrumen Satu Skrin",
+  "instHallsLead": "Studio tanpa tatal merangkumi instrumen petik, lidah bebas, perkusi dan tiup kayu dengan sintesis fizik luar talian, MIDI dan kad laporan PNG.",
   "instImages": [
     "./img/inst-dulcimer.jpg",
     "./img/inst-sheng.jpg",
     "./img/inst-kalimba.jpg",
     "./img/inst-ethereal-drum.jpg",
-    "./img/inst-paigu.jpg"
+    "./img/inst-paigu.jpg",
+    "./img/inst-tin-whistle.jpg"
   ],
   "instCards": [
     {
@@ -2153,6 +2194,13 @@ export const SKYWOLF_I18N = {
       "title": "Studio Paigu 5 Gendang",
       "desc": "Lima gendang lakuar dengan fizik jejari tengah-ke-rim, panduan tangan L/R/Bersama, roll tremolo, cabaran air terjun di pentas sama dan 5 karya termasuk 7/8.",
       "cta": "Buka Studio Paigu →"
+    },
+    {
+      "href": "./tin-whistle.html",
+      "badge": "TIN WHISTLE 6",
+      "title": "Studio Suling Tin Ireland 6 Lubang",
+      "desc": "5 nada (termasuk Low D) & 4 bahan tiub dengan fizik tiupan, jari silang C♮/C#, hiasan Cut/Tap/Roll, papan kekunci atau mikrofon YIN serta notasi ABC.",
+      "cta": "Buka Studio Suling →"
     }
   ],
   "hallImages": [
@@ -2528,6 +2576,9 @@ export const SKYWOLF_I18N = {
   "encClear": "Hapus Catatan Lokal",
   "navWorkshop": "Lokakarya",
   "navHalls": "Balai Alat",
+  "navGames": "Game Teori",
+  "navInstruments": "Instrumen",
+  "navTools": "Alat Bantu",
   "clockLive": "Langsung",
   "clockCycle": "Siklus 2m",
   "clockManual": "Manual",
@@ -2562,7 +2613,7 @@ export const SKYWOLF_I18N = {
     {
       "num": "03",
       "title": "Alat Musik Gratis",
-      "desc": "Lab layangan, ensiklopedia, repertoar & intonasi",
+      "desc": "Game Chord Strike, 6 simulator instrumen, ensiklopedia, atlas repertoar & penala",
       "cta": "Buka Lokakarya ↓",
       "target": "#act-workshop"
     }
@@ -2630,6 +2681,7 @@ export const SKYWOLF_I18N = {
   "navChordStrike": "Chord Strike",
   "navDrum": "Gendang Eter",
   "navPaigu": "Paigu",
+  "navWhistle": "Peluit",
     "gameHallsKicker": "BABAK IV　/　GAME TEORI",
   "gameHallsTitle": "Pahami Harmoni Lewat Permainan",
   "gameHallsLead": "Latih refleks akor lewat keyboard waktu nyata, MIDI, adegan cerita, dan kampanye 7+1 yang progresif.",
@@ -2644,14 +2696,15 @@ export const SKYWOLF_I18N = {
     }
   ],
   "instHallsKicker": "KONSERVATORIUM　/　SIMULATOR INSTRUMEN",
-  "instHallsTitle": "Lima Simulator Instrumen Satu Layar",
-  "instHallsLead": "Studio tanpa gulir dengan sintesis fisik luring, input MIDI, tantangan ritme, dan kartu latihan PNG.",
+  "instHallsTitle": "Enam Simulator Instrumen Satu Layar",
+  "instHallsLead": "Studio tanpa gulir mencakup instrumen petik, lidah bebas, perkusi, dan tiup kayu dengan sintesis fisik luring, MIDI, dan kartu latihan PNG.",
   "instImages": [
     "./img/inst-dulcimer.jpg",
     "./img/inst-sheng.jpg",
     "./img/inst-kalimba.jpg",
     "./img/inst-ethereal-drum.jpg",
-    "./img/inst-paigu.jpg"
+    "./img/inst-paigu.jpg",
+    "./img/inst-tin-whistle.jpg"
   ],
   "instCards": [
     {
@@ -2688,6 +2741,13 @@ export const SKYWOLF_I18N = {
       "title": "Studio Paigu 5 Drum",
       "desc": "Lima drum pernis dengan fisika radial tengah-ke-pinggir, panduan stik L/R/Bersama, roll tremolo, tantangan air terjun di panggung sama, dan 5 lagu termasuk 7/8.",
       "cta": "Buka Studio Paigu →"
+    },
+    {
+      "href": "./tin-whistle.html",
+      "badge": "TIN WHISTLE 6",
+      "title": "Studio Tin Whistle Irlandia 6 Lubang",
+      "desc": "5 kunci (termasuk Low D) & 4 bahan tabung dengan fisika tiupan, penjarian silang C♮/C#, ornamen Cut/Tap/Roll, keyboard atau mikrofon YIN, dan notasi ABC.",
+      "cta": "Buka Tin Whistle →"
     }
   ],
   "hallImages": [

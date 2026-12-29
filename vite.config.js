@@ -21,6 +21,7 @@ export default defineConfig({
         kalimba: resolve(__dirname, 'kalimba.html'),
         etherealDrum: resolve(__dirname, 'ethereal-drum.html'),
         paigu: resolve(__dirname, 'paigu.html'),
+        tinWhistle: resolve(__dirname, 'tin-whistle.html'),
         chordStrike: resolve(__dirname, 'chord-strike.html'),
       },
       output: {

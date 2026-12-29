@@ -171,6 +171,7 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
       { label: `❖ ${d.navKalimba || '拇指琴'}`, keys: 'kalimba 21 拇指琴 卡林巴 thumb piano roll', run: () => { location.href = './kalimba.html'; } },
       { label: `❖ ${d.navDrum || '空靈鼓'}`, keys: 'ethereal drum tongue 空靈鼓 空灵鼓 鋼舌鼓 piano phase zen 15', run: () => { location.href = './ethereal-drum.html'; } },
       { label: `❖ ${d.navPaigu || '排鼓'}`, keys: 'paigu drum 排鼓 五鼓 赤雷 滾奏 急急風 7/8 percussion', run: () => { location.href = './paigu.html'; } },
+      { label: `❖ ${d.navWhistle || '愛爾蘭哨笛'}`, keys: 'tin whistle irish celtic flute 哨笛 錫口笛 翠風 超吹 overblow abc', run: () => { location.href = './tin-whistle.html'; } },
       { label: `✦ ${d.navChordStrike || '和弦遠征'}`, keys: 'chord strike 和弦遠征 鋼琴 遊戲 piano game ratatan voicings', run: () => { location.href = './chord-strike.html'; } },
       { label: `♫ ${d.ensembleTitle}`, keys: 'misol 迷獸 furry orchestra 70', run: () => $('#act-legacy')?.scrollIntoView({ behavior: 'smooth' }) },
     ];
