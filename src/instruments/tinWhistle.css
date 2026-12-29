@@ -383,7 +383,7 @@ body[data-tw-mat="glaze"] {
 /* Onboarding Card (clean open sky below Relic VI plaque) */
 .tw-intro-card {
   position: absolute;
-  top: 76px;
+  top: 52px;
   right: 16px;
   z-index: 15;
   width: min(300px, calc(100% - 32px));
@@ -574,7 +574,7 @@ body[data-tw-mat="glaze"] {
   font-size: 12.5px;
   opacity: 0;
   pointer-events: none;
-  z-index: 90;
+  z-index: 120;
   transition: opacity 0.22s ease, transform 0.22s var(--ease-luxury);
 }
 .tw-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -584,4 +584,8 @@ body[data-tw-mat="glaze"] {
   .tw-dock { left: 10px; right: 10px; }
   .tw-whistle-wrap { width: 100px; padding-left: 6px; padding-bottom: 120px; }
   .tw-meta-row { flex-wrap: wrap; }
+}
+
+@media (max-width: 720px) {
+  .tw-intro-card { top: auto; left: 10px; right: 10px; width: auto; bottom: 124px; }
 }

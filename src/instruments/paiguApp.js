@@ -1000,7 +1000,7 @@ function buildTuningUI() {
 
 // Init
 function init() {
-  initStudioChrome({
+  const chrome = initStudioChrome({
     kbdHintKey: 'pgKbdHint',
     onLangChange: () => {},
   });
@@ -1021,7 +1021,12 @@ function init() {
     btn.type = 'button';
     btn.className = 'pg-rep-item' + (i === state.songIndex ? ' active' : '');
     btn.innerHTML = `<div><strong>${s.name}</strong><small>${s.desc} · ${s.meter}</small></div><span class="pg-badge">${s.difficulty}</span>`;
-    btn.onclick = () => { selectSong(i); if (mode === 'demo') startDemo(0); };
+    btn.onclick = () => {
+      selectSong(i);
+      chrome.closeAllDrawers();
+      showToast(`已切換：${s.name}`);
+      if (mode === 'demo') startDemo(0);
+    };
     list.append(btn);
   });
 
@@ -1151,7 +1156,7 @@ function init() {
   };
 
   $('#pgIntroSkip').onclick = () => { introStep = -1; state.introDone = true; savePrefs(STORAGE_KEY, { introDone: true }); renderIntro(); };
-  $('#pgGuideBtn').onclick = () => { introStep = 0; renderIntro(); };
+  $('#pgGuideBtn').onclick = () => { if (mode !== 'free') setMode('free'); introStep = 0; renderIntro(); };
 
   $('#shareBtn').onclick = async () => {
     await copyShareUrl({ inst: 'paigu', stick: state.stick, temperament: state.temperament, a4: state.a4, songIndex: state.songIndex, tuning: state.tuning });

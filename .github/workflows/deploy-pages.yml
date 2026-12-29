@@ -42,6 +42,10 @@ jobs:
           test -f dist/dulcimer.html
           test -f dist/sheng.html
           test -f dist/kalimba.html
+          test -f dist/ethereal-drum.html
+          test -f dist/paigu.html
+          test -f dist/tin-whistle.html
+          test -f dist/chord-strike.html
           test -f dist/llms.txt
           test -f dist/llms-full.txt
           test -f dist/robots.txt
@@ -55,6 +59,10 @@ jobs:
           test -f dist/img/inst-dulcimer.jpg
           test -f dist/img/inst-sheng.jpg
           test -f dist/img/inst-kalimba.jpg
+          test -f dist/img/inst-ethereal-drum.jpg
+          test -f dist/img/inst-paigu.jpg
+          test -f dist/img/inst-tin-whistle.jpg
+          test -f dist/img/game-chord-strike.jpg
           test "$(ls dist/audio/vsco/*.ogg | wc -l)" -eq 56
           test "$(ls dist/audio/vsco/*.m4a | wc -l)" -eq 56
 

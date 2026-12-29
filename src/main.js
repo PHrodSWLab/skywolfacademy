@@ -282,7 +282,7 @@ function initChapterRail() {
         if (idx >= 0) dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
       });
     },
-    { threshold: 0.35 }
+    { rootMargin: '-38% 0px -52% 0px', threshold: 0 }
   );
   sections.forEach((s) => obs.observe(s));
 }

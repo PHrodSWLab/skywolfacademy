@@ -1096,6 +1096,8 @@ function setMode(next) {
 // =========================================================================
 // Drawers: Repertoire & Complete 16-Note Visual Fingering Chart
 // =========================================================================
+let chromeRef = null;
+
 function renderRepDrawer() {
   const host = $('#repList');
   host.replaceChildren();
@@ -1105,7 +1107,12 @@ function renderRepDrawer() {
     btn.type = 'button';
     btn.className = 'tw-rep-item' + (!customTune && i === state.songIdx ? ' active' : '');
     btn.innerHTML = `<div><strong>${t.title}</strong><small>${t.meter} · ${t.bpm} BPM · ${t.sequence.length} 音</small></div><span class="tw-badge">${t.diff}</span>`;
-    btn.onclick = () => { selectSong(i); if (mode === 'demo') startDemo(0); };
+    btn.onclick = () => {
+      selectSong(i);
+      chromeRef?.closeAllDrawers();
+      showToast(`已切換：${t.title}`);
+      if (mode === 'demo') startDemo(0);
+    };
     host.append(btn);
   });
 }
@@ -1204,7 +1211,7 @@ const MELODY_KEYS = { a: 74, s: 76, d: 78, f: 79, g: 81, h: 83, w: 84, j: 85, k:
 const HOLE_KEYS = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5 };
 
 function init() {
-  initStudioChrome({
+  chromeRef = initStudioChrome({
     kbdHintKey: 'twKbdHint',
     onLangChange: () => {},
   });
@@ -1343,7 +1350,7 @@ function init() {
   $('#offsetRange').oninput = (e) => { state.offsetMs = Number(e.target.value); $('#offsetVal').textContent = `${state.offsetMs} ms`; savePrefs(STORAGE_KEY, { offsetMs: state.offsetMs }); };
 
   $('#twIntroSkip').onclick = () => { introStep = -1; state.introDone = true; savePrefs(STORAGE_KEY, { introDone: true }); renderIntro(); };
-  $('#twGuideBtn').onclick = () => { introStep = 0; renderIntro(); };
+  $('#twGuideBtn').onclick = () => { if (mode !== 'free') setMode('free'); introStep = 0; renderIntro(); };
 
   $('#shareBtn').onclick = async () => {
     await copyShareUrl({ inst: 'whistle', keyId: state.keyId, mat: state.mat, temperament: state.temperament, a4: state.a4, songIdx: state.songIdx });

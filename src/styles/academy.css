@@ -353,6 +353,12 @@ h1, h2, h3 {
   scroll-margin-top: 72px;
 }
 
+#game-halls,
+#instrument-halls,
+#tool-halls {
+  scroll-margin-top: 86px;
+}
+
 .section-head {
   display: flex;
   align-items: flex-end;

@@ -1295,7 +1295,7 @@ async function handleLocalAudioFiles(fileList) {
 // Wire UI Controls & Single Unified Keyboard Dispatcher
 // =========================================================================
 function init() {
-  initStudioChrome({
+  const chrome = initStudioChrome({
     kbdHintKey: 'edKbdHint',
     onLangChange: (lang) => {
       currentLang = lang;
@@ -1323,7 +1323,12 @@ function init() {
     btn.type = 'button';
     btn.className = 'ed-rep-item' + (i === state.songIndex ? ' active' : '');
     btn.innerHTML = `<div><strong>${s.name}</strong><small>${s.notes.length} 樂句${s.isPhase ? ' · 相位星盤' : ''}</small></div><span>${i + 1}</span>`;
-    btn.onclick = () => { selectSong(i); if (mode === 'demo') startDemo(0); };
+    btn.onclick = () => {
+      selectSong(i);
+      chrome.closeAllDrawers();
+      showToast(`已切換：${s.name}`);
+      if (mode === 'demo') startDemo(0);
+    };
     repList.append(btn);
   });
 
@@ -1539,6 +1544,8 @@ function init() {
   $('#phaseDemoBtn').onclick = () => {
     const pIdx = ETHEREAL_PLAYLIST.findIndex((s) => /Piano Phase/i.test(s.name));
     if (pIdx >= 0) {
+      phaseOpen = false;
+      chrome.closeAllDrawers();
       if (mode === 'astrolabe') setMode('demo');
       selectSong(pIdx);
       startDemo(0);
@@ -1546,7 +1553,7 @@ function init() {
   };
 
   $('#edIntroSkip').onclick = () => { introStep = -1; state.introDone = true; savePrefs(STORAGE_KEY, { introDone: true }); renderIntro(); };
-  $('#edGuideBtn').onclick = () => { introStep = 0; renderIntro(); };
+  $('#edGuideBtn').onclick = () => { if (mode !== 'free') setMode('free'); introStep = 0; renderIntro(); };
 
   $('#shareBtn').onclick = async () => {
     const payload = {
