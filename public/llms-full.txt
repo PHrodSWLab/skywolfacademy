@@ -44,6 +44,7 @@ Languages: `zh-Hant`, `zh-Hans`, `en`, `ms` (Bahasa Melayu), `id` (Bahasa Indone
 12. **Chord Strike — Harmony Expedition** (`./chord-strike.html`): Interactive chord-recognition roguelite arcade featuring Circle-of-Fifths boss encounters and optional local microphone detection.
 13. **Aetheria STEM Lab Wing** (`./stem.html`): Cross-disciplinary single-screen (`100dvh`) physics & math wing featuring a 2,600-grain interactive Chladni standing-wave sand plate and a brass double-pendulum Harmonograph with live Web Audio resonance/acoustic beating, 5 languages, shareable `#cfg=` URLs, and `1200×680` museum poster PNG export.
 14. **Starlight Party Lounge Wing** (`./party.html`): Zero-server pass-and-play party lounge (`100dvh`) featuring a Wavelength-style draggable Spectrum Astrolabe Dial with eclipse shutter & team scoring, 1–4P Blind Stopwatch Duel (`A/F/J/L` or touch pads), and single-device Odd-Word pass-card dealer across Daily, Music, and Fantasy decks in 5 languages.
+15. **Meridian Economy & Accounting Wing** (`./economy.html`): Cross-disciplinary single-screen (`100dvh`) business, economics, and accounting sandbox featuring an animated double-entry brass balance scale (`Assets = Liabilities + Equity`) with real orchestra/studio transactions, interactive supply-demand elasticity & deadweight-loss graph, and RM/NT$/USD break-even & zero-sales runway calculator in 5 languages.
 
 ## 5. Multilingual FAQ
 - **繁體中文**：天狼學院適合完全零基礎或只會簡譜的學員嗎？可以，課程從熟悉旋律（1=C / 1=F）直接銜接五線譜與 Grade 1–8 樂理。

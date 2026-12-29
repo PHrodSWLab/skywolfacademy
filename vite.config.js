@@ -25,6 +25,7 @@ export default defineConfig({
         chordStrike: resolve(__dirname, 'chord-strike.html'),
         stem: resolve(__dirname, 'stem.html'),
         party: resolve(__dirname, 'party.html'),
+        economy: resolve(__dirname, 'economy.html'),
       },
       output: {
         manualChunks(id) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'skywolf-static-v14';
+const CACHE_NAME = 'skywolf-static-v15';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   './tin-whistle.html',
   './chord-strike.html',
   './stem.html',
+  './economy.html',
   './party.html',
   './manifest.webmanifest',
   './llms.txt',

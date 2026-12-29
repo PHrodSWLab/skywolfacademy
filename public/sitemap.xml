@@ -61,6 +61,11 @@
     <priority>0.88</priority>
   </url>
   <url>
+    <loc>./economy.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.88</priority>
+  </url>
+  <url>
     <loc>./party.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.88</priority>

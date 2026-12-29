@@ -8,7 +8,7 @@ export const PARTY_I18N = {
   'zh-Hant': {
     backHome: '天狼學院',
     wingStem: '格物院 · STEM',
-    wingEcon: '經緯閣 · 籌備中',
+    wingEcon: '經緯閣 · Econ',
     wingParty: '遊藝場 · Party',
     pageTitle: '星夜遊藝場 · 零伺服器派對互動｜天狼學院 SkyWolf Academy',
     tabDial: '波長星盤',
@@ -73,7 +73,7 @@ export const PARTY_I18N = {
   'zh-Hans': {
     backHome: '天狼学院',
     wingStem: '格物院 · STEM',
-    wingEcon: '经纬阁 · 筹备中',
+    wingEcon: '经纬阁 · Econ',
     wingParty: '游艺场 · Party',
     pageTitle: '星夜游艺场 · 零服务器派对互动｜天狼学院 SkyWolf Academy',
     tabDial: '波长星盘',
@@ -138,7 +138,7 @@ export const PARTY_I18N = {
   en: {
     backHome: 'SkyWolf Academy',
     wingStem: 'STEM Lab',
-    wingEcon: 'Economy · Soon',
+    wingEcon: 'Economy Lab',
     wingParty: 'Party Lounge',
     pageTitle: 'Starlight Party Lounge · Zero-Server Pass-and-Play | SkyWolf Academy',
     tabDial: 'Spectrum Dial',
@@ -203,7 +203,7 @@ export const PARTY_I18N = {
   ms: {
     backHome: 'Akademi SkyWolf',
     wingStem: 'Makmal STEM',
-    wingEcon: 'Ekonomi · Akan Datang',
+    wingEcon: 'Ekonomi & Akaun',
     wingParty: 'Ruang Parti',
     pageTitle: 'Ruang Parti Bintang · Permainan Tanpa Pelayan | SkyWolf Academy',
     tabDial: 'Dail Spektrum',
@@ -268,7 +268,7 @@ export const PARTY_I18N = {
   id: {
     backHome: 'Akademi SkyWolf',
     wingStem: 'Lab STEM',
-    wingEcon: 'Ekonomi · Segera',
+    wingEcon: 'Ekonomi & Akun',
     wingParty: 'Ruang Pesta',
     pageTitle: 'Ruang Pesta Bintang · Permainan Tanpa Server | SkyWolf Academy',
     tabDial: 'Dial Spektrum',

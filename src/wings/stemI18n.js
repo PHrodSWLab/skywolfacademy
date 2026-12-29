@@ -7,7 +7,7 @@ export const STEM_I18N = {
   'zh-Hant': {
     backHome: '天狼學院',
     wingStem: '格物院 · STEM',
-    wingEcon: '經緯閣 · 籌備中',
+    wingEcon: '經緯閣 · Econ',
     wingParty: '遊藝場 · Party',
     pageTitle: '格物院 · 物理與數學互動實驗室｜天狼學院 SkyWolf Academy',
     tabChladni: '克拉尼沙盤',
@@ -51,7 +51,7 @@ export const STEM_I18N = {
   'zh-Hans': {
     backHome: '天狼学院',
     wingStem: '格物院 · STEM',
-    wingEcon: '经纬阁 · 筹备中',
+    wingEcon: '经纬阁 · Econ',
     wingParty: '游艺场 · Party',
     pageTitle: '格物院 · 物理与数学互动实验室｜天狼学院 SkyWolf Academy',
     tabChladni: '克拉尼沙盘',
@@ -95,7 +95,7 @@ export const STEM_I18N = {
   en: {
     backHome: 'SkyWolf Academy',
     wingStem: 'STEM Lab',
-    wingEcon: 'Economy · Soon',
+    wingEcon: 'Economy Lab',
     wingParty: 'Party Lounge',
     pageTitle: 'STEM Lab · Interactive Physics & Math | SkyWolf Academy',
     tabChladni: 'Chladni Plate',
@@ -139,7 +139,7 @@ export const STEM_I18N = {
   ms: {
     backHome: 'Akademi SkyWolf',
     wingStem: 'Makmal STEM',
-    wingEcon: 'Ekonomi · Akan Datang',
+    wingEcon: 'Ekonomi & Akaun',
     wingParty: 'Ruang Parti',
     pageTitle: 'Makmal STEM · Fizik & Matematik Interaktif | SkyWolf Academy',
     tabChladni: 'Plat Chladni',
@@ -183,7 +183,7 @@ export const STEM_I18N = {
   id: {
     backHome: 'Akademi SkyWolf',
     wingStem: 'Lab STEM',
-    wingEcon: 'Ekonomi · Segera',
+    wingEcon: 'Ekonomi & Akun',
     wingParty: 'Ruang Pesta',
     pageTitle: 'Lab STEM · Fisika & Matematika Interaktif | SkyWolf Academy',
     tabChladni: 'Pelat Chladni',
