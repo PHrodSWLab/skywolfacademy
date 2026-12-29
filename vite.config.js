@@ -19,6 +19,9 @@ export default defineConfig({
         dulcimer: resolve(__dirname, 'dulcimer.html'),
         sheng: resolve(__dirname, 'sheng.html'),
         kalimba: resolve(__dirname, 'kalimba.html'),
+        etherealDrum: resolve(__dirname, 'ethereal-drum.html'),
+        paigu: resolve(__dirname, 'paigu.html'),
+        chordStrike: resolve(__dirname, 'chord-strike.html'),
       },
       output: {
         manualChunks(id) {

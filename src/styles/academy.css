@@ -912,6 +912,43 @@ h1, h2, h3 {
   gap: 20px;
 }
 
+.grid-inst {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.grid-inst .hall-art-card {
+  flex: 0 1 calc((100% - 40px) / 3);
+  min-width: 270px;
+}
+
+.hall-art-card.game-feature-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.hall-art-card.game-feature-card .hall-art-media {
+  aspect-ratio: 16 / 9;
+  min-height: 260px;
+}
+
+.hall-art-card.game-feature-card .hall-art-body {
+  justify-content: center;
+  padding: 28px 34px;
+}
+
+@media (max-width: 900px) {
+  .grid-inst .hall-art-card { flex: 1 1 calc(50% - 12px); }
+  .hall-art-card.game-feature-card { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .grid-inst .hall-art-card { flex: 1 1 100%; }
+}
+
 .hall-art-card {
   display: flex;
   flex-direction: column;

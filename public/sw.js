@@ -1,4 +1,4 @@
-const CACHE_NAME = 'skywolf-static-v7';
+const CACHE_NAME = 'skywolf-static-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,9 @@ const CORE_ASSETS = [
   './dulcimer.html',
   './sheng.html',
   './kalimba.html',
+  './ethereal-drum.html',
+  './paigu.html',
+  './chord-strike.html',
   './manifest.webmanifest',
   './llms.txt',
   './og-cover.jpg',
@@ -17,6 +20,9 @@ const CORE_ASSETS = [
   './img/inst-dulcimer.jpg',
   './img/inst-sheng.jpg',
   './img/inst-kalimba.jpg',
+  './img/inst-ethereal-drum.jpg',
+  './img/inst-paigu.jpg',
+  './img/game-chord-strike.jpg',
 ];
 
 self.addEventListener('install', (event) => {

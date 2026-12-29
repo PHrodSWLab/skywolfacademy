@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#071622" />
+  <title>赤雷五鼓 · 排鼓演奏室｜天狼器閣 · SkyWolf Academy</title>
+  <meta name="description" content="天狼學院單螢幕五鼓排鼓演奏室：立體赤漆銅釘 SVG 鼓架、離線 Web Audio 物理鼓膜合成、鼓心至鼓邊連續音色、L/R/齊棒法、長按滾奏與同舞台瀑布流「鼓神挑戰」。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="赤雷五鼓 · 排鼓演奏室｜SkyWolf Academy" />
+  <meta property="og:description" content="零頁面滾動單螢幕排鼓工作室，支援五鼓獨立調音、三種鼓槌材質、7/8 奇數拍訓練與練習圖卡匯出。" />
+  <meta property="og:image" content="./img/inst-paigu.jpg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23071622'/%3E%3Cellipse cx='16' cy='18' rx='11' ry='7.5' fill='%238b302a' stroke='%23e2c082' stroke-width='1.6'/%3E%3Cellipse cx='16' cy='13' rx='10' ry='5.2' fill='%23e7cb9d' stroke='%23e2c082' stroke-width='1.2'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+TC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Crimson Thunder Paigu Studio — SkyWolf Academy",
+    "alternateName": ["赤雷五鼓排鼓演奏室", "虛擬排鼓模擬器"],
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web Browser",
+    "inLanguage": ["zh-Hant", "zh-Hans", "en", "ms", "id"],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "provider": { "@type": "EducationalOrganization", "name": "SkyWolf Academy" }
+  }
+  </script>
+</head>
+<body data-pg-mode="free">
+  <div class="one-screen-shell">
+    <!-- Row 1: Unified Conservatory Header -->
+    <header class="sw-topbar">
+      <div class="sw-topbar-left">
+        <a href="./" class="sw-back-link" aria-label="返回天狼學院首頁">
+          <span aria-hidden="true">←</span><span class="back-text" data-chrome="backHomeText">天狼學院</span>
+        </a>
+        <nav class="inst-nav" aria-label="天狼器閣樂器切換">
+          <a href="./dulcimer.html" data-chrome="navDulcimer">揚琴 402</a>
+          <a href="./sheng.html" data-chrome="navSheng">鳳凰笙</a>
+          <a href="./kalimba.html" data-chrome="navKalimba">拇指琴</a>
+          <a href="./ethereal-drum.html" data-chrome="navDrum">空靈鼓</a>
+          <a href="./paigu.html" class="is-current" aria-current="page" data-chrome="navPaigu">排鼓</a>
+        </nav>
+      </div>
+      <div class="sw-topbar-right">
+        <select id="songSelect" class="ctrl-select hide-md" aria-label="選擇練習曲"></select>
+        <button id="playBtn" class="btn gold-active" type="button" data-chrome="edPlay">▶ 播放</button>
+        <button id="stopBtn" class="btn" type="button" aria-label="停止">■</button>
+        <div id="midiBadge" class="midi-badge hide-sm" aria-live="polite">
+          <span class="midi-dot"></span><span id="midiText">MIDI 待命</span>
+        </div>
+        <button id="swFsBtn" class="btn hide-sm" type="button" title="全螢幕" aria-label="切換全螢幕">⛶</button>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="zh-Hant">繁中</option>
+          <option value="zh-Hans">简中</option>
+          <option value="en">EN</option>
+          <option value="ms">BM</option>
+          <option value="id">ID</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Row 2: Single-Line Tactile Control Strip -->
+    <section class="sw-strip" aria-label="排鼓控制列">
+      <div id="modeGroup" class="segmented" role="group" aria-label="演奏模式">
+        <button type="button" data-mode="free" class="active" data-chrome="pgModeFree">自由演奏</button>
+        <button type="button" data-mode="demo" data-chrome="pgModeDemo">示範播放</button>
+        <button type="button" data-mode="practice" data-chrome="pgModePractice">逐音跟練</button>
+        <button type="button" data-mode="game" data-chrome="pgModeGame">鼓神挑戰</button>
+      </div>
+      <span class="divider-v" aria-hidden="true"></span>
+      <div id="zoneGroup" class="segmented" role="group" aria-label="預設打擊位置">
+        <button type="button" data-zone="center" class="active" data-chrome="pgZoneCenter">鼓心</button>
+        <button type="button" data-zone="rim" data-chrome="pgZoneRim">鼓邊</button>
+      </div>
+      <div id="stickGroup" class="segmented jade-seg" role="group" aria-label="鼓槌材質">
+        <button type="button" data-stick="maple" class="active" data-chrome="pgStickMaple">硬楓木</button>
+        <button type="button" data-stick="soft" data-chrome="pgStickSoft">羊絨軟槌</button>
+        <button type="button" data-stick="bamboo" data-chrome="pgStickBamboo">竹槌</button>
+      </div>
+      <button id="rollBtn" class="btn" type="button" data-chrome="pgRoll">長按滾奏</button>
+      <button id="stickingBtn" class="btn gold-active" type="button" data-chrome="pgSticking">棒法 L/R/齊</button>
+      <span class="divider-v" aria-hidden="true"></span>
+      <div class="ctrl-group">
+        <button class="btn" type="button" data-drawer="repDrawer" data-chrome="drawerRepertoire">曲目庫</button>
+        <button class="btn" type="button" data-drawer="settingsDrawer" data-chrome="drawerSettings">調音 / 設定</button>
+      </div>
+    </section>
+
+    <!-- Row 3: Unified Real 5-Drum Lacquer Stage (NO blocking gate overlay!) -->
+    <main class="stage-frame stage-frame--flush pg-stage" id="pgStage">
+      <canvas id="pgFxCanvas" class="pg-fx-canvas" aria-hidden="true"></canvas>
+
+      <!-- Collapsible Relic Plaque -->
+      <div class="relic-wrap">
+        <button id="relicToggleBtn" class="relic-btn" type="button" aria-label="展開典藏銘牌">
+          <span class="relic-dot"></span><span data-chrome="pgPlaqueBtn">赤雷 5</span>
+        </button>
+        <div id="relicCard" class="relic-card" hidden>
+          <span class="relic-kicker">RELIC V · C4 → F2</span>
+          <h3 data-chrome="pgPlaqueTitle">《赤雷五鼓 · 排鼓》</h3>
+          <p data-chrome="pgPlaqueDesc"></p>
+          <div class="relic-meta" data-chrome="pgPlaqueMeta"></div>
+        </div>
+      </div>
+
+      <!-- Compact Top-Left Telemetry -->
+      <div class="pg-hud-left">
+        <div class="pg-hud-pill">
+          <span class="pg-hud-dot"></span>
+          <span id="hitLabel">待機 · 點擊鼓面或按 Q–T / 1–5</span>
+        </div>
+        <div id="pgGameHud" class="pg-game-hud" hidden>
+          <div><small>SCORE</small><strong id="pgScore">0</strong></div>
+          <div><small>COMBO</small><strong id="pgCombo">0</strong></div>
+          <div><small>ACC</small><strong id="pgAcc">100%</strong></div>
+          <div class="pg-gm-judge" id="pgJudge">READY</div>
+        </div>
+        <div id="pgPracHud" class="pg-prac-hud" hidden>
+          <small id="pgPracProg">0 / 0</small>
+          <strong id="pgPracPrompt">請擊打亮起鼓面…</strong>
+        </div>
+      </div>
+
+      <!-- Real 5-Drum Lacquer SVG Stage (with exact verbatim shell/stud/skin grain geometry!) -->
+      <div class="pg-drum-wrap">
+        <svg id="stageSvg" class="pg-stage-svg" viewBox="0 12 1000 456" xmlns="http://www.w3.org/2000/svg" aria-label="五面排鼓，左小（五號高音）右大（一號低音）" role="group">
+          <defs>
+            <radialGradient id="pgHalo" cx=".5" cy=".3" r=".7">
+              <stop stop-color="#e0b77c" stop-opacity=".22" />
+              <stop offset="1" stop-color="#a26b34" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="lacquer" x1="0" x2="1" y1="0" y2=".12">
+              <stop stop-color="#321614" /><stop offset=".12" stop-color="#8b302a" />
+              <stop offset=".31" stop-color="#ba5141" /><stop offset=".47" stop-color="#7a2928" />
+              <stop offset=".73" stop-color="#581e20" /><stop offset=".9" stop-color="#301317" />
+              <stop offset="1" stop-color="#481f1b" />
+            </linearGradient>
+            <linearGradient id="metal" x1="0" x2=".9" y1="0" y2="1">
+              <stop stop-color="#714929" /><stop offset=".19" stop-color="#f0cd93" />
+              <stop offset=".38" stop-color="#a47b46" /><stop offset=".53" stop-color="#f9dbaa" />
+              <stop offset=".76" stop-color="#88643b" /><stop offset="1" stop-color="#3d2a19" />
+            </linearGradient>
+            <radialGradient id="membrane" cx=".42" cy=".35" r=".69">
+              <stop stop-color="#f4ddb4" /><stop offset=".43" stop-color="#ddc198" />
+              <stop offset=".8" stop-color="#c6a470" /><stop offset=".92" stop-color="#9c784b" />
+              <stop offset="1" stop-color="#79532d" />
+            </radialGradient>
+            <linearGradient id="stand" x1="0" x2="1" y1="0" y2="1">
+              <stop stop-color="#715237" /><stop offset=".48" stop-color="#3c2d21" />
+              <stop offset="1" stop-color="#1a1914" />
+            </linearGradient>
+            <radialGradient id="gloss" cx=".33" cy=".16" r=".8">
+              <stop stop-color="#fff1c4" stop-opacity=".55" />
+              <stop offset=".57" stop-color="#fff1c4" stop-opacity="0" />
+            </radialGradient>
+            <clipPath id="headClip"><ellipse rx="62" ry="48" /></clipPath>
+            <g id="standParts">
+              <path d="M-36 63L-63 128L-46 132L-17 70M36 63L63 128L46 132L17 70" fill="url(#stand)" stroke="#201b14" stroke-width="1.3" />
+              <path d="M-57 108L57 108L52 115L-52 115Z" fill="#493724" stroke="#1d1c16" />
+              <path d="M-49 115L-20 70M49 115L20 70" stroke="#b2956470" stroke-width="1.2" />
+              <path d="M-66 128H-42L-43 133H-67ZM42 128H66L67 133H43Z" fill="#181713" />
+            </g>
+            <g id="shell">
+              <path d="M-73 1C-75 28 -72 64 -54 85Q0 116 54 85C72 64 75 28 73 1Z" fill="url(#lacquer)" stroke="#3e2318" stroke-width="1.8" />
+              <path d="M-68 54Q0 102 68 54L65 65Q0 110 -65 65Z" fill="#000" opacity=".19" />
+              <path d="M-56 84Q0 114 56 84L52 91Q0 117 -52 91Z" fill="url(#metal)" stroke="#4b3022" stroke-width=".8" />
+              <path d="M-64 18C-58 55 -57 70 -50 79" stroke="#f7a16b45" fill="none" stroke-width="2" />
+              <path d="M-73 2Q0 68 73 2L73 12Q0 78 -73 12Z" fill="#301c15" />
+              <path d="M-72 10Q0 75 72 10" fill="none" stroke="url(#metal)" stroke-width="1.4" />
+            </g>
+            <g id="headRim">
+              <ellipse rx="76" ry="58" fill="#381b19" stroke="#160f0b" stroke-width="2" />
+              <ellipse rx="74" ry="56" fill="url(#metal)" stroke="#806340" />
+              <ellipse rx="70" ry="53" fill="#5b3420" />
+              <ellipse rx="68" ry="51" fill="url(#metal)" />
+              <ellipse rx="64" ry="49" fill="#50341e" />
+            </g>
+            <g id="skinArt">
+              <ellipse rx="62" ry="48" fill="url(#membrane)" />
+              <ellipse rx="61" ry="47" stroke="#f2d5a2" stroke-opacity=".47" fill="none" />
+              <g id="skinGrain" clip-path="url(#headClip)"></g>
+              <ellipse rx="40" ry="30" fill="none" stroke="#8c6b4333" stroke-width=".8" />
+              <ellipse rx="24" ry="18" fill="#b3945c12" />
+              <ellipse rx="62" ry="48" fill="url(#gloss)" opacity=".4" />
+            </g>
+          </defs>
+
+          <!-- Stage arc floor & brass geometric sightlines -->
+          <path d="M26 350Q500 72 974 350L1000 470H0Z" fill="#05101a" opacity=".34" />
+          <g fill="none" stroke="#bf955b" opacity=".24">
+            <path d="M10 375Q500 96 990 375" />
+            <path d="M0 400Q500 135 1000 400" stroke-dasharray="2 8" />
+            <path d="M500 32V98M410 62H590" opacity=".6" />
+            <circle cx="500" cy="62" r="16" stroke-width=".7" />
+            <circle cx="500" cy="62" r="9" stroke-width=".7" />
+          </g>
+          <g id="drums"></g>
+        </svg>
+      </div>
+
+      <!-- Compact Bottom Transport & Challenge Dock inside Stage -->
+      <div class="pg-stage-dock">
+        <div class="pg-timeline-row" id="pgDemoControls">
+          <span class="pg-time-lbl" id="pgCurTime">0:00</span>
+          <input id="pgScrub" type="range" min="0" max="1000" value="0" aria-label="播放進度" />
+          <span class="pg-time-lbl" id="pgTotTime">0:00</span>
+          <button id="pgLoopBtn" class="btn pg-mini-btn" type="button" data-chrome="edLoop">循環</button>
+          <button id="pgLadderBtn" class="btn pg-mini-btn" type="button" data-chrome="pgLadder">漸速階梯 +5BPM</button>
+          <button id="pgClickBtn" class="btn pg-mini-btn" type="button" data-chrome="pgClick">節拍提示音</button>
+        </div>
+        <div class="pg-game-bar" id="pgGameBar" hidden>
+          <select id="pgGameDiff" class="ctrl-select" aria-label="挑戰難度">
+            <option value="relaxed">舒緩 · Relaxed</option>
+            <option value="standard" selected>標準 · Standard</option>
+            <option value="master">鼓神大師 · Master</option>
+          </select>
+          <button id="pgGameStartBtn" class="btn gold-active" type="button" data-chrome="btnStartGame">開始挑戰</button>
+          <button id="pgGameStopBtn" class="btn" type="button" data-chrome="btnStopGame" disabled>結束挑戰</button>
+          <span id="pgRankPill" class="pg-rank-pill" hidden></span>
+        </div>
+      </div>
+
+      <!-- Non-blocking 3-step onboarding card -->
+      <aside id="pgIntroCard" class="pg-intro-card" hidden aria-live="polite">
+        <div class="pg-intro-head">
+          <span class="pg-intro-step" id="pgIntroStep">1 / 3</span>
+          <button id="pgIntroSkip" class="btn pg-mini-btn" type="button" data-chrome="edIntroSkip">略過引導</button>
+        </div>
+        <h4 id="pgIntroTitle"></h4>
+        <p id="pgIntroDesc"></p>
+      </aside>
+
+      <!-- End-of-challenge Rank Summary -->
+      <div id="pgSummaryModal" class="pg-summary-modal" hidden>
+        <div class="pg-summary-card">
+          <span class="relic-kicker">DRUM GOD CHALLENGE COMPLETE</span>
+          <div class="pg-summary-rank" id="pgSumRank">S</div>
+          <h3 id="pgSumSong">排鼓練習曲-1</h3>
+          <div class="pg-summary-stats">
+            <div><small>SCORE</small><strong id="pgSumScore">0</strong></div>
+            <div><small>MAX COMBO</small><strong id="pgSumCombo">0</strong></div>
+            <div><small>ACCURACY</small><strong id="pgSumAcc">100%</strong></div>
+            <div><small>PERFECT / MISS</small><strong id="pgSumPM">0 / 0</strong></div>
+          </div>
+          <div class="pg-summary-actions">
+            <button id="pgSumRetryBtn" class="btn gold-active" type="button">再戰一次</button>
+            <button id="pgSumCardBtn" class="btn" type="button" data-chrome="btnExportCard">匯出練習圖卡 PNG</button>
+            <button id="pgSumCloseBtn" class="btn" type="button" data-chrome="close">關閉</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Row 4: Unified Conservatory Footer -->
+    <footer class="sw-footer">
+      <div class="ctrl-group">
+        <span class="ctrl-label" data-chrome="lblVol">音量</span>
+        <input id="volRange" type="range" min="0" max="100" value="76" aria-label="主音量" />
+        <span id="volVal" class="val-readout">76%</span>
+      </div>
+      <div class="ctrl-group hide-sm">
+        <span class="ctrl-label" data-chrome="lblSpeed">速度</span>
+        <input id="speedRange" type="range" min="40" max="160" value="100" aria-label="播放速度" />
+        <span id="speedVal" class="val-readout">100%</span>
+      </div>
+      <div class="ctrl-group hide-md">
+        <span class="ctrl-label" data-chrome="lblReverb">空間</span>
+        <select id="spaceSelect" class="ctrl-select" aria-label="共鳴空間">
+          <option value="room" selected>鼓室 Room</option>
+          <option value="hall">音樂廳 Hall</option>
+          <option value="temple">大殿 Temple</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <button id="pgGuideBtn" class="btn" type="button" data-chrome="pgGuideBtn">新手引導</button>
+        <button id="shareBtn" class="btn" type="button" data-chrome="btnShareUrl">複製分享連結</button>
+        <button id="cardBtn" class="btn hide-md" type="button" data-chrome="btnExportCard">匯出練習圖卡 PNG</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Drawer Backdrop -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+
+  <!-- Drawer 1: Repertoire (3 original + 2 new MISOL/Chinese percussion pieces) -->
+  <aside id="repDrawer" class="studio-drawer" aria-label="曲目庫">
+    <div class="drawer-head">
+      <h2 data-chrome="drawerRepertoire">曲目庫</h2>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <div class="drawer-body">
+      <p class="drawer-note">保留 3 首漸進基礎練習曲，新增《急急風・十面鑼鼓點》與《迷獸序曲・7/8 奇數拍》，所有曲目皆支援 L/R/齊 棒法提示與同舞台鼓神挑戰。</p>
+      <div id="repList" class="pg-rep-list"></div>
+      <div class="drawer-field" style="margin-top:14px;">
+        <label class="pg-check"><input id="tripletToggle" type="checkbox" /> <span data-chrome="pgTriplet">練習曲 3 精確三連音 (500/3 ms)</span></label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Drawer 2: Independent Tuning, Acoustics, MIDI Pad Map & Optional Local Audio -->
+  <aside id="settingsDrawer" class="studio-drawer" aria-label="調音與設定">
+    <div class="drawer-head">
+      <h2 data-chrome="drawerSettings">調音 / 設定</h2>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-field">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="ctrl-label" data-chrome="pgTuning">五鼓獨立調音（半音）</span>
+          <button id="resetTuneBtn" class="btn pg-mini-btn" type="button">復位</button>
+        </div>
+        <div id="tuningList" class="pg-tune-list"></div>
+      </div>
+      <div class="drawer-field">
+        <label for="tempSelect" data-chrome="lblTemp">音律</label>
+        <select id="tempSelect" class="ctrl-select">
+          <option value="12tet" selected>十二平均律 (12-TET)</option>
+          <option value="just">純律 (Just · F 基準)</option>
+          <option value="pythag">三分損益／五度律</option>
+        </select>
+      </div>
+      <div class="drawer-field">
+        <label for="a4Range"><span data-chrome="lblPitch">基準音</span>: <strong id="a4Val">442 Hz</strong></label>
+        <input id="a4Range" type="range" min="410" max="448" value="442" />
+      </div>
+      <div class="drawer-field">
+        <label for="offsetRange"><span data-chrome="lblOffset">延遲校正 (ms)</span>: <strong id="offsetVal">0 ms</strong></label>
+        <input id="offsetRange" type="range" min="-150" max="150" value="0" />
+      </div>
+      <div class="drawer-field">
+        <label>本機自訂鼓音取樣（選填 · 離線記憶體解碼）</label>
+        <p class="drawer-note" style="margin:2px 0 8px;">預設以 Web Audio 精準排程物理鼓膜合成，杜絕延遲抖動；若自備 1–5 號鼓 WAV/MP3，可載入至記憶體覆蓋。</p>
+        <div class="drawer-row">
+          <label class="btn" for="localAudioInput" data-chrome="btnLoadLocalAudio" style="display:inline-flex;align-items:center;">載入本機取樣</label>
+          <input id="localAudioInput" type="file" accept="audio/*" multiple hidden />
+          <button id="resetAudioBtn" class="btn" type="button" data-chrome="btnResetLocalAudio">恢復物理合成</button>
+        </div>
+        <div id="localAudioStatus" class="pg-status-box">目前：Web Audio 精準物理鼓膜合成</div>
+      </div>
+      <div class="drawer-field" style="border-top:1px solid var(--border-subtle);padding-top:12px;">
+        <span class="ctrl-label" data-chrome="ecoTitle">天狼生態系互連</span>
+        <div class="drawer-row" style="margin-top:6px;flex-wrap:wrap;">
+          <a href="./intonation.html" class="btn" data-chrome="ecoIntonation">音準冰鏡</a>
+          <a href="./ethereal-drum.html" class="btn" data-chrome="navDrum">空靈鼓</a>
+          <a href="./chord-strike.html" class="btn" data-chrome="navChordStrike">和弦遠征</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="pgToast" class="pg-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/instruments/paiguApp.js"></script>
+</body>
+</html>

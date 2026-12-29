@@ -62,30 +62,30 @@ function renderDynamicBlocks() {
     });
   }
 
-  // Act IV: 3 Illustrated Art Gallery Cards
-  const toolWrap = document.getElementById('tool-cards');
-  if (toolWrap) {
-    toolWrap.replaceChildren();
-    d.toolCards.forEach((tc, i) => {
+  // Act IV (Theory Games): Featured Game Cards
+  const gameWrap = document.getElementById('game-cards');
+  if (gameWrap && Array.isArray(d.gameCards)) {
+    gameWrap.replaceChildren();
+    d.gameCards.forEach((gc, i) => {
       const a = document.createElement('a');
-      a.href = tc.href;
-      a.className = 'hall-art-card';
+      a.href = gc.href;
+      a.className = 'hall-art-card game-feature-card';
       a.setAttribute('data-page-link', '');
-      const imgSrc = d.hallImages?.[i] || './og-cover.jpg';
+      const imgSrc = d.gameImages?.[i] || './img/game-chord-strike.jpg';
       a.innerHTML = `
-        <div class="hall-art-media"><img src="${imgSrc}" alt="${tc.title}" decoding="async" /></div>
+        <div class="hall-art-media"><img src="${imgSrc}" alt="${gc.title}" decoding="async" /></div>
         <div class="hall-art-body">
-          <span class="kicker">${tc.badge}</span>
-          <h3>${tc.title}</h3>
-          <p>${tc.desc}</p>
-          <span class="hall-cta">${tc.cta}</span>
+          <span class="kicker">${gc.badge}</span>
+          <h3>${gc.title}</h3>
+          <p>${gc.desc}</p>
+          <span class="hall-cta">${gc.cta}</span>
         </div>
       `;
-      toolWrap.append(a);
+      gameWrap.append(a);
     });
   }
 
-  // Act IV (Conservatory): 3 Single-Screen Instrument Simulator Cards
+  // Act IV (Conservatory): 5 Single-Screen Instrument Simulator Cards
   const instWrap = document.getElementById('instrument-cards');
   if (instWrap && Array.isArray(d.instCards)) {
     instWrap.replaceChildren();
@@ -105,6 +105,29 @@ function renderDynamicBlocks() {
         </div>
       `;
       instWrap.append(a);
+    });
+  }
+
+  // Act IV (Tools): 3 Illustrated Utility Tool Hall Cards
+  const toolWrap = document.getElementById('tool-cards');
+  if (toolWrap) {
+    toolWrap.replaceChildren();
+    d.toolCards.forEach((tc, i) => {
+      const a = document.createElement('a');
+      a.href = tc.href;
+      a.className = 'hall-art-card';
+      a.setAttribute('data-page-link', '');
+      const imgSrc = d.hallImages?.[i] || './og-cover.jpg';
+      a.innerHTML = `
+        <div class="hall-art-media"><img src="${imgSrc}" alt="${tc.title}" decoding="async" /></div>
+        <div class="hall-art-body">
+          <span class="kicker">${tc.badge}</span>
+          <h3>${tc.title}</h3>
+          <p>${tc.desc}</p>
+          <span class="hall-cta">${tc.cta}</span>
+        </div>
+      `;
+      toolWrap.append(a);
     });
   }
 

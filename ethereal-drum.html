@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#071622" />
+  <title>星瀾空靈鼓 · 十五音共鳴室｜天狼器閣 · SkyWolf Academy</title>
+  <meta name="description" content="天狼學院單螢幕 15 音空靈鼓（鋼舌鼓）共鳴室：G 大調／E 小調雙環配置、離線立體聲物理模態合成、9 首精選曲目、Piano Phase 雙環相位星盤、禪音光環挑戰與四款金屬釉色。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="星瀾空靈鼓 · 十五音共鳴室｜SkyWolf Academy" />
+  <meta property="og:description" content="零頁面滾動單螢幕空靈鼓工作室，離線物理共振、A4/音律切換、MIDI 輸入、A-B 循環與練習圖卡匯出。" />
+  <meta property="og:image" content="./img/inst-ethereal-drum.jpg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23071622' stroke='%23e2c082' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2389dfd6' stroke-width='1.3'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23e2c082'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+TC:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Starripple Ethereal Drum 15 — SkyWolf Academy",
+    "alternateName": ["星瀾空靈鼓", "十五音空靈鼓模擬器"],
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web Browser",
+    "inLanguage": ["zh-Hant", "zh-Hans", "en", "ms", "id"],
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "provider": { "@type": "EducationalOrganization", "name": "SkyWolf Academy" }
+  }
+  </script>
+</head>
+<body data-ed-theme="sirius" data-ed-mode="free">
+  <div class="one-screen-shell">
+    <!-- Row 1: Unified Conservatory Header -->
+    <header class="sw-topbar">
+      <div class="sw-topbar-left">
+        <a href="./" class="sw-back-link" aria-label="返回天狼學院首頁">
+          <span aria-hidden="true">←</span><span class="back-text" data-chrome="backHomeText">天狼學院</span>
+        </a>
+        <nav class="inst-nav" aria-label="天狼器閣樂器切換">
+          <a href="./dulcimer.html" data-chrome="navDulcimer">揚琴 402</a>
+          <a href="./sheng.html" data-chrome="navSheng">鳳凰笙</a>
+          <a href="./kalimba.html" data-chrome="navKalimba">拇指琴</a>
+          <a href="./ethereal-drum.html" class="is-current" aria-current="page" data-chrome="navDrum">空靈鼓</a>
+          <a href="./paigu.html" data-chrome="navPaigu">排鼓</a>
+        </nav>
+      </div>
+      <div class="sw-topbar-right">
+        <select id="songSelect" class="ctrl-select hide-md" aria-label="選擇曲目"></select>
+        <button id="playBtn" class="btn gold-active" type="button" data-chrome="edPlay">▶ 播放</button>
+        <button id="stopBtn" class="btn" type="button" aria-label="停止">■</button>
+        <div id="midiBadge" class="midi-badge hide-sm" aria-live="polite">
+          <span class="midi-dot"></span><span id="midiText">MIDI 待命</span>
+        </div>
+        <button id="swFsBtn" class="btn hide-sm" type="button" title="全螢幕" aria-label="切換全螢幕">⛶</button>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="zh-Hant">繁中</option>
+          <option value="zh-Hans">简中</option>
+          <option value="en">EN</option>
+          <option value="ms">BM</option>
+          <option value="id">ID</option>
+        </select>
+      </div>
+    </header>
+
+    <!-- Row 2: Single-Line Tactile Control Strip -->
+    <section class="sw-strip" aria-label="空靈鼓控制列">
+      <div id="modeGroup" class="segmented" role="group" aria-label="演奏模式">
+        <button type="button" data-mode="free" class="active" data-chrome="edModeFree">自由演奏</button>
+        <button type="button" data-mode="demo" data-chrome="edModeDemo">示範落音</button>
+        <button type="button" data-mode="practice" data-chrome="edModePractice">逐音跟練</button>
+        <button type="button" data-mode="game" data-chrome="edModeGame">禪音挑戰</button>
+      </div>
+      <span class="divider-v" aria-hidden="true"></span>
+      <div id="timbreGroup" class="segmented jade-seg" role="group" aria-label="音色材質">
+        <button type="button" data-timbre="steel" class="active" data-chrome="edTimbreSteel">琉璃鋼舌</button>
+        <button type="button" data-timbre="bowl" data-chrome="edTimbreBowl">銅鉢</button>
+        <button type="button" data-timbre="crystal" data-chrome="edTimbreCrystal">星晶</button>
+      </div>
+      <span class="divider-v" aria-hidden="true"></span>
+      <div id="themeGroup" class="ed-theme-dots" role="group" aria-label="釉色主題">
+        <button type="button" data-theme="sirius" class="active" title="天狼藍金" aria-label="天狼藍金"></button>
+        <button type="button" data-theme="purple" title="紫微星釉" aria-label="紫微星釉"></button>
+        <button type="button" data-theme="green" title="青嵐琉璃" aria-label="青嵐琉璃"></button>
+        <button type="button" data-theme="cinnabar" title="朱砂曜銅" aria-label="朱砂曜銅"></button>
+      </div>
+      <button id="chokeBtn" class="btn vermilion-active" type="button" data-chrome="edChoke">止音 / 悶音</button>
+      <span class="divider-v" aria-hidden="true"></span>
+      <div class="ctrl-group">
+        <button class="btn" type="button" data-drawer="repDrawer" data-chrome="drawerRepertoire">曲目庫</button>
+        <button class="btn" type="button" data-drawer="phaseDrawer" data-chrome="drawerPhase">相位星盤</button>
+        <button class="btn" type="button" data-drawer="recDrawer" data-chrome="drawerRecording">錄音室</button>
+        <button class="btn" type="button" data-drawer="settingsDrawer" data-chrome="drawerSettings">設定</button>
+      </div>
+    </section>
+
+    <!-- Row 3: Unified Single-Screen Drum Stage -->
+    <main class="stage-frame stage-frame--flush ed-stage">
+      <canvas id="fxCanvas" class="ed-fx-canvas" aria-hidden="true"></canvas>
+
+      <!-- Collapsible Relic Plaque -->
+      <div class="relic-wrap">
+        <button id="relicToggleBtn" class="relic-btn" type="button" aria-label="展開典藏銘牌">
+          <span class="relic-dot"></span><span data-chrome="edPlaqueBtn">星瀾 15</span>
+        </button>
+        <div id="relicCard" class="relic-card" hidden>
+          <span class="relic-kicker">RELIC IV · G MAJOR / E MINOR</span>
+          <h3 data-chrome="edPlaqueTitle">《星瀾空靈鼓 · 十五音》</h3>
+          <p data-chrome="edPlaqueDesc"></p>
+          <div class="relic-meta" data-chrome="edPlaqueMeta"></div>
+        </div>
+      </div>
+
+      <!-- Left Compact Telemetry Pill (Score / Last Hit / Timeline) -->
+      <div class="ed-hud-left" id="hudLeft">
+        <div class="ed-hud-pill">
+          <span class="ed-hud-dot" id="hudDot"></span>
+          <span id="lastNoteReadout">待機 · G Major (1=G)</span>
+        </div>
+        <div id="gameHud" class="ed-game-hud" hidden>
+          <div><small>SCORE</small><strong id="gmScore">0</strong></div>
+          <div><small>COMBO</small><strong id="gmCombo">0</strong></div>
+          <div><small>ACC</small><strong id="gmAcc">100%</strong></div>
+          <div class="ed-gm-judge" id="gmJudge">READY</div>
+        </div>
+        <div id="practiceHud" class="ed-prac-hud" hidden>
+          <small id="pracProg">0 / 0</small>
+          <strong id="pracPrompt">等待按下亮起音舌…</strong>
+        </div>
+      </div>
+
+      <!-- Main Interactive 15-Tongue Lotus Steel Drum SVG -->
+      <div class="ed-drum-wrap" id="drumWrap">
+        <svg id="drumSvg" class="ed-drum-svg" viewBox="0 0 640 640" role="group" aria-label="十五音空靈鼓，可點擊或拖曳演奏">
+          <defs>
+            <radialGradient id="edRimGrad" cx="35%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="var(--ed-rim-hi)" />
+              <stop offset="52%" stop-color="var(--ed-rim-mid)" />
+              <stop offset="100%" stop-color="var(--ed-rim-lo)" />
+            </radialGradient>
+            <radialGradient id="edShellGrad" cx="38%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="var(--ed-shell-hi)" />
+              <stop offset="46%" stop-color="var(--ed-shell-mid)" />
+              <stop offset="86%" stop-color="var(--ed-shell-lo)" />
+              <stop offset="100%" stop-color="#050b10" />
+            </radialGradient>
+            <radialGradient id="edSpecGrad" cx="32%" cy="22%" r="55%">
+              <stop offset="0%" stop-color="rgba(255,250,234,0.34)" />
+              <stop offset="55%" stop-color="rgba(255,250,234,0.06)" />
+              <stop offset="100%" stop-color="rgba(255,250,234,0)" />
+            </radialGradient>
+            <radialGradient id="edCenterGrad" cx="42%" cy="36%" r="65%">
+              <stop offset="0%" stop-color="var(--ed-tongue-hi)" />
+              <stop offset="70%" stop-color="var(--ed-tongue-mid)" />
+              <stop offset="100%" stop-color="var(--ed-tongue-lo)" />
+            </radialGradient>
+            <filter id="edGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="5" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+          <!-- Outer shadow & engraved brass base rings -->
+          <circle cx="320" cy="328" r="296" fill="rgba(0,0,0,0.52)" />
+          <circle cx="320" cy="320" r="294" fill="url(#edRimGrad)" />
+          <circle cx="320" cy="320" r="283" fill="url(#edShellGrad)" stroke="rgba(226,192,130,0.45)" stroke-width="1.5" />
+          <circle cx="320" cy="320" r="264" fill="none" stroke="rgba(226,192,130,0.22)" stroke-width="1" stroke-dasharray="3 7" />
+          <circle cx="320" cy="320" r="184" fill="none" stroke="rgba(137,223,214,0.18)" stroke-width="1" />
+          <circle cx="320" cy="320" r="102" fill="none" stroke="rgba(226,192,130,0.34)" stroke-width="1.2" />
+          <circle cx="320" cy="320" r="282" fill="url(#edSpecGrad)" pointer-events="none" />
+          <!-- Populated dynamically by etherealDrumApp.js -->
+          <g id="edTongues"></g>
+          <g id="edGameRings" pointer-events="none"></g>
+        </svg>
+      </div>
+
+      <!-- Non-Blocking Compact Timeline / Zen Start Strip inside Stage Bottom -->
+      <div class="ed-stage-dock" id="stageDock">
+        <div class="ed-timeline-row" id="demoControls">
+          <span class="ed-time-lbl" id="curTimeLbl">0:00</span>
+          <div class="ed-scrub-wrap">
+            <input id="scrubRange" type="range" min="0" max="1000" value="0" aria-label="播放進度" />
+            <div id="abBand" class="ed-ab-band" hidden></div>
+          </div>
+          <span class="ed-time-lbl" id="totTimeLbl">0:00</span>
+          <button id="loopBtn" class="btn ed-mini-btn" type="button" data-chrome="edLoop">循環</button>
+          <button id="abBtn" class="btn ed-mini-btn" type="button" data-chrome="edLoopAB">A-B 循環</button>
+        </div>
+        <div class="ed-game-bar" id="gameBar" hidden>
+          <select id="gameDiff" class="ctrl-select" aria-label="挑戰難度">
+            <option value="relaxed">舒緩 · Relaxed</option>
+            <option value="standard" selected>標準 · Standard</option>
+            <option value="master">星瀾大師 · Master</option>
+          </select>
+          <button id="gameStartBtn" class="btn gold-active" type="button" data-chrome="btnStartGame">開始挑戰</button>
+          <button id="gameStopBtn" class="btn" type="button" data-chrome="btnStopGame" disabled>結束挑戰</button>
+          <span id="gameResultBadge" class="ed-rank-pill" hidden></span>
+        </div>
+      </div>
+
+      <!-- Compact 3-Step Interactive Onboarding Guide (Non-blocking card!) -->
+      <aside id="edIntroCard" class="ed-intro-card" hidden aria-live="polite">
+        <div class="ed-intro-head">
+          <span class="ed-intro-step" id="edIntroStep">1 / 3</span>
+          <button id="edIntroSkip" class="btn ed-mini-btn" type="button" data-chrome="edIntroSkip">略過引導</button>
+        </div>
+        <h4 id="edIntroTitle">第一步：喚醒中心主音（3̣ · B3）</h4>
+        <p id="edIntroDesc">輕點鼓面正中央低音舌片，或按下鍵盤 Z 鍵，聆聽鋼舌與箱體的立體聲泛音餘韻。</p>
+      </aside>
+
+      <!-- End-of-Challenge Floating Rank Summary -->
+      <div id="edSummaryModal" class="ed-summary-modal" hidden>
+        <div class="ed-summary-card">
+          <span class="relic-kicker">ZEN CHALLENGE COMPLETE</span>
+          <div class="ed-summary-rank" id="sumRank">S</div>
+          <h3 id="sumSong">琵琶語 - 林海</h3>
+          <div class="ed-summary-stats">
+            <div><small>SCORE</small><strong id="sumScore">0</strong></div>
+            <div><small>MAX COMBO</small><strong id="sumCombo">0</strong></div>
+            <div><small>ACCURACY</small><strong id="sumAcc">100%</strong></div>
+            <div><small>PERFECT / MISS</small><strong id="sumPM">0 / 0</strong></div>
+          </div>
+          <div class="ed-summary-actions">
+            <button id="sumRetryBtn" class="btn gold-active" type="button">再挑戰一次</button>
+            <button id="sumCardBtn" class="btn" type="button" data-chrome="btnExportCard">匯出練習圖卡 PNG</button>
+            <button id="sumCloseBtn" class="btn" type="button" data-chrome="close">關閉</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Row 4: Unified Conservatory Footer -->
+    <footer class="sw-footer">
+      <div class="ctrl-group">
+        <span class="ctrl-label" data-chrome="lblVol">音量</span>
+        <input id="volRange" type="range" min="0" max="100" value="76" aria-label="主音量" />
+        <span id="volVal" class="val-readout">76%</span>
+      </div>
+      <div class="ctrl-group hide-sm">
+        <span class="ctrl-label" data-chrome="lblSpeed">速度</span>
+        <input id="speedRange" type="range" min="50" max="160" value="100" aria-label="播放速度" />
+        <span id="speedVal" class="val-readout">100%</span>
+      </div>
+      <div class="ctrl-group hide-md">
+        <span class="ctrl-label" data-chrome="lblReverb">空間</span>
+        <select id="spaceSelect" class="ctrl-select" aria-label="共鳴空間">
+          <option value="room">木室 Room</option>
+          <option value="hall" selected>音樂廳 Hall</option>
+          <option value="temple">古寺 Temple</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <button id="edGuideBtn" class="btn" type="button" data-chrome="edGuideBtn">新手引導</button>
+        <button id="shareBtn" class="btn" type="button" data-chrome="btnShareUrl">複製分享連結</button>
+        <button id="cardBtn" class="btn hide-md" type="button" data-chrome="btnExportCard">匯出練習圖卡 PNG</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Drawer Backdrop -->
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+
+  <!-- Drawer 1: Repertoire (9 Verbatim Curated Songs) -->
+  <aside id="repDrawer" class="studio-drawer" aria-label="曲目庫">
+    <div class="drawer-head">
+      <h2 data-chrome="drawerRepertoire">曲目庫</h2>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <div class="drawer-body">
+      <p class="drawer-note">完整收錄 9 首精選曲目（含《迷獸·樂界》主題曲、《Piano Phase》與《Glassworks》）。點擊即切換，示範與挑戰共用同一樂譜引擎。</p>
+      <div id="repList" class="ed-rep-list"></div>
+    </div>
+  </aside>
+
+  <!-- Drawer 2: Phase Astrolabe Visualizer (Piano Phase / Glassworks) -->
+  <aside id="phaseDrawer" class="studio-drawer" aria-label="相位星盤">
+    <div class="drawer-head">
+      <h2 data-chrome="drawerPhase">相位星盤</h2>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <div class="drawer-body">
+      <p class="drawer-note">將演奏音高與《Piano Phase》／《Glassworks》的循環拍律映射至雙環相位星盤：內環為基準聲部、外環為移相聲部，即時顯示干涉幾何軌跡。</p>
+      <canvas id="phaseCanvas" width="320" height="320" class="ed-phase-canvas"></canvas>
+      <div class="ed-phase-meta">
+        <span>相位差 <strong id="phaseDegLbl">0°</strong></span>
+        <button id="phaseDemoBtn" class="btn gold-active" type="button">▶ 試聽 Piano Phase</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Drawer 3: Recording Studio (JSON Import/Export) -->
+  <aside id="recDrawer" class="studio-drawer" aria-label="錄音室">
+    <div class="drawer-head">
+      <h2 data-chrome="drawerRecording">錄音室</h2>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <div class="drawer-body">
+      <p class="drawer-note">可錄製最多 10 分鐘／4,000 次擊音，並以 <code>skywolf-ethereal-performance-v1</code> JSON 格式匯出或回放。</p>
+      <div class="drawer-row">
+        <button id="recBtn" class="btn vermilion-active" type="button" data-chrome="btnRec">● 錄音</button>
+        <button id="recPlayBtn" class="btn" type="button" data-chrome="btnPlayRec" disabled>▶ 回放</button>
+        <button id="recClearBtn" class="btn" type="button" data-chrome="btnClear">清除</button>
+      </div>
+      <div id="recStatus" class="ed-rec-status">尚未錄音（0 音符）</div>
+      <div class="drawer-row" style="margin-top:10px;">
+        <button id="recExportBtn" class="btn" type="button" data-chrome="btnExportJson" disabled>匯出 JSON</button>
+        <label class="btn" for="recImportFile" data-chrome="btnImportJson" style="display:inline-flex;align-items:center;">匯入 JSON</label>
+        <input id="recImportFile" type="file" accept=".json,application/json" hidden />
+      </div>
+    </div>
+  </aside>
+
+  <!-- Drawer 4: Acoustic & Challenge Settings + Optional Local Audio Upload -->
+  <aside id="settingsDrawer" class="studio-drawer" aria-label="設定">
+    <div class="drawer-head">
+      <h2 data-chrome="drawerSettings">設定</h2>
+      <button class="btn" type="button" data-drawer-close data-chrome="close">關閉</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-field">
+        <label for="tempSelect" data-chrome="lblTemp">音律</label>
+        <select id="tempSelect" class="ctrl-select">
+          <option value="12tet" selected>十二平均律 (12-TET)</option>
+          <option value="just">純律 (Just · G 基準)</option>
+          <option value="pythag">三分損益／雅樂五度律</option>
+        </select>
+      </div>
+      <div class="drawer-field">
+        <label for="a4Range"><span data-chrome="lblPitch">基準音</span>: <strong id="a4Val">442 Hz</strong></label>
+        <input id="a4Range" type="range" min="410" max="448" value="442" />
+      </div>
+      <div class="drawer-field">
+        <label for="offsetRange"><span data-chrome="lblOffset">延遲校正 (ms)</span>: <strong id="offsetVal">0 ms</strong></label>
+        <input id="offsetRange" type="range" min="-150" max="150" value="0" />
+      </div>
+      <div class="drawer-field">
+        <label for="labelModeSelect">舌面標示</label>
+        <select id="labelModeSelect" class="ctrl-select">
+          <option value="both" selected>簡譜 + 鍵位</option>
+          <option value="jianpu">純簡譜 (G 調首調)</option>
+          <option value="pitch">音名 (B3–B5)</option>
+          <option value="minimal">極簡靜心 (隱藏)</option>
+        </select>
+      </div>
+      <div class="drawer-field">
+        <label>本機自訂取樣（選填 · 離線記憶體解碼）</label>
+        <p class="drawer-note" style="margin:2px 0 8px;">預設採用純 Web Audio 立體聲物理合成；若你有自備單音取樣檔（如包含 B3/C4/G4 檔名），可載入至瀏覽器記憶體覆蓋對應音舌。</p>
+        <div class="drawer-row">
+          <label class="btn" for="localAudioInput" data-chrome="btnLoadLocalAudio" style="display:inline-flex;align-items:center;">載入本機取樣</label>
+          <input id="localAudioInput" type="file" accept="audio/*" multiple hidden />
+          <button id="resetAudioBtn" class="btn" type="button" data-chrome="btnResetLocalAudio">恢復物理合成</button>
+        </div>
+        <div id="localAudioStatus" class="ed-rec-status" style="margin-top:6px;">目前：離線立體聲物理合成</div>
+      </div>
+      <div class="drawer-field" style="border-top:1px solid var(--border-subtle);padding-top:12px;">
+        <span class="ctrl-label" data-chrome="ecoTitle">天狼生態系互連</span>
+        <div class="drawer-row" style="margin-top:6px;flex-wrap:wrap;">
+          <a href="./intonation.html" class="btn" data-chrome="ecoIntonation">音準冰鏡（校音）</a>
+          <a href="./repertoire.html" class="btn" data-chrome="ecoRepertoire">曲目星圖（重奏）</a>
+          <a href="./chord-strike.html" class="btn" data-chrome="navChordStrike">和弦遠征</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="edToast" class="ed-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/instruments/etherealDrumApp.js"></script>
+</body>
+</html>

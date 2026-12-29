@@ -438,9 +438,9 @@ export const SKYWOLF_I18N = {
     "05 聽力挑戰"
   ],
   "miniLessonsLabel": "快速引導示範：",
-  "hallsKicker": "ACT IV　/　三大獨立殿堂",
-  "hallsTitle": "如美術館般陳列的專業工具",
-  "hallsLead": "每一座殿堂皆獨立運行、支援 5 語系即時同步，並且 100% 免費於瀏覽器本機運算。",
+  "hallsKicker": "殿堂工具　/　小工具",
+  "hallsTitle": "如美術館般陳列的實用小工具",
+  "hallsLead": "每一座小工具皆獨立運行、支援 5 語系即時同步，並且 100% 免費於瀏覽器本機運算。",
   "courseActKicker": "ACT V　/　課程與透明學費",
   "ladderSteps": [
     [
@@ -487,13 +487,31 @@ export const SKYWOLF_I18N = {
   "navDulcimer": "揚琴 402",
   "navSheng": "鳳凰笙",
   "navKalimba": "拇指琴",
-  "instHallsKicker": "天狼器閣　/　三大單螢幕樂器模擬室",
-  "instHallsTitle": "打開即奏的精品互動樂器",
-  "instHallsLead": "零頁面滾動單螢幕設計——完整呈現琴體、共鳴空間與即時發聲引擎，點入即可演奏、錄音與匯出 MIDI/WAV。",
+  "navChordStrike": "和弦遠征",
+  "navDrum": "空靈鼓",
+  "navPaigu": "排鼓",
+    "gameHallsKicker": "ACT IV　/　樂理遊戲",
+  "gameHallsTitle": "在星海節拍中內化和聲與音感",
+  "gameHallsLead": "透過即時鍵盤、滑鼠滑奏與 MIDI 互動任務，搭配過場劇情與 7+1 關卡遠征，把樂理轉化為肌肉記憶。",
+  "gameImages": ["./img/game-chord-strike.jpg"],
+  "gameCards": [
+    {
+      "href": "./chord-strike.html",
+      "badge": "THEORY GAME · CHORD STRIKE",
+      "title": "天狼星艦：和弦遠征",
+      "desc": "以鋼琴為核心的節奏和聲 Roguelite 冒險：7+1 五度圈關卡、3 種結局、10 段互動微教學、即時麥克風／MIDI 辨識、工坊船艦進化與四向和弦圖鑑。",
+      "cta": "啟航和弦遠征 →"
+    }
+  ],
+  "instHallsKicker": "天狼器閣　/　樂器模擬器",
+  "instHallsTitle": "打開即奏的五大單螢幕樂器",
+  "instHallsLead": "零頁面滾動單螢幕設計——離線物理共鳴引擎、MIDI 連接、節奏挑戰與練習圖卡匯出，橫跨彈撥、自由簧與打擊樂。",
   "instImages": [
     "./img/inst-dulcimer.jpg",
     "./img/inst-sheng.jpg",
-    "./img/inst-kalimba.jpg"
+    "./img/inst-kalimba.jpg",
+    "./img/inst-ethereal-drum.jpg",
+    "./img/inst-paigu.jpg"
   ],
   "instCards": [
     {
@@ -516,6 +534,20 @@ export const SKYWOLF_I18N = {
       "title": "21 鍵拇指琴工作室",
       "desc": "12 調 × 大調／自然小調／和聲小調，60fps 瀑布流滾動譜、等待跟彈、簡譜編輯器與錄音轉譜，四種琴體共振材質。",
       "cta": "進入拇指琴工作室 →"
+    },
+    {
+      "href": "./ethereal-drum.html",
+      "badge": "ETHEREAL DRUM 15",
+      "title": "星瀾空靈鼓 · 十五音共鳴室",
+      "desc": "G 大調／E 小調雙環十五音鋼舌物理共振合成，內建 9 首精選曲目、Piano Phase 雙環相位星盤、禪音光環挑戰與四款金屬釉色。",
+      "cta": "進入空靈鼓共鳴室 →"
+    },
+    {
+      "href": "./paigu.html",
+      "badge": "PAIGU STUDIO 5",
+      "title": "赤雷五鼓 · 排鼓演奏室",
+      "desc": "立體赤漆銅釘五鼓舞台，鼓心至鼓邊連續物理音色、L/R/齊 鼓譜棒法、長按滾奏與同舞台瀑布流「鼓神挑戰」，收錄 5 首漸進與 7/8 奇數拍曲目。",
+      "cta": "進入排鼓演奏室 →"
     }
   ],
   "hallImages": [
@@ -941,9 +973,9 @@ export const SKYWOLF_I18N = {
     "05 听力挑战"
   ],
   "miniLessonsLabel": "快速引导示范：",
-  "hallsKicker": "ACT IV　/　三大独立殿堂",
-  "hallsTitle": "如美术馆般陈列的专业工具",
-  "hallsLead": "每一座殿堂皆独立运行、支持 5 语系实时同步，并且 100% 免费于浏览器本地运算。",
+  "hallsKicker": "殿堂工具　/　小工具",
+  "hallsTitle": "如美术馆般陈列的实用小工具",
+  "hallsLead": "每一座小工具皆独立运行、支持 5 语系实时同步，并且 100% 免费于浏览器本地运算。",
   "courseActKicker": "ACT V　/　课程与透明学费",
   "ladderSteps": [
     [
@@ -990,13 +1022,31 @@ export const SKYWOLF_I18N = {
   "navDulcimer": "扬琴 402",
   "navSheng": "凤凰笙",
   "navKalimba": "拇指琴",
-  "instHallsKicker": "天狼器阁　/　三大单屏幕乐器模拟室",
-  "instHallsTitle": "打开即奏的精品互动乐器",
-  "instHallsLead": "零页面滚动单屏幕设计——完整呈现琴体、共鸣空间与实时发声引擎，点入即可演奏、录音与导出 MIDI/WAV。",
+  "navChordStrike": "和弦远征",
+  "navDrum": "空灵鼓",
+  "navPaigu": "排鼓",
+    "gameHallsKicker": "ACT IV　/　乐理游戏",
+  "gameHallsTitle": "在星海节拍中内化和声与音感",
+  "gameHallsLead": "通过实时键盘、鼠标滑奏与 MIDI 互动任务，搭配过场剧情与 7+1 关卡远征，把乐理转化为肌肉记忆。",
+  "gameImages": ["./img/game-chord-strike.jpg"],
+  "gameCards": [
+    {
+      "href": "./chord-strike.html",
+      "badge": "THEORY GAME · CHORD STRIKE",
+      "title": "天狼星舰：和弦远征",
+      "desc": "以钢琴为核心的节奏和声 Roguelite 冒险：7+1 五度圈关卡、3 种结局、10 段互动微教学、实时麦克风／MIDI 辨识、工坊船舰进化与四向和弦图鉴。",
+      "cta": "启航和弦远征 →"
+    }
+  ],
+  "instHallsKicker": "天狼器阁　/　乐器模拟器",
+  "instHallsTitle": "打开即奏的五大单屏幕乐器",
+  "instHallsLead": "零页面滚动单屏幕设计——离线物理共鸣引擎、MIDI 连接、节奏挑战与练习图卡导出，横跨弹拨、自由簧与打击乐。",
   "instImages": [
     "./img/inst-dulcimer.jpg",
     "./img/inst-sheng.jpg",
-    "./img/inst-kalimba.jpg"
+    "./img/inst-kalimba.jpg",
+    "./img/inst-ethereal-drum.jpg",
+    "./img/inst-paigu.jpg"
   ],
   "instCards": [
     {
@@ -1019,6 +1069,20 @@ export const SKYWOLF_I18N = {
       "title": "21 键拇指琴工作室",
       "desc": "12 调 × 大调／自然小调／和声小调，60fps 瀑布流滚动谱、等待跟弹、简谱编辑器与录音转谱，四种琴体共振材质。",
       "cta": "进入拇指琴工作室 →"
+    },
+    {
+      "href": "./ethereal-drum.html",
+      "badge": "ETHEREAL DRUM 15",
+      "title": "星澜空灵鼓 · 十五音共鸣室",
+      "desc": "G 大调／E 小调双环十五音钢舌物理共振合成，内置 9 首精选曲目、Piano Phase 双环相位星盘、禅音光环挑战与四款金属釉色。",
+      "cta": "进入空灵鼓共鸣室 →"
+    },
+    {
+      "href": "./paigu.html",
+      "badge": "PAIGU STUDIO 5",
+      "title": "赤雷五鼓 · 排鼓演奏室",
+      "desc": "立体赤漆铜钉五鼓舞台，鼓心至鼓边连续物理音色、L/R/齐 鼓谱棒法、长按滚奏与同舞台瀑布流「鼓神挑战」，收录 5 首渐进与 7/8 奇数拍曲目。",
+      "cta": "进入排鼓演奏室 →"
     }
   ],
   "hallImages": [
@@ -1444,9 +1508,9 @@ export const SKYWOLF_I18N = {
     "05 Ear Quiz"
   ],
   "miniLessonsLabel": "Quick guided demos:",
-  "hallsKicker": "ACT IV　/　THREE DEDICATED HALLS",
-  "hallsTitle": "Curated Tools, Presented Like a Gallery",
-  "hallsLead": "Each pavilion runs independently across all 5 languages, 100% free and processed locally in your browser.",
+  "hallsKicker": "DEDICATED HALLS　/　TOOLS",
+  "hallsTitle": "Curated Conservatory Utilities",
+  "hallsLead": "Each tool runs locally in your browser, free of charge, synchronized live across all five languages.",
   "courseActKicker": "ACT V　/　LESSONS & TRANSPARENT TUITION",
   "ladderSteps": [
     [
@@ -1493,13 +1557,31 @@ export const SKYWOLF_I18N = {
   "navDulcimer": "Yangqin 402",
   "navSheng": "Sheng",
   "navKalimba": "Kalimba",
-  "instHallsKicker": "CONSERVATORY　/　SINGLE-SCREEN INSTRUMENT STUDIOS",
-  "instHallsTitle": "Playable Boutique Simulators",
-  "instHallsLead": "Zero-scroll single-screen workspaces — full instrument bodies, acoustic resonance engines, live recording, and MIDI/WAV export right in your browser.",
+  "navChordStrike": "Chord Strike",
+  "navDrum": "Ethereal Drum",
+  "navPaigu": "Paigu",
+    "gameHallsKicker": "ACT IV　/　THEORY GAMES",
+  "gameHallsTitle": "Internalize Harmony Through Play",
+  "gameHallsLead": "Build chord instincts through real-time keyboard, pointer glissando, and MIDI combat with story cutscenes and a 7+1 campaign.",
+  "gameImages": ["./img/game-chord-strike.jpg"],
+  "gameCards": [
+    {
+      "href": "./chord-strike.html",
+      "badge": "THEORY GAME · CHORD STRIKE",
+      "title": "SkyWolf Chord Strike",
+      "desc": "A piano-first rhythm harmony Roguelite: 7+1 Circle-of-Fifths stages, 3 endings, 10 interactive micro-tutorials, live MIDI/mic chord recognition, ship workshop, and 4-way codex.",
+      "cta": "Launch Chord Strike →"
+    }
+  ],
+  "instHallsKicker": "CONSERVATORY　/　INSTRUMENT SIMULATORS",
+  "instHallsTitle": "Five Single-Screen Interactive Instruments",
+  "instHallsLead": "Zero-scroll conservatory studios powered by offline physical synthesis, MIDI input, rhythm challenges, and PNG practice cards.",
   "instImages": [
     "./img/inst-dulcimer.jpg",
     "./img/inst-sheng.jpg",
-    "./img/inst-kalimba.jpg"
+    "./img/inst-kalimba.jpg",
+    "./img/inst-ethereal-drum.jpg",
+    "./img/inst-paigu.jpg"
   ],
   "instCards": [
     {
@@ -1522,6 +1604,20 @@ export const SKYWOLF_I18N = {
       "title": "21-Key Kalimba Roll Studio",
       "desc": "12 keys across Major, Natural Minor, and Harmonic Minor, 60fps falling-note Roll canvas, Wait Mode, Jianpu score editor, and 4 body resonances.",
       "cta": "Open Kalimba Studio →"
+    },
+    {
+      "href": "./ethereal-drum.html",
+      "badge": "ETHEREAL DRUM 15",
+      "title": "Starripple Ethereal Drum Studio",
+      "desc": "15-note G-major/E-minor steel tongue physical synthesis with 9 curated pieces, Piano Phase dual-ring visualizer, Zen challenge rings, and 4 metallic glazes.",
+      "cta": "Open Ethereal Drum →"
+    },
+    {
+      "href": "./paigu.html",
+      "badge": "PAIGU STUDIO 5",
+      "title": "Crimson Thunder Paigu Studio",
+      "desc": "Five graduated lacquer drums with radial center-to-rim physics, L/R/Both sticking cues, tremolo rolls, same-stage waterfall challenge, and 5 pieces including 7/8 meter.",
+      "cta": "Open Paigu Studio →"
     }
   ],
   "hallImages": [
@@ -1947,9 +2043,9 @@ export const SKYWOLF_I18N = {
     "05 Kuiz Telinga"
   ],
   "miniLessonsLabel": "Demo pantas:",
-  "hallsKicker": "BABAK IV　/　TIGA BALAI KHAS",
-  "hallsTitle": "Alat Profesional Gaya Galeri",
-  "hallsLead": "Setiap balai menyokong 5 bahasa, percuma sepenuhnya dan diproses secara tempatan.",
+  "hallsKicker": "BALAI KHAS　/　ALAT KECIL",
+  "hallsTitle": "Alat Muzik Praktikal Bersepadu",
+  "hallsLead": "Setiap alat berjalan terus dalam pelayar secara percuma dan segerak dalam 5 bahasa.",
   "courseActKicker": "BABAK V　/　KELAS & YURAN TELUS",
   "ladderSteps": [
     [
@@ -1996,13 +2092,31 @@ export const SKYWOLF_I18N = {
   "navDulcimer": "Yangqin 402",
   "navSheng": "Sheng",
   "navKalimba": "Kalimba",
-  "instHallsKicker": "KONSERVATORI　/　STUDIO INSTRUMEN SATU SKRIN",
-  "instHallsTitle": "Simulator Instrumen Butik Sedia Dimainkan",
-  "instHallsLead": "Reka bentuk satu skrin tanpa tatalan — badan instrumen penuh, enjin resonans masa nyata, rakaman dan eksport MIDI/WAV terus dalam pelayar.",
+  "navChordStrike": "Chord Strike",
+  "navDrum": "Gendang Eter",
+  "navPaigu": "Paigu",
+    "gameHallsKicker": "BABAK IV　/　PERMAINAN TEORI",
+  "gameHallsTitle": "Kuasai Harmoni Melalui Permainan",
+  "gameHallsLead": "Bina naluri kord melalui papan kekunci masa nyata, MIDI, babak cerita dan kempen 7+1 tanpa rasa bosan.",
+  "gameImages": ["./img/game-chord-strike.jpg"],
+  "gameCards": [
+    {
+      "href": "./chord-strike.html",
+      "badge": "THEORY GAME · CHORD STRIKE",
+      "title": "SkyWolf Chord Strike",
+      "desc": "Permainan Roguelite harmoni piano: 7+1 tahap Lingkaran Kelima, 3 pengakhiran, 10 tutorial mikro interaktif, pengecaman MIDI/mikrofon dan kodeks 4 arah.",
+      "cta": "Mulakan Chord Strike →"
+    }
+  ],
+  "instHallsKicker": "KONSERVATORI　/　SIMULATOR INSTRUMEN",
+  "instHallsTitle": "Lima Simulator Instrumen Satu Skrin",
+  "instHallsLead": "Studio tanpa tatal dikuasakan sintesis fizik luar talian, input MIDI, cabaran irama dan kad laporan PNG.",
   "instImages": [
     "./img/inst-dulcimer.jpg",
     "./img/inst-sheng.jpg",
-    "./img/inst-kalimba.jpg"
+    "./img/inst-kalimba.jpg",
+    "./img/inst-ethereal-drum.jpg",
+    "./img/inst-paigu.jpg"
   ],
   "instCards": [
     {
@@ -2025,6 +2139,20 @@ export const SKYWOLF_I18N = {
       "title": "Studio Kalimba 21 Kekunci",
       "desc": "12 nada × Major / Minor Asli / Minor Harmonik, gulungan nota 60fps, Mod Tunggu, editor Jianpu dan 4 bahan resonans badan.",
       "cta": "Buka Studio Kalimba →"
+    },
+    {
+      "href": "./ethereal-drum.html",
+      "badge": "ETHEREAL DRUM 15",
+      "title": "Studio Gendang Eter 15 Nada",
+      "desc": "Sintesis lidah keluli G major / E minor dengan 9 karya, visualisasi Piano Phase dwi-gelang, cabaran Zen dan 4 kemasan logam.",
+      "cta": "Buka Gendang Eter →"
+    },
+    {
+      "href": "./paigu.html",
+      "badge": "PAIGU STUDIO 5",
+      "title": "Studio Paigu 5 Gendang",
+      "desc": "Lima gendang lakuar dengan fizik jejari tengah-ke-rim, panduan tangan L/R/Bersama, roll tremolo, cabaran air terjun di pentas sama dan 5 karya termasuk 7/8.",
+      "cta": "Buka Studio Paigu →"
     }
   ],
   "hallImages": [
@@ -2450,9 +2578,9 @@ export const SKYWOLF_I18N = {
     "05 Kuis Telinga"
   ],
   "miniLessonsLabel": "Demo cepat:",
-  "hallsKicker": "BABAK IV　/　TIGA BALAI MANDIRI",
-  "hallsTitle": "Alat Profesional Bergaya Galeri",
-  "hallsLead": "Setiap balai sinkron dalam 5 bahasa, 100% gratis dan diproses lokal di browser.",
+  "hallsKicker": "BALAI MANDIRI　/　ALAT BANTU",
+  "hallsTitle": "Perangkat Konservatorium Praktis",
+  "hallsLead": "Setiap alat berjalan langsung di peramban secara gratis dan sinkron dalam 5 bahasa.",
   "courseActKicker": "BABAK V　/　LES & BIAYA TRANSPARAN",
   "ladderSteps": [
     [
@@ -2499,13 +2627,31 @@ export const SKYWOLF_I18N = {
   "navDulcimer": "Yangqin 402",
   "navSheng": "Sheng",
   "navKalimba": "Kalimba",
-  "instHallsKicker": "KONSERVATORIUM　/　STUDIO INSTRUMEN SATU LAYAR",
-  "instHallsTitle": "Simulator Instrumen Butik Siap Main",
-  "instHallsLead": "Desain satu layar tanpa gulir — instrumen utuh, mesin resonansi langsung, perekaman, dan ekspor MIDI/WAV langsung di browser.",
+  "navChordStrike": "Chord Strike",
+  "navDrum": "Gendang Eter",
+  "navPaigu": "Paigu",
+    "gameHallsKicker": "BABAK IV　/　GAME TEORI",
+  "gameHallsTitle": "Pahami Harmoni Lewat Permainan",
+  "gameHallsLead": "Latih refleks akor lewat keyboard waktu nyata, MIDI, adegan cerita, dan kampanye 7+1 yang progresif.",
+  "gameImages": ["./img/game-chord-strike.jpg"],
+  "gameCards": [
+    {
+      "href": "./chord-strike.html",
+      "badge": "THEORY GAME · CHORD STRIKE",
+      "title": "SkyWolf Chord Strike",
+      "desc": "Roguelite ritme harmoni berbasis piano: 7+1 tahap Lingkaran Kelima, 3 akhiran, 10 tutorial mikro interaktif, deteksi MIDI/mikrofon, dan kodeks 4 arah.",
+      "cta": "Mulai Chord Strike →"
+    }
+  ],
+  "instHallsKicker": "KONSERVATORIUM　/　SIMULATOR INSTRUMEN",
+  "instHallsTitle": "Lima Simulator Instrumen Satu Layar",
+  "instHallsLead": "Studio tanpa gulir dengan sintesis fisik luring, input MIDI, tantangan ritme, dan kartu latihan PNG.",
   "instImages": [
     "./img/inst-dulcimer.jpg",
     "./img/inst-sheng.jpg",
-    "./img/inst-kalimba.jpg"
+    "./img/inst-kalimba.jpg",
+    "./img/inst-ethereal-drum.jpg",
+    "./img/inst-paigu.jpg"
   ],
   "instCards": [
     {
@@ -2528,6 +2674,20 @@ export const SKYWOLF_I18N = {
       "title": "Studio Kalimba 21 Tuts",
       "desc": "12 tangga nada × Mayor / Minor Alami / Minor Harmonik, roll not 60fps, Mode Tunggu, editor not angka, dan 4 bahan bodi.",
       "cta": "Buka Studio Kalimba →"
+    },
+    {
+      "href": "./ethereal-drum.html",
+      "badge": "ETHEREAL DRUM 15",
+      "title": "Studio Gendang Eter 15 Nada",
+      "desc": "Sintesis lidah baja G mayor / E minor dengan 9 lagu, visualisasi fase Piano Phase ganda, tantangan Zen, dan 4 glasir logam.",
+      "cta": "Buka Gendang Eter →"
+    },
+    {
+      "href": "./paigu.html",
+      "badge": "PAIGU STUDIO 5",
+      "title": "Studio Paigu 5 Drum",
+      "desc": "Lima drum pernis dengan fisika radial tengah-ke-pinggir, panduan stik L/R/Bersama, roll tremolo, tantangan air terjun di panggung sama, dan 5 lagu termasuk 7/8.",
+      "cta": "Buka Studio Paigu →"
     }
   ],
   "hallImages": [
