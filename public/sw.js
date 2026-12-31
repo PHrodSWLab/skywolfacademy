@@ -1,4 +1,4 @@
-const CACHE_NAME = 'skywolf-static-v15';
+const CACHE_NAME = 'skywolf-static-v16';
 const CORE_ASSETS = [
   './',
   './index.html',

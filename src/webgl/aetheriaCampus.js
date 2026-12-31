@@ -637,11 +637,44 @@ export function initAetheriaCampus({ getDict, skyClock, onNavigateLandmark }) {
 
       renderer.render(scene, cam);
 
-      Object.entries(tags).forEach(([, { tag, at }]) => {
+      const sw = stage3d.clientWidth || 1000;
+      const sh = stage3d.clientHeight || 520;
+      const items = Object.entries(tags).map(([id, { tag, at }]) => {
         proj.copy(at).project(cam);
-        tag.style.left = `${Math.max(10, Math.min(90, (proj.x + 1) * 50))}%`;
-        tag.style.top = `${Math.max(12, Math.min(86, (1 - proj.y) * 50))}%`;
-        tag.style.zIndex = String(Math.round((1 - proj.z) * 100) + 5);
+        const estW = Math.min(130, Math.max(66, (tag.textContent?.length || 4) * 11 + 22));
+        return {
+          id,
+          tag,
+          z: proj.z,
+          w: estW,
+          h: 26,
+          x: Math.max(estW * 0.5 + 10, Math.min(sw - estW * 0.5 - 10, ((proj.x + 1) * 0.5) * sw)),
+          y: Math.max(36, Math.min(sh - 56, ((1 - proj.y) * 0.5) * sh)),
+        };
+      });
+      // Gentle vertical relaxation so overlapping architectural labels separate cleanly
+      for (let pass = 0; pass < 4; pass++) {
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i];
+            const b = items[j];
+            const minX = (a.w + b.w) * 0.5 + 6;
+            const minY = (a.h + b.h) * 0.5 + 5;
+            const dx = Math.abs(a.x - b.x);
+            const dy = Math.abs(a.y - b.y);
+            if (dx < minX && dy < minY) {
+              const pushY = (minY - dy) * 0.52;
+              if (a.y <= b.y) { a.y -= pushY; b.y += pushY; }
+              else { a.y += pushY; b.y -= pushY; }
+              a.y = Math.max(34, Math.min(sh - 54, a.y));
+              b.y = Math.max(34, Math.min(sh - 54, b.y));
+            }
+          }
+        }
+      }
+      items.forEach(({ tag, x, y, z }) => {
+        tag.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+        tag.style.zIndex = String(Math.round((1 - z) * 100) + 5);
       });
     };
     requestAnimationFrame(animate);

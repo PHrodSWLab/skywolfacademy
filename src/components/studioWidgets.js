@@ -391,16 +391,33 @@ export function initStudioWidgets({ getDict }) {
     const safeIdx = Math.max(0, Math.min(panels.length - 1, i));
     panels.forEach((p, idx) => { p.hidden = idx !== safeIdx; });
     tabBtns.forEach((b, idx) => {
-      b.classList.toggle('is-active', idx === safeIdx);
-      b.setAttribute('aria-pressed', String(idx === safeIdx));
+      const active = idx === safeIdx;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-selected', String(active));
+      b.tabIndex = active ? 0 : -1;
     });
     if (explainEl) explainEl.hidden = activeLesson < 0;
   }
 
-  tabBtns.forEach((b, i) => b.addEventListener('click', () => {
-    activeLesson = -1;
-    setTab(i);
-  }));
+  tabBtns.forEach((b, i) => {
+    b.addEventListener('click', () => {
+      activeLesson = -1;
+      setTab(i);
+    });
+    b.addEventListener('keydown', (e) => {
+      let next = -1;
+      if (e.key === 'ArrowRight') next = (i + 1) % tabBtns.length;
+      else if (e.key === 'ArrowLeft') next = (i - 1 + tabBtns.length) % tabBtns.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabBtns.length - 1;
+      if (next >= 0) {
+        e.preventDefault();
+        activeLesson = -1;
+        setTab(next);
+        tabBtns[next].focus();
+      }
+    });
+  });
 
   function launchLesson(i) {
     activeLesson = i;

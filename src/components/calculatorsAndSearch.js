@@ -153,33 +153,62 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
   const hitsWrap = $('#sa-hits');
   const openBtn = $('#sa-open');
 
+  const SEARCH_ICONS = {
+    lab: '<path d="M8 3h4M9 3v5l-4.5 7.5A1.5 1.5 0 0 0 5.8 18h8.4a1.5 1.5 0 0 0 1.3-2.5L11 8V3" />',
+    piano: '<rect x="3" y="4" width="14" height="12" rx="1.5" /><path d="M7.5 4v7M12.5 4v7M6 11h1.5M12.5 11H14" />',
+    metro: '<path d="M10 3L4.5 17h11L10 3ZM10 13l4-6" />',
+    circle: '<circle cx="10" cy="10" r="7" /><circle cx="10" cy="10" r="2.2" />',
+    ear: '<path d="M6 10a4 4 0 1 1 7.6 1.7c-.8 1.5-2.1 2-2.4 3.5-.3 1.2-1.2 2-2.5 1.8" />',
+    cap: '<path d="M2.5 8.5L10 5l7.5 3.5L10 12 2.5 8.5ZM5.5 10.2V14c0 1.2 2 2 4.5 2s4.5-.8 4.5-2v-3.8" />',
+    star: '<path d="M10 2.5L12 8l5.5 2-5.5 2-2 5.5L8 12l-5.5-2L8 8l2-5.5Z" />',
+    book: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H16v13H5.5A1.5 1.5 0 0 0 4 17.5v-13ZM4 14.5h12" />',
+    inst: '<path d="M10 3l6.5 7-6.5 7-6.5-7L10 3Z" />',
+    note: '<path d="M8 15V5l8-1.5V13.5" /><circle cx="6.2" cy="15.2" r="1.8" /><circle cx="14.2" cy="13.7" r="1.8" />',
+    scale: '<path d="M10 3v14M4 7h12M6 7l-2 5h4L6 7ZM14 7l-2 5h4l-2-5Z" />',
+  };
+
+  function makeIconSvg(kind) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 20 20');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.5');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('search-hit-icon');
+    svg.innerHTML = SEARCH_ICONS[kind] || SEARCH_ICONS.star;
+    return svg;
+  }
+
   function getSearchItems() {
     const d = getDict();
     const lang = getLang();
     const base = [
-      { label: `⚗ ${d.workshopTabs[0]}`, keys: 'lab beat 440 拍頻 声学 akustik', run: () => { onSelectTab(0); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
-      { label: `🎹 ${d.workshopTabs[1]}`, keys: 'piano chord 鋼琴 和弦 kord', run: () => { onSelectTab(1); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
-      { label: `⏱ ${d.workshopTabs[2]}`, keys: 'metronome bpm 節拍器 节拍器', run: () => { onSelectTab(2); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
-      { label: `◎ ${d.workshopTabs[3]}`, keys: 'circle fifths 五度圈 kwint kelima', run: () => { onSelectTab(3); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
-      { label: `👂 ${d.workshopTabs[4]}`, keys: 'ear quiz 聽力 听力 telinga', run: () => { onSelectTab(4); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
-      { label: `🎓 ${d.courseTitle}`, keys: 'grade tuition myr twd 學費 简谱 jianpu', run: () => $('#act-course')?.scrollIntoView({ behavior: 'smooth' }) },
-      { label: `✦ ${d.landmarks.repertoire[0]}`, keys: 'repertoire imslp 曲目星圖 靜影書殿', run: () => { location.href = './repertoire.html'; } },
-      { label: `❄ ${d.landmarks.intonation[0]}`, keys: 'intonation drone 442 音準冰鏡 北音雪原', run: () => { location.href = './intonation.html'; } },
-      { label: `📖 ${d.landmarks.dict[0]}`, keys: 'encyclopedia 百科 ensiklopedia', run: () => { location.href = './encyclopedia.html'; } },
-      { label: `❖ ${d.navDulcimer || '揚琴 402'}`, keys: 'dulcimer yangqin 402 揚琴 扬琴 擊弦琴 hammered', run: () => { location.href = './dulcimer.html'; } },
-      { label: `❖ ${d.navSheng || '鳳凰笙'}`, keys: 'sheng sho 鳳凰笙 凤凰笙 自由簧 free reed', run: () => { location.href = './sheng.html'; } },
-      { label: `❖ ${d.navKalimba || '拇指琴'}`, keys: 'kalimba 21 拇指琴 卡林巴 thumb piano roll', run: () => { location.href = './kalimba.html'; } },
-      { label: `❖ ${d.navDrum || '空靈鼓'}`, keys: 'ethereal drum tongue 空靈鼓 空灵鼓 鋼舌鼓 piano phase zen 15', run: () => { location.href = './ethereal-drum.html'; } },
-      { label: `❖ ${d.navPaigu || '排鼓'}`, keys: 'paigu drum 排鼓 五鼓 赤雷 滾奏 急急風 7/8 percussion', run: () => { location.href = './paigu.html'; } },
-      { label: `❖ ${d.navWhistle || '愛爾蘭哨笛'}`, keys: 'tin whistle irish celtic flute 哨笛 錫口笛 翠風 超吹 overblow abc', run: () => { location.href = './tin-whistle.html'; } },
-      { label: `✦ ${d.navChordStrike || '和弦遠征'}`, keys: 'chord strike 和弦遠征 鋼琴 遊戲 piano game ratatan voicings', run: () => { location.href = './chord-strike.html'; } },
-      { label: `◈ ${d.navStem || '格物院 · STEM'}`, keys: 'stem physics math chladni harmonograph lissajous 格物院 克拉尼 諧振擺 物理 數學', run: () => { location.href = './stem.html'; } },
-      { label: `⚖ ${d.navEconomy || '經緯閣 · 商管會計'}`, keys: 'economy business accounting ledger supply demand break-even runway 經緯閣 會計 複式記帳 供需 損益平衡 現金流', run: () => { location.href = './economy.html'; } },
-      { label: `✦ ${d.navParty || '星夜遊藝場'}`, keys: 'party game wavelength 派對 遊藝場 波長星盤 盲數星鐘 臥底', run: () => { location.href = './party.html'; } },
-      { label: `♫ ${d.ensembleTitle}`, keys: 'misol 迷獸 furry orchestra 70', run: () => $('#act-legacy')?.scrollIntoView({ behavior: 'smooth' }) },
+      { icon: 'lab', label: d.workshopTabs[0], keys: 'lab beat 440 拍頻 声学 akustik', run: () => { onSelectTab(0); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { icon: 'piano', label: d.workshopTabs[1], keys: 'piano chord 鋼琴 和弦 kord', run: () => { onSelectTab(1); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { icon: 'metro', label: d.workshopTabs[2], keys: 'metronome bpm 節拍器 节拍器', run: () => { onSelectTab(2); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { icon: 'circle', label: d.workshopTabs[3], keys: 'circle fifths 五度圈 kwint kelima', run: () => { onSelectTab(3); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { icon: 'ear', label: d.workshopTabs[4], keys: 'ear quiz 聽力 听力 telinga', run: () => { onSelectTab(4); $('#act-workshop')?.scrollIntoView({ behavior: 'smooth' }); } },
+      { icon: 'cap', label: d.courseTitle, keys: 'grade tuition myr twd 學費 简谱 jianpu', run: () => $('#act-course')?.scrollIntoView({ behavior: 'smooth' }) },
+      { icon: 'star', label: d.landmarks.repertoire[0], keys: 'repertoire imslp 曲目星圖 靜影書殿', run: () => { location.href = './repertoire.html'; } },
+      { icon: 'circle', label: d.landmarks.intonation[0], keys: 'intonation drone 442 音準冰鏡 北音雪原', run: () => { location.href = './intonation.html'; } },
+      { icon: 'book', label: d.landmarks.dict[0], keys: 'encyclopedia 百科 ensiklopedia', run: () => { location.href = './encyclopedia.html'; } },
+      { icon: 'inst', label: d.navDulcimer || '揚琴 402', keys: 'dulcimer yangqin 402 揚琴 扬琴 擊弦琴 hammered', run: () => { location.href = './dulcimer.html'; } },
+      { icon: 'inst', label: d.navSheng || '鳳凰笙', keys: 'sheng sho 鳳凰笙 凤凰笙 自由簧 free reed', run: () => { location.href = './sheng.html'; } },
+      { icon: 'inst', label: d.navKalimba || '拇指琴', keys: 'kalimba 21 拇指琴 卡林巴 thumb piano roll', run: () => { location.href = './kalimba.html'; } },
+      { icon: 'inst', label: d.navDrum || '空靈鼓', keys: 'ethereal drum tongue 空靈鼓 空灵鼓 鋼舌鼓 piano phase zen 15', run: () => { location.href = './ethereal-drum.html'; } },
+      { icon: 'inst', label: d.navPaigu || '排鼓', keys: 'paigu drum 排鼓 五鼓 赤雷 滾奏 急急風 7/8 percussion', run: () => { location.href = './paigu.html'; } },
+      { icon: 'inst', label: d.navWhistle || '愛爾蘭哨笛', keys: 'tin whistle irish celtic flute 哨笛 錫口笛 翠風 超吹 overblow abc', run: () => { location.href = './tin-whistle.html'; } },
+      { icon: 'star', label: d.navChordStrike || '和弦遠征', keys: 'chord strike 和弦遠征 鋼琴 遊戲 piano game ratatan voicings', run: () => { location.href = './chord-strike.html'; } },
+      { icon: 'lab', label: d.navStem || '格物院 · STEM', keys: 'stem physics math chladni harmonograph lissajous 格物院 克拉尼 諧振擺 物理 數學', run: () => { location.href = './stem.html'; } },
+      { icon: 'scale', label: d.navEconomy || '經緯閣 · 商管會計', keys: 'economy business accounting ledger supply demand break-even runway 經緯閣 會計 複式記帳 供需 損益平衡 現金流', run: () => { location.href = './economy.html'; } },
+      { icon: 'star', label: d.navParty || '星夜遊藝場', keys: 'party game wavelength 派對 遊藝場 波長星盤 盲數星鐘 臥底', run: () => { location.href = './party.html'; } },
+      { icon: 'note', label: d.ensembleTitle, keys: 'misol 迷獸 furry orchestra 70', run: () => $('#act-legacy')?.scrollIntoView({ behavior: 'smooth' }) },
     ];
     const terms = ENCYCLOPEDIA_TERMS.map((t) => ({
-      label: `♪ ${t.n[lang] || t.n['zh-Hant']} (${t.n.en})`,
+      icon: 'note',
+      label: `${t.n[lang] || t.n['zh-Hant']} (${t.n.en})`,
       keys: `${t.n['zh-Hant']} ${t.n['zh-Hans']} ${t.n.en} ${t.n.ms} ${t.n.id} ${t.d[lang] || ''}`,
       run: () => { location.href = `./encyclopedia.html#term=${encodeURIComponent(t.id)}`; },
     }));
@@ -201,7 +230,9 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
     list.forEach((item) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = item.label;
+      const span = document.createElement('span');
+      span.textContent = item.label;
+      b.append(makeIconSvg(item.icon), span);
       b.onclick = () => { dlg?.close(); item.run(); };
       hitsWrap.append(b);
     });
@@ -216,6 +247,7 @@ export function initCalculatorsAndSearch({ getDict, getLang, onSelectTab }) {
   }
 
   openBtn?.addEventListener('click', openSearch);
+  $('#sa-find-close')?.addEventListener('click', () => dlg?.close());
   qInput?.addEventListener('input', renderHits);
   qInput?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') hitsWrap?.querySelector('button')?.click();

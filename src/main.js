@@ -57,7 +57,7 @@ function renderDynamicBlocks() {
       const a = document.createElement('a');
       a.href = vp.target;
       a.className = 'path-card';
-      a.innerHTML = `<span class="kicker">${vp.num}</span><strong>${vp.title}</strong><span class="path-desc">${vp.desc}</span><span class="path-cta">${vp.cta}</span>`;
+      a.innerHTML = `<div class="path-card-inner"><span class="kicker">${vp.num}</span><strong>${vp.title}</strong><span class="path-desc">${vp.desc}</span><span class="path-cta">${vp.cta}</span></div>`;
       vpWrap.append(a);
     });
   }
@@ -85,7 +85,7 @@ function renderDynamicBlocks() {
     });
   }
 
-  // Act IV (Conservatory): 5 Single-Screen Instrument Simulator Cards
+  // Act IV (Conservatory): 6 Single-Screen Instrument Simulator Cards
   const instWrap = document.getElementById('instrument-cards');
   if (instWrap && Array.isArray(d.instCards)) {
     instWrap.replaceChildren();
@@ -200,6 +200,7 @@ function applyLanguage(lang) {
   currentLang = setSavedLang(lang);
   const d = getDict();
   document.title = d.metaTitle;
+  document.documentElement.lang = currentLang;
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.dataset.i18n;
     if (typeof d[key] === 'string') el.textContent = d[key];
@@ -207,7 +208,12 @@ function applyLanguage(lang) {
   const langSelect = document.getElementById('langSelect');
   if (langSelect) langSelect.value = currentLang;
   const searchBtn = document.getElementById('sa-open');
-  if (searchBtn) searchBtn.textContent = `⌕ ${d.navSearch}`;
+  if (searchBtn) {
+    const span = searchBtn.querySelector('span');
+    if (span) span.textContent = d.navSearch;
+    else searchBtn.textContent = d.navSearch;
+    searchBtn.setAttribute('aria-label', d.navSearch);
+  }
   const orb = document.getElementById('orb');
   if (orb) orb.setAttribute('aria-label', d.orbLabel);
   renderDynamicBlocks();
@@ -236,7 +242,37 @@ function navigateLandmark(id) {
 function initOverture() {
   const veil = document.getElementById('overtureVeil');
   if (!veil) return;
-  window.setTimeout(() => veil.classList.add('is-done'), 260);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('low')) {
+    veil.classList.add('is-done');
+    return;
+  }
+  window.setTimeout(() => veil.classList.add('is-done'), 160);
+}
+
+function initMobileNav() {
+  const toggle = document.getElementById('navToggle');
+  const nav = document.getElementById('siteNav');
+  if (!toggle || !nav) return;
+  const setOpen = (open) => {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setOpen(!nav.classList.contains('is-open'));
+  });
+  nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('click', (e) => {
+    if (nav.classList.contains('is-open') && !nav.contains(e.target) && !toggle.contains(e.target)) {
+      setOpen(false);
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
 }
 
 function initConductorCursor() {
@@ -250,23 +286,28 @@ function initConductorCursor() {
     my = e.clientY;
     dot.style.opacity = '1';
     ring.style.opacity = '1';
-    dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
+    dot.style.transform = `translate3d(${mx}px, ${my}px, 0) translate(-50%, -50%)`;
     const isHover = Boolean(e.target.closest('a, button, select, input, summary'));
     ring.classList.toggle('is-hover', isHover);
     if (!raf) {
       const follow = () => {
-        rx += (mx - rx) * 0.2;
-        ry += (my - ry) * 0.2;
-        ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
-        if (Math.hypot(mx - rx, my - ry) > 0.5) raf = requestAnimationFrame(follow);
+        rx += (mx - rx) * 0.22;
+        ry += (my - ry) * 0.22;
+        ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
+        if (Math.hypot(mx - rx, my - ry) > 0.45) raf = requestAnimationFrame(follow);
         else raf = 0;
       };
       raf = requestAnimationFrame(follow);
     }
   });
+  document.addEventListener('mouseleave', () => {
+    dot.style.opacity = '0';
+    ring.style.opacity = '0';
+  });
 }
 
 function initChapterRail() {
+  const rail = document.getElementById('chapterRail');
   const dots = [...document.querySelectorAll('.rail-dot')];
   const sections = dots.map((b) => document.querySelector(b.dataset.rail)).filter(Boolean);
   dots.forEach((b) => {
@@ -279,7 +320,10 @@ function initChapterRail() {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
         const idx = sections.indexOf(entry.target);
-        if (idx >= 0) dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+        if (idx >= 0) {
+          dots.forEach((d, i) => d.classList.toggle('is-active', i === idx));
+          rail?.classList.toggle('is-on-parchment', entry.target.classList.contains('parchment-band'));
+        }
       });
     },
     { rootMargin: '-38% 0px -52% 0px', threshold: 0 }
@@ -290,16 +334,49 @@ function initChapterRail() {
 function initScrollReveals() {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduced || document.body.classList.contains('low')) return;
-  document.querySelectorAll('.reveal-block').forEach((el) => {
-    gsap.from(el, {
-      y: 22,
+
+  // Authored hero arrival (exponential deceleration from crisp visible layout)
+  gsap.from('.hero-copy > *', {
+    y: 16,
+    opacity: 0,
+    duration: 0.65,
+    stagger: 0.06,
+    ease: 'expo.out',
+    delay: 0.14,
+    clearProps: 'opacity,transform',
+  });
+
+  // Subtle card-list stagger only where elements genuinely form a sibling list
+  ['#instrument-cards', '#tool-cards', '#ladder-grid', '#brand-timeline', '.wings-grid'].forEach((sel) => {
+    const container = document.querySelector(sel);
+    if (!container || !container.children.length) return;
+    gsap.from(container.children, {
+      y: 16,
       opacity: 0,
-      duration: 0.72,
-      ease: 'power2.out',
+      duration: 0.56,
+      stagger: 0.06,
+      ease: 'power3.out',
+      clearProps: 'opacity,transform',
+      scrollTrigger: {
+        trigger: container,
+        start: 'top 90%',
+        once: true,
+      },
+    });
+  });
+
+  // Quiet vertical lift for key single blocks (skips staggered containers so nothing double-fades)
+  document.querySelectorAll('.reveal-block:not(#instrument-cards):not(#tool-cards):not(#ladder-grid):not(#brand-timeline)').forEach((el) => {
+    if (el.id === 'wings') return;
+    gsap.from(el, {
+      y: 14,
+      opacity: 0,
+      duration: 0.6,
+      ease: 'power3.out',
       clearProps: 'opacity,transform',
       scrollTrigger: {
         trigger: el,
-        start: 'top 90%',
+        start: 'top 92%',
         once: true,
       },
     });
@@ -322,6 +399,7 @@ calcCtrl = initCalculatorsAndSearch({
 document.getElementById('langSelect')?.addEventListener('change', (e) => applyLanguage(e.target.value));
 applyLanguage(currentLang);
 initOverture();
+initMobileNav();
 initConductorCursor();
 initChapterRail();
 initScrollReveals();
